@@ -35,9 +35,9 @@ const FLAG_AT := Rect2(0.5204, 0.0041, 0.2681, 0.2442)
 static func img_lid(ci: CanvasItem, cx: float, yb: float, w: float, A: float) -> void:
 	var base: String = Regions.cur().img
 	var t := tex(base + "lid.png")
-	var lw := w * 1.16
+	var lw := w * 0.92   # the bulb ring just covers the jar rim
 	var lh := lw * t.get_size().y / t.get_size().x
-	var lr := Rect2(cx - lw * 0.5, yb - lh + lw * 0.035, lw, lh)
+	var lr := Rect2(cx - lw * 0.5, yb - lh + lw * 0.08, lw, lh)
 	var mod := Color(1, 1, 1, A)
 	ci.draw_texture_rect(t, lr, false, mod)
 	var f := tex(base + "flag.png")
