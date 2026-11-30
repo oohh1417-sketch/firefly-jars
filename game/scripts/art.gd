@@ -188,6 +188,7 @@ static func jar_points(r: Rect2, mouth := 0.0) -> PackedVector2Array:
 static func jar_back(ci: CanvasItem, r: Rect2, tint = null, skin := "") -> void:
 	if Regions.cur().has("img"):   # a world with painted jar art (Balloon Carnival)
 		RegionsMore.img_jar(ci, r, "jar_back", Color.WHITE)
+		RegionsMore.img_rim_back(ci, r, 1.0)
 		var g = {"frost": Color(0.92, 0.96, 1.0, 0.13), "honey": Color(1.0, 0.7, 0.28, 0.14), "moon": Color(0.5, 0.42, 1.0, 0.14), "rose": Color(1.0, 0.45, 0.7, 0.13)}.get(skin if skin != "" else jar_skin)
 		if g != null:
 			ci.draw_colored_polygon(jar_points(r), g)
@@ -216,6 +217,7 @@ static func jar_front(ci: CanvasItem, r: Rect2, line: Color, width: float, skin 
 	if Regions.cur().has("img"):
 		Regions.deco(ci, r)
 		RegionsMore.img_jar(ci, r, "jar_front", Color(1, 1, 1, clampf(line.a * 1.4, 0.35, 1.0)))
+		RegionsMore.img_rim_front(ci, r, clampf(line.a * 1.4, 0.35, 1.0))
 		if not line.is_equal_approx(jar_line(skin)):   # selected, finished or hinted: the glass outline takes that color
 			RegionsMore.img_jar(ci, r, "jar_edge", line)
 		_jar_deco(ci, r, skin if skin != "" else jar_skin)

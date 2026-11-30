@@ -13,6 +13,32 @@ static func tex(path: String) -> Texture2D:
 		_tex[path] = load(path)
 	return _tex[path]
 
+## The jar's open top, for more depth: a shaded opening behind the items, and in front a
+## stronger lip with a bright front highlight (picture pixels of the 320 wide jar art).
+static func img_rim_back(ci: CanvasItem, r: Rect2, a: float) -> void:
+	var s := r.size.x / 320.0
+	var c := r.position + Vector2(160, 23) * s
+	ci.draw_set_transform(c, 0.0, Vector2(1.0, 0.12))
+	ci.draw_circle(Vector2.ZERO, 98.0 * s, Color(0.08, 0.2, 0.42, 0.22 * a))
+	ci.draw_circle(Vector2(0, -22.0 * s), 80.0 * s, Color(0.05, 0.14, 0.32, 0.18 * a))
+	ci.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+
+static func img_rim_front(ci: CanvasItem, r: Rect2, a: float) -> void:
+	var s := r.size.x / 320.0
+	var t := tex(Regions.cur().img + "jar_front.png")
+	# the lip again, so it reads as solid glass and not a faint line
+	ci.draw_texture_rect_region(t, Rect2(r.position, Vector2(r.size.x, 52.0 * s)), Rect2(0, 0, 320, 52), Color(1, 1, 1, 0.45 * a))
+	var c := r.position + Vector2(160, 26) * s
+	var arc := PackedVector2Array()
+	for k in 25:
+		var u := lerpf(0.18, PI - 0.18, k / 24.0)
+		arc.append(c + Vector2(cos(u) * 104.0, sin(u) * 15.0) * s)
+	ci.draw_polyline(arc, Color(1, 1, 1, 0.55 * a), maxf(1.0, 3.2 * s), true)
+	# a soft shine on the shoulder, like the base has
+	ci.draw_set_transform(r.position + Vector2(92, 74) * s, -0.35, Vector2(1.0, 0.35))
+	ci.draw_circle(Vector2.ZERO, 22.0 * s, Color(1, 1, 1, 0.16 * a))
+	ci.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+
 ## Draws the world's painted jar into r. The rim and the bottom keep their shape; the middle stretches.
 static func img_jar(ci: CanvasItem, r: Rect2, layer: String, mod: Color) -> void:
 	var t := tex(Regions.cur().img + layer + ".png")
@@ -39,6 +65,10 @@ static func img_lid(ci: CanvasItem, cx: float, yb: float, w: float, A: float) ->
 	var lh := lw * t.get_size().y / t.get_size().x
 	var lr := Rect2(cx - lw * 0.5, yb - lh + lw * 0.08, lw, lh)
 	var mod := Color(1, 1, 1, A)
+	# a soft contact shadow where the lid sits on the rim
+	ci.draw_set_transform(Vector2(cx, yb + lw * 0.05), 0.0, Vector2(1.0, 0.16))
+	ci.draw_circle(Vector2.ZERO, lw * 0.5, Color(0.05, 0.1, 0.25, 0.22 * A))
+	ci.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 	ci.draw_texture_rect(t, lr, false, mod)
 	var f := tex(base + "flag.png")
 	var fs := f.get_size()
