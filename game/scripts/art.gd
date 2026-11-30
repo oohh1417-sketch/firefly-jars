@@ -216,10 +216,8 @@ static func jar_front(ci: CanvasItem, r: Rect2, line: Color, width: float, skin 
 	if Regions.cur().has("img"):
 		Regions.deco(ci, r)
 		RegionsMore.img_jar(ci, r, "jar_front", Color(1, 1, 1, clampf(line.a * 1.4, 0.35, 1.0)))
-		if not line.is_equal_approx(jar_line(skin)):   # selected, finished or hinted: outline it in that color
-			var op := jar_points(r)
-			op.append(op[0])
-			ci.draw_polyline(op, line, width, true)
+		if not line.is_equal_approx(jar_line(skin)):   # selected, finished or hinted: the glass outline takes that color
+			RegionsMore.img_jar(ci, r, "jar_edge", line)
 		_jar_deco(ci, r, skin if skin != "" else jar_skin)
 		return
 	Regions.deco(ci, r)

@@ -513,8 +513,16 @@ func _draw() -> void:
 
 ## A jar with cracks running through the glass, a broken-off shard at its foot and a "play" badge above.
 func _draw_cracked(r: Rect2, mend: float, rad: float, badge: bool) -> void:
-	Art.jar_back(self, r, Color(0.6, 0.7, 0.9, 0.04 * (1.0 - mend)))
-	Art.jar_front(self, r, Color(0.84, 0.92, 1.0, 0.32 + 0.28 * mend), max(2.0, rad * 0.11))
+	if Regions.cur().has("img"):   # a painted world: its cracked jar picture fades into the whole one
+		Art.jar_back(self, r)
+		RegionsMore.img_jar(self, r, "jar_cracked", Color(1, 1, 1, 1.0 - mend))
+		RegionsMore.img_jar(self, r, "jar_front", Color(1, 1, 1, mend))
+		if mend > 0.0 and mend < 1.0:
+			Art.glow(self, r.get_center(), r.size.x * 1.2, Regions.helper_col(), 0.5 * sin(mend * PI))
+		mend = 1.0   # the picture has its own cracks and chipped rim
+	else:
+		Art.jar_back(self, r, Color(0.6, 0.7, 0.9, 0.04 * (1.0 - mend)))
+		Art.jar_front(self, r, Color(0.84, 0.92, 1.0, 0.32 + 0.28 * mend), max(2.0, rad * 0.11))
 	for c in CRACKS:
 		var pts := PackedVector2Array()
 		for q in c:
