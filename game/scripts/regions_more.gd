@@ -56,8 +56,13 @@ static func img_lid(ci: CanvasItem, cx: float, yb: float, w: float, A: float) ->
 ## The painted background: covers W x H, balloons bob, lights twinkle, the Ferris wheel's lights chase round.
 const BG_BALLOONS := [["purple", 51, 171, 93, 174], ["pink", 108, 407, 70, 84], ["red", 773, 79, 122, 214], ["yellow", 854, 173, 96, 158]]
 const BG_LIGHTS := [[198, 5, 29], [745, 9, 16], [276, 9, 14], [770, 24, 40], [252, 25, 40], [710, 25, 17], [654, 44, 25], [343, 38, 17], [319, 56, 40], [702, 55, 40], [396, 52, 15], [562, 62, 27], [462, 62, 27], [406, 82, 40], [614, 82, 40], [510, 93, 40], [72, 840, 22], [74, 927, 27], [81, 1072, 20], [321, 1076, 18], [905, 1078, 17], [186, 1080, 16], [652, 1091, 18], [187, 1110, 40], [5, 1108, 24], [327, 1107, 19], [302, 1111, 23], [142, 1114, 24], [232, 1123, 40], [902, 1118, 18], [278, 1119, 17], [353, 1125, 26], [265, 1124, 15], [284, 1127, 13], [325, 1126, 13], [1010, 1135, 21], [650, 1138, 19], [381, 1142, 25], [987, 1146, 22], [632, 1148, 24], [963, 1156, 23], [412, 1156, 24], [595, 1163, 38], [918, 1161, 24], [938, 1160, 22], [443, 1166, 27], [687, 1172, 24], [479, 1174, 27], [549, 1174, 28], [514, 1177, 25], [218, 1210, 36], [709, 1182, 26], [831, 1184, 26], [741, 1192, 23], [806, 1193, 23], [760, 1195, 23], [783, 1196, 23], [622, 1211, 34], [673, 1212, 29], [889, 1217, 34], [927, 1215, 32], [950, 1209, 23], [980, 1210, 21], [863, 1212, 24], [712, 1215, 26], [836, 1214, 25], [1010, 1210, 16], [648, 1214, 23], [813, 1215, 25], [693, 1215, 23], [589, 1217, 35], [306, 1218, 23], [334, 1218, 23], [730, 1218, 23], [248, 1219, 23], [280, 1222, 30], [356, 1223, 32], [385, 1219, 22], [405, 1222, 24], [423, 1222, 23], [371, 1229, 20], [640, 1244, 29], [129, 1283, 40], [927, 1283, 40], [1006, 1304, 13], [131, 1323, 19], [923, 1324, 18], [475, 1327, 26], [355, 1329, 27], [128, 1342, 21], [927, 1345, 21], [535, 1351, 40], [186, 1357, 27], [160, 1366, 40], [287, 1357, 26], [192, 1381, 15], [80, 1399, 35], [915, 1401, 19], [132, 1418, 40], [814, 1396, 40], [978, 1407, 35], [27, 1418, 36], [922, 1436, 40], [1019, 1422, 23], [183, 1444, 22], [168, 1443, 26], [793, 1437, 14], [854, 1444, 14], [829, 1463, 17], [141, 1496, 25]]
-## The Ferris wheel, drawn over the picture so it can turn: center and rim radius in picture pixels.
-const WHEEL := Vector3(790, 960, 135)
+## The Ferris wheel, drawn over the picture so it can turn: hub and rim radius in picture pixels,
+## matching the wheel in the original painting. Its sprites are pre-softened like the painting and
+## padded by PAD on every side; front.png (tent and bushes) goes back on top of the wheel's foot.
+const WHEEL := Vector3(900, 953, 186)
+const GROUND := 1258.0   # where the stand's feet rest in the picture
+const PAD := 0.12
+const FRONT_AT := Vector2(740, 1060)
 const GONDOLAS := ["red", "blue", "green", "purple"]
 
 static func _cover(W: float, H: float) -> Array:
@@ -83,35 +88,39 @@ static func img_live(ci: CanvasItem, W: float, H: float, t: float) -> void:
 		ci.draw_set_transform(p + Vector2(sz.x * 0.5, sz.y * 0.35), rot, Vector2.ONE)
 		ci.draw_texture_rect(tx, Rect2(-sz.x * 0.5, -sz.y * 0.35, sz.x, sz.y), false)
 	ci.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+	_wheel(ci, o + Vector2(WHEEL.x, WHEEL.y) * s, WHEEL.z * s, (GROUND - WHEEL.y) * s, t)
+	var fr := tex(base + "front.png")
+	ci.draw_texture_rect(fr, Rect2(o + FRONT_AT * s, fr.get_size() * s), false)
 	for k in BG_LIGHTS.size():
 		var l: Array = BG_LIGHTS[k]
 		var p: Vector2 = o + Vector2(l[0], l[1]) * s
 		if p.x < -20 or p.x > W + 20 or p.y < -20 or p.y > H + 20:
 			continue
 		Art.glow(ci, p, l[2] * s * 1.6, Color("#fff0a0"), 0.25 + 0.25 * sin(t * (1.3 + (k % 5) * 0.37) + k * 2.1))
-	_wheel(ci, o + Vector2(WHEEL.x, WHEEL.y) * s, WHEEL.z * s, t)
 
 ## The Ferris wheel: the stand, the turning ring, and gondolas that always hang straight down.
-static func _wheel(ci: CanvasItem, c: Vector2, R: float, t: float) -> void:
+static func _wheel(ci: CanvasItem, c: Vector2, R: float, drop: float, t: float) -> void:
 	var base: String = Regions.cur().img
 	var st := tex(base + "stand.png")
-	var sw := R * 2.75
-	var sh := sw * st.get_size().y / st.get_size().x
-	# the stand's top bar sits at the hub (its top is 96 / 560 of the picture, centered)
-	ci.draw_texture_rect(st, Rect2(c.x - sw * 0.4926, c.y - sh * (96.0 / 560.0) - R * 0.05, sw, sh), false)
-	var wt := tex(base + "wheel.png")
+	var sh := drop / ((516.0 - 96.0) / 560.0)   # feet (row 516 of 560) on the ground
+	var sw := sh * 540.0 / 560.0 * 0.8           # a little narrower, like the painting's A-frame
+	# the stand's top bar sits at the hub (row 96 of 560, centered)
+	_padded(ci, st, Rect2(c.x - sw * 0.4926, c.y - sh * (96.0 / 560.0), sw, sh))
 	var rot := t * 0.16
 	ci.draw_set_transform(c, rot, Vector2.ONE)
-	ci.draw_texture_rect(wt, Rect2(-R * 1.08, -R * 1.08, R * 2.16, R * 2.16), false)
-	ci.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
-	var gw := R * 0.42
+	_padded(ci, tex(base + "wheel.png"), Rect2(-R * 1.08, -R * 1.08, R * 2.16, R * 2.16))
+	var gw := R * 0.5
 	for k in 8:
 		var a := rot + TAU * k / 8.0 - PI / 2.0
-		var pin := c + Vector2(cos(a), sin(a)) * R * 0.96
+		var pin := c + Vector2(cos(a), sin(a)) * R * 0.9
 		var sway := sin(t * 1.6 + k * 0.9) * 0.06
 		ci.draw_set_transform(pin, sway, Vector2.ONE)
-		ci.draw_texture_rect(tex(base + "gondola_%s.png" % GONDOLAS[k % 4]), Rect2(-gw * 0.5, -gw * 0.06, gw, gw), false)
+		_padded(ci, tex(base + "gondola_%s.png" % GONDOLAS[k % 4]), Rect2(-gw * 0.5, -gw * 0.06, gw, gw))
 	ci.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+
+## Draws a softened sprite whose picture fills rect r (the texture has PAD of empty margin round it).
+static func _padded(ci: CanvasItem, tx: Texture2D, r: Rect2) -> void:
+	ci.draw_texture_rect(tx, r.grow_individual(r.size.x * PAD, r.size.y * PAD, r.size.x * PAD, r.size.y * PAD), false)
 
 
 static func _ell(c: Vector2, rx: float, ry: float, rot := 0.0, n := 24) -> PackedVector2Array:
