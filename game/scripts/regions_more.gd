@@ -1,0 +1,770 @@
+class_name RegionsMore
+extends RefCounted
+## Jar World chapters 7 to 10: Balloon Carnival, Rainy Rooftops, Clockwork Town and Ember Volcano.
+## Each has its own scene, things to sort, jar, lid, shelf, sparks and helper creature.
+## regions.gd hands these worlds over to the functions here.
+
+const NAMES := ["carnival", "rainy", "clockwork", "volcano"]
+
+# ---------- painted art (Hatem's Balloon Carnival pictures, res://art/carnival/) ----------
+static var _tex := {}
+static func tex(path: String) -> Texture2D:
+	if not _tex.has(path):
+		_tex[path] = load(path)
+	return _tex[path]
+
+## Draws the world's painted jar into r. The rim and the bottom keep their shape; the middle stretches.
+static func img_jar(ci: CanvasItem, r: Rect2, layer: String, mod: Color) -> void:
+	var t := tex(Regions.cur().img + layer + ".png")
+	var ts := t.get_size()
+	var s := r.size.x / ts.x
+	var th := ts.y * 0.24
+	var bh := ts.y * 0.15
+	var mid := r.size.y - (th + bh) * s
+	if mid <= 0.0:
+		ci.draw_texture_rect(t, r, false, mod)
+		return
+	ci.draw_texture_rect_region(t, Rect2(r.position, Vector2(r.size.x, th * s)), Rect2(0, 0, ts.x, th), mod)
+	ci.draw_texture_rect_region(t, Rect2(r.position + Vector2(0, th * s), Vector2(r.size.x, mid)), Rect2(0, th, ts.x, ts.y - th - bh), mod)
+	ci.draw_texture_rect_region(t, Rect2(Vector2(r.position.x, r.end.y - bh * s), Vector2(r.size.x, bh * s)), Rect2(0, ts.y - bh, ts.x, bh), mod)
+
+## Where the flag sits on the lid picture (fractions of the lid picture).
+const FLAG_AT := Rect2(0.5204, 0.0041, 0.2681, 0.2442)
+
+## The painted lid, its bottom edge at (cx, yb), with the flag waving in the breeze.
+static func img_lid(ci: CanvasItem, cx: float, yb: float, w: float, A: float) -> void:
+	var base: String = Regions.cur().img
+	var t := tex(base + "lid.png")
+	var lw := w * 1.16
+	var lh := lw * t.get_size().y / t.get_size().x
+	var lr := Rect2(cx - lw * 0.5, yb - lh + lw * 0.035, lw, lh)
+	var mod := Color(1, 1, 1, A)
+	ci.draw_texture_rect(t, lr, false, mod)
+	var f := tex(base + "flag.png")
+	var fs := f.get_size()
+	var fr := Rect2(lr.position + FLAG_AT.position * lr.size, FLAG_AT.size * lr.size)
+	var now := _t()
+	var n := 8
+	for k in n:
+		var u0 := float(k) / n
+		var u1 := float(k + 1) / n
+		var amp := fr.size.y * 0.09 * u0   # the side tied to the pole stays still
+		var dy := sin(now * 5.0 - u0 * 5.0) * amp
+		var sq := 1.0 - 0.05 * u0 * (1.0 + sin(now * 5.0 - u0 * 5.0 + 1.2))
+		ci.draw_texture_rect_region(f, Rect2(fr.position.x + fr.size.x * u0, fr.position.y + dy + fr.size.y * (1.0 - sq) * 0.5, fr.size.x * (u1 - u0) + 0.6, fr.size.y * sq), Rect2(fs.x * u0, 0, fs.x * (u1 - u0), fs.y), mod)
+
+## The painted background: covers W x H, balloons bob, lights twinkle, the Ferris wheel's lights chase round.
+const BG_BALLOONS := [["purple", 51, 172, 92, 173], ["pink", 108, 408, 70, 82], ["red", 773, 79, 122, 216], ["yellow", 854, 173, 96, 158]]
+const BG_LIGHTS := [[770, 24, 40], [252, 25, 40], [674, 39, 21], [344, 38, 16], [703, 55, 40], [319, 56, 40], [627, 52, 16], [584, 60, 21], [432, 60, 15], [596, 62, 13], [480, 64, 14], [406, 82, 40], [614, 82, 40], [510, 93, 40], [897, 768, 22], [936, 774, 19], [856, 778, 21], [969, 783, 20], [812, 792, 25], [1001, 799, 22], [785, 816, 25], [801, 830, 16], [761, 844, 22], [71, 841, 20], [901, 856, 22], [743, 872, 23], [957, 870, 20], [847, 872, 21], [900, 890, 21], [938, 899, 21], [866, 900, 21], [724, 911, 24], [802, 911, 22], [1001, 914, 20], [73, 927, 26], [837, 926, 21], [967, 928, 20], [951, 933, 17], [895, 947, 37], [722, 944, 23], [721, 970, 26], [848, 963, 19], [828, 968, 21], [972, 968, 20], [790, 976, 23], [1009, 976, 21], [846, 1007, 22], [963, 1007, 21], [901, 1020, 19], [814, 1036, 25], [994, 1034, 22], [750, 1042, 23], [947, 1041, 15], [925, 1051, 20], [901, 1052, 19], [763, 1068, 31], [85, 1073, 21], [902, 1074, 17], [321, 1076, 17], [184, 1081, 16], [805, 1092, 25], [652, 1092, 17], [960, 1097, 27], [187, 1110, 40], [5, 1108, 24], [993, 1105, 22], [325, 1107, 18], [859, 1112, 24], [936, 1110, 23], [299, 1108, 13], [142, 1115, 26], [1020, 1113, 18], [229, 1122, 40], [884, 1115, 21], [276, 1119, 13], [351, 1125, 23], [1010, 1136, 22], [650, 1139, 19], [381, 1143, 25], [867, 1168, 40], [988, 1147, 23], [632, 1149, 24], [961, 1157, 28], [412, 1157, 25], [594, 1164, 39], [927, 1163, 40], [443, 1166, 27], [478, 1175, 26], [688, 1173, 24], [550, 1175, 28], [514, 1177, 26], [218, 1210, 34], [708, 1183, 24], [743, 1193, 22], [807, 1193, 23], [760, 1195, 24], [782, 1195, 22], [80, 1203, 15], [622, 1212, 33], [673, 1212, 29], [889, 1217, 33], [920, 1210, 23], [950, 1209, 24], [981, 1209, 19], [1010, 1209, 20], [863, 1212, 25], [836, 1214, 26], [649, 1214, 23], [712, 1215, 26], [694, 1215, 23], [813, 1215, 25], [590, 1217, 36], [306, 1218, 23], [334, 1218, 23], [248, 1219, 23], [280, 1222, 30], [356, 1223, 32], [730, 1218, 24], [931, 1219, 25], [385, 1219, 23], [405, 1222, 25], [423, 1223, 23], [371, 1229, 19], [639, 1245, 30], [129, 1283, 40], [926, 1284, 40], [1006, 1304, 14], [131, 1323, 19], [924, 1324, 19], [357, 1329, 36], [128, 1342, 22], [926, 1341, 15], [186, 1357, 28], [457, 1353, 17], [160, 1366, 40], [285, 1356, 33], [360, 1356, 24], [434, 1364, 19], [214, 1380, 31], [380, 1384, 29], [80, 1399, 35], [916, 1402, 20], [812, 1396, 40], [132, 1417, 40], [978, 1407, 35], [637, 1406, 31], [26, 1418, 37], [922, 1438, 40], [1019, 1422, 22], [183, 1441, 21], [289, 1428, 24], [168, 1442, 26], [793, 1437, 14], [233, 1455, 14], [140, 1499, 23]]
+const WHEEL := Vector3(898, 948, 182)   # Ferris wheel center and rim radius in the picture
+
+static func _cover(W: float, H: float) -> Array:
+	var s: float = max(W / 1024.0, H / 1536.0)
+	return [s, Vector2((W - 1024.0 * s) * 0.5, (H - 1536.0 * s) * 0.5)]
+
+static func img_sky(ci: CanvasItem, W: float, H: float) -> void:
+	var c := _cover(W, H)
+	ci.draw_texture_rect(tex(Regions.cur().img + "bg.jpg"), Rect2(c[1], Vector2(1024, 1536) * c[0]), false)
+
+static func img_live(ci: CanvasItem, W: float, H: float, t: float) -> void:
+	var c := _cover(W, H)
+	var s: float = c[0]
+	var o: Vector2 = c[1]
+	var base: String = Regions.cur().img
+	for k in BG_BALLOONS.size():
+		var b: Array = BG_BALLOONS[k]
+		var off := Vector2(sin(t * 0.7 + k * 1.9) * 4.0, sin(t * 1.1 + k * 2.3) * 7.0)
+		var rot := sin(t * 0.8 + k) * 0.04
+		var tx := tex(base + "balloon_%s.png" % b[0])
+		var p: Vector2 = o + (Vector2(b[1], b[2]) + off) * s
+		var sz: Vector2 = Vector2(b[3], b[4]) * s
+		ci.draw_set_transform(p + Vector2(sz.x * 0.5, sz.y * 0.35), rot, Vector2.ONE)
+		ci.draw_texture_rect(tx, Rect2(-sz.x * 0.5, -sz.y * 0.35, sz.x, sz.y), false)
+	ci.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+	var head := fmod(t * 0.9, TAU)
+	for k in BG_LIGHTS.size():
+		var l: Array = BG_LIGHTS[k]
+		var p: Vector2 = o + Vector2(l[0], l[1]) * s
+		if p.x < -20 or p.x > W + 20 or p.y < -20 or p.y > H + 20:
+			continue
+		var a := 0.25 + 0.25 * sin(t * (1.3 + (k % 5) * 0.37) + k * 2.1)
+		var dw := Vector2(l[0] - WHEEL.x, l[1] - WHEEL.y)
+		if absf(dw.length() - WHEEL.z) < 22.0:   # rim lights: a bright run chasing round the wheel
+			var d := absf(wrapf(dw.angle() - head, -PI, PI))
+			a = 0.1 + 0.75 * maxf(0.0, 1.0 - d / 0.9)
+		Art.glow(ci, p, l[2] * s * 1.6, Color("#fff0a0"), a)
+
+
+static func _ell(c: Vector2, rx: float, ry: float, rot := 0.0, n := 24) -> PackedVector2Array:
+	return Regions._ell(c, rx, ry, rot, n)
+
+static func _a(c: Color, a: float) -> Color:
+	return Color(c.r, c.g, c.b, c.a * a)
+
+static func _shape(ci: CanvasItem, p: PackedVector2Array, fill: Color, line := Color(0, 0, 0, 0), w := 1.0) -> void:
+	Regions._shape(ci, p, fill, line, w)
+
+static func _closed(p: PackedVector2Array) -> PackedVector2Array:
+	return Regions._closed(p)
+
+static func _quad(p0: Vector2, p1: Vector2, p2: Vector2, out: PackedVector2Array, steps := 8) -> void:
+	Art._quad(p0, p1, p2, out, steps)
+
+static func _t() -> float:
+	return Time.get_ticks_msec() / 1000.0
+
+static func _move(pts: PackedVector2Array, off: Vector2, rot := 0.0) -> PackedVector2Array:
+	var o := PackedVector2Array()
+	for q in pts:
+		o.append(off + q.rotated(rot))
+	return o
+
+## A cog wheel around (0, 0).
+static func _gear_pts(ro: float, ri: float, teeth: int, rot: float) -> PackedVector2Array:
+	var p := PackedVector2Array()
+	for k in teeth:
+		var a := rot + TAU * k / teeth
+		var s := TAU / teeth
+		p.append(Vector2(cos(a), sin(a)) * ri)
+		p.append(Vector2(cos(a + s * 0.12), sin(a + s * 0.12)) * ro)
+		p.append(Vector2(cos(a + s * 0.42), sin(a + s * 0.42)) * ro)
+		p.append(Vector2(cos(a + s * 0.54), sin(a + s * 0.54)) * ri)
+	return p
+
+static func _gear(ci: CanvasItem, c: Vector2, ro: float, teeth: int, rot: float, col: Color, hole: Color) -> void:
+	ci.draw_colored_polygon(_move(_gear_pts(ro, ro * 0.78, teeth, rot), c), col)
+	ci.draw_circle(c, ro * 0.3, hole)
+
+# ---------- the things to sort ----------
+static func item(ci: CanvasItem, kind: String, p: Vector2, r: float, col: Color, flap: float, A: float, ph: float, now: float, awake: bool) -> bool:
+	match kind:
+		"balloon": _balloon(ci, p, r, col, flap, A, ph)
+		"umbrella": _umbrella(ci, p, r, col, flap, A, ph)
+		"gear": _gear_item(ci, p, r, col, A, ph, now, awake)
+		"egg": _egg(ci, p, r, col, A, ph, now, awake)
+		_: return false
+	return true
+
+static func _balloon(ci: CanvasItem, p: Vector2, r: float, col: Color, flap: float, A: float, ph: float) -> void:
+	ci.draw_set_transform(p, sin(flap * 0.12 + ph) * 0.12, Vector2.ONE)
+	var ol := Color(0.2, 0.08, 0.12, 0.35 * A)
+	var lw: float = max(1.0, r * 0.07)
+	var s := PackedVector2Array([Vector2(0, r * 0.5)])
+	_quad(Vector2(0, r * 0.5), Vector2(r * 0.2, r * 0.68), Vector2(-r * 0.05, r * 0.95), s, 6)
+	ci.draw_polyline(s, Color(1, 1, 1, 0.75 * A), max(1.0, r * 0.05), true)
+	ci.draw_colored_polygon(PackedVector2Array([Vector2(-r * 0.1, r * 0.56), Vector2(r * 0.1, r * 0.56), Vector2(0, r * 0.44)]), _a(col.darkened(0.2), A))
+	var body := PackedVector2Array()
+	for k in 28:
+		var a := TAU * k / 28.0
+		var y := sin(a)
+		var rx := r * 0.6 * (1.0 - 0.12 * maxf(0.0, y))
+		body.append(Vector2(cos(a) * rx, -r * 0.12 + y * r * 0.66))
+	_shape(ci, body, _a(col, A), ol, lw)
+	ci.draw_colored_polygon(_ell(Vector2(-r * 0.22, -r * 0.4), r * 0.13, r * 0.22, 0.4, 12), Color(1, 1, 1, 0.55 * A))
+	ci.draw_circle(Vector2(-r * 0.1, -r * 0.62), r * 0.05, Color(1, 1, 1, 0.7 * A))
+
+static func _umbrella(ci: CanvasItem, p: Vector2, r: float, col: Color, flap: float, A: float, ph: float) -> void:
+	ci.draw_set_transform(p, -0.18 + sin(flap * 0.1 + ph) * 0.08, Vector2.ONE)
+	var ol := Color(0.08, 0.1, 0.2, 0.4 * A)
+	var lw: float = max(1.0, r * 0.07)
+	var cy := r * 0.18
+	var R := r * 0.98
+	var hc := Color(0.24, 0.17, 0.12, A)
+	ci.draw_line(Vector2(0, cy - r * 0.05), Vector2(0, r * 0.72), hc, max(1.5, r * 0.11), true)
+	ci.draw_polyline(Regions._arc(Vector2(r * 0.13, r * 0.72), r * 0.13, r * 0.13, 0.0, PI, 8), hc, max(1.5, r * 0.11), true)
+	var can := Regions._arc(Vector2(0, cy), R, r * 0.82, PI, TAU, 22)
+	can.remove_at(can.size() - 1)
+	for k in 4:
+		var x0 := R - k * R * 0.5
+		var x1 := x0 - R * 0.5
+		var seg := PackedVector2Array([Vector2(x0, cy)])
+		_quad(Vector2(x0, cy), Vector2((x0 + x1) * 0.5, cy - r * 0.2), Vector2(x1, cy), seg, 5)
+		seg.remove_at(0)
+		if k == 3:
+			seg.remove_at(seg.size() - 1)
+		can.append_array(seg)
+	_shape(ci, can, _a(col, A), ol, lw)
+	for k in [-0.5, 0.0, 0.5]:
+		ci.draw_line(Vector2(0, cy - r * 0.82), Vector2(k * R, cy - r * 0.12), _a(col.darkened(0.3), A), max(1.0, r * 0.06), true)
+	ci.draw_colored_polygon(_ell(Vector2(-r * 0.42, cy - r * 0.48), r * 0.18, r * 0.09, -0.7, 10), Color(1, 1, 1, 0.5 * A))
+	ci.draw_line(Vector2(0, cy - r * 0.82), Vector2(0, cy - r * 1.0), hc, max(1.0, r * 0.08), true)
+
+static func _gear_item(ci: CanvasItem, p: Vector2, r: float, col: Color, A: float, ph: float, now: float, awake: bool) -> void:
+	var rot := ph * 0.7 + (now * 0.8 if awake else 0.0)
+	var pts := _move(_gear_pts(r * 0.82, r * 0.64, 8, rot), p)
+	ci.draw_colored_polygon(pts, _a(col, A))
+	ci.draw_polyline(_closed(pts), Color(0.1, 0.07, 0.04, 0.4 * A), max(1.0, r * 0.06), true)
+	ci.draw_arc(p, r * 0.46, 0, TAU, 20, _a(col.darkened(0.22), A), max(1.0, r * 0.1), true)
+	ci.draw_arc(p, r * 0.52, PI * 1.05, PI * 1.55, 10, Color(1, 1, 1, 0.55 * A), max(1.0, r * 0.08), true)
+	ci.draw_circle(p, r * 0.2, Color(0.12, 0.1, 0.08, 0.55 * A))
+	ci.draw_circle(p, r * 0.1, _a(col.lightened(0.4), A))
+
+static func _egg(ci: CanvasItem, p: Vector2, r: float, col: Color, A: float, ph: float, now: float, awake: bool) -> void:
+	if awake:
+		Art.glow(ci, p, r * 2.2, col, (0.25 + 0.08 * sin(now * 2.5 + ph)) * A)
+	ci.draw_set_transform(p, sin(now * 1.3 + ph) * 0.06 if awake else 0.0, Vector2.ONE)
+	var body := PackedVector2Array()
+	for k in 28:
+		var a := TAU * k / 28.0
+		var y := sin(a)
+		body.append(Vector2(cos(a) * r * 0.58 * (1.0 + 0.12 * y), r * 0.08 + y * r * 0.74))
+	_shape(ci, body, _a(col, A), Color(0.12, 0.04, 0.02, 0.4 * A), max(1.0, r * 0.06))
+	var sp := _a(col.darkened(0.3), A)
+	for d in [Vector3(-0.25, -0.25, 0.12), Vector3(0.22, -0.05, 0.1), Vector3(-0.12, 0.35, 0.09), Vector3(0.28, 0.42, 0.07), Vector3(0.05, -0.5, 0.07)]:
+		ci.draw_circle(Vector2(d.x, d.y) * r, d.z * r, sp)
+	ci.draw_colored_polygon(_ell(Vector2(-r * 0.24, -r * 0.3), r * 0.1, r * 0.2, 0.3, 12), Color(1, 1, 1, 0.5 * A))
+
+# ---------- jars ----------
+const COPPER := [[0.0, Color("#7a3a18")], [0.45, Color("#f6b27a")], [1.0, Color("#83401c")]]
+const STONE := [[0.0, Color("#2a1a1c")], [0.5, Color("#5a4044")], [1.0, Color("#241618")]]
+
+## Behind the things inside.
+static func back(ci: CanvasItem, r: Rect2, deco: String, jar: PackedVector2Array) -> void:
+	var x := r.position.x
+	var w := r.size.x
+	var top := r.position.y
+	var bot := r.end.y
+	var t := _t()
+	var ph := x * 0.05
+	match deco:
+		"bulbs":
+			if not Regions.cur().has("img"):
+				ci.draw_colored_polygon(jar, Color(1, 0.93, 0.6, 0.08))
+		"rain":
+			Regions._grad_poly(ci, jar, [[0.0, Color(0.55, 0.7, 0.9, 0.0)], [1.0, Color(0.45, 0.62, 0.86, 0.22)]], top, bot)
+		"copper":
+			Regions._grad_poly(ci, jar, [[0.0, Color(0.2, 0.6, 0.6, 0.06)], [1.0, Color(0.2, 0.6, 0.6, 0.24)]], top, bot)
+		"lava":
+			Regions._grad_poly(ci, jar, [[0.0, Color(1, 0.4, 0.1, 0.0)], [0.6, Color(1, 0.35, 0.08, 0.06)], [1.0, Color(1, 0.45, 0.1, 0.38 + 0.06 * sin(t * 2.0 + ph))]], top, bot)
+			for k in 4:
+				var u := fmod(t * 0.25 + k * 0.29 + ph * 0.1, 1.0)
+				var yy := bot - w * 0.1 - u * (r.size.y * 0.7)
+				var xx := x + w * (0.2 + 0.6 * fmod(k * 0.41 + ph * 0.17, 1.0)) + sin(t * 2.0 + k) * w * 0.04
+				ci.draw_circle(Vector2(xx, yy), w * 0.02, Color(1, 0.7, 0.3, 0.8 * (1.0 - u)))
+
+## In front of the things inside.
+static func deco(ci: CanvasItem, r: Rect2, deco: String, corked: bool) -> void:
+	var x := r.position.x
+	var w := r.size.x
+	var top := r.position.y
+	var bot := r.end.y
+	var t := _t()
+	var ph := x * 0.05
+	var thin: float = max(1.0, w * 0.025)
+	match deco:
+		"bulbs":   # a red and white striped collar with blinking marquee bulbs, and a gold foot
+			if Regions.cur().has("img"):
+				return   # the painted jar has its own rim
+			var rim := Rect2(x + w * 0.08, top - w * 0.03, w * 0.84, w * 0.13)
+			var rp := Regions._rr(rim, w * 0.05)
+			ci.draw_colored_polygon(rp, Color("#e8323e"))
+			for k in 4:
+				var sx := rim.position.x + rim.size.x * (0.08 + k * 0.25)
+				ci.draw_colored_polygon(PackedVector2Array([Vector2(sx, rim.position.y + 1), Vector2(sx + rim.size.x * 0.1, rim.position.y + 1), Vector2(sx + rim.size.x * 0.1, rim.end.y - 1), Vector2(sx, rim.end.y - 1)]), Color(1, 1, 1, 0.9))
+			ci.draw_polyline(_closed(rp), Color(0.45, 0.06, 0.1, 0.6), thin, true)
+			for k in 6:
+				var on := (int(t * 3.0) + k) % 2 == 0
+				var bc := Vector2(x + w * (0.1 + k * 0.16), top + w * 0.17)
+				if on:
+					Art.glow(ci, bc, w * 0.16, Color("#ffd84a"), 0.6)
+				ci.draw_circle(bc, w * 0.05, Color("#fff4b0") if on else Color("#d9b25a"))
+				ci.draw_circle(bc + Vector2(-w * 0.015, -w * 0.015), w * 0.015, Color(1, 1, 1, 0.8))
+			var foot := Rect2(x + w * 0.12, bot - w * 0.05, w * 0.76, w * 0.11)
+			Regions._bar(ci, foot, w * 0.05, Regions.BRASS, Color(0.4, 0.25, 0.05, 0.6), max(1.0, w * 0.02))
+			var fl := Vector2(x + w * 0.9, top + w * 0.2)
+			ci.draw_line(fl, fl + Vector2(0, w * 0.35), Color("#7a5a2a"), max(1.0, w * 0.025), true)
+			var wave := sin(t * 4.0 + ph) * w * 0.03
+			ci.draw_colored_polygon(PackedVector2Array([fl, fl + Vector2(w * 0.2, w * 0.05 + wave), fl + Vector2(0, w * 0.12)]), Color("#3a8bff"))
+		"rain":   # a slate band with a little cloud label, and raindrops running down the glass
+			var band := Rect2(x + w * 0.04, top - w * 0.02, w * 0.92, w * 0.13)
+			var bp := Regions._rr(band, w * 0.04)
+			Regions._grad_poly(ci, bp, [[0.0, Color("#ffd23a")], [1.0, Color("#e8a21a")]], band.position.y, band.end.y)
+			ci.draw_polyline(_closed(bp), Color(0.45, 0.3, 0.05, 0.6), thin, true)
+			for k in 4:
+				ci.draw_circle(Vector2(x + w * (0.2 + k * 0.2), top + w * 0.045), w * 0.022, Color("#8a5a10"))
+			var cc := Vector2(x + w * 0.5, bot - w * 0.24)
+			for d in [Vector3(-0.08, 0.01, 0.06), Vector3(0.0, -0.03, 0.085), Vector3(0.09, 0.01, 0.06)]:
+				ci.draw_circle(cc + Vector2(d.x, d.y) * w, d.z * w, Color(1, 1, 1, 0.55))
+			for k in 3:
+				var u := fmod(t * (0.12 + k * 0.03) + k * 0.37 + ph * 0.07, 1.0)
+				var dx := x + w * (0.18 + 0.64 * fmod(k * 0.53 + ph * 0.11, 1.0))
+				var dy := top + w * 0.2 + u * (r.size.y - w * 0.4)
+				ci.draw_line(Vector2(dx, dy - w * 0.12), Vector2(dx, dy), Color(1, 1, 1, 0.18), max(1.0, w * 0.02), true)
+				ci.draw_colored_polygon(PackedVector2Array([Vector2(dx, dy - w * 0.06), Vector2(dx + w * 0.03, dy + w * 0.01), Vector2(dx, dy + w * 0.04), Vector2(dx - w * 0.03, dy + w * 0.01)]), Color(0.9, 0.96, 1.0, 0.6))
+			ci.draw_colored_polygon(_ell(Vector2(x + w * 0.5, bot + w * 0.04), w * 0.62, w * 0.07), Color(0.5, 0.7, 0.95, 0.22))
+		"copper":   # copper bands with rivets, a pressure gauge and a turning cog
+			Regions._bar(ci, Rect2(x - w * 0.03, top - w * 0.03, w * 1.06, w * 0.12), w * 0.04, COPPER, Color(0.3, 0.12, 0.04, 0.6), max(1.0, w * 0.02))
+			Regions._bar(ci, Rect2(x + w * 0.02, bot - w * 0.08, w * 0.96, w * 0.12), w * 0.04, COPPER, Color(0.3, 0.12, 0.04, 0.6), max(1.0, w * 0.02))
+			for k in [0.12, 0.5, 0.88]:
+				ci.draw_circle(Vector2(x + w * k, top + w * 0.03), w * 0.02, Color("#4a2410"))
+				ci.draw_circle(Vector2(x + w * k, bot - w * 0.02), w * 0.02, Color("#4a2410"))
+			var gc := Vector2(x + w * 0.98, top + w * 0.32)
+			ci.draw_circle(gc, w * 0.14, Color("#c06a34"))
+			ci.draw_circle(gc, w * 0.11, Color("#fff4e0"))
+			var na := -2.2 + 0.9 * sin(t * 1.3 + ph) + 0.1 * sin(t * 9.0 + ph)
+			ci.draw_line(gc, gc + Vector2(cos(na), sin(na)) * w * 0.09, Color("#c8281e"), max(1.0, w * 0.025), true)
+			ci.draw_circle(gc, w * 0.02, Color("#3a2010"))
+			_gear(ci, Vector2(x + w * 0.04, bot - w * 0.18), w * 0.13, 7, t * 0.9 + ph, Color("#d08a4a"), Color("#5a2c10"))
+		"lava":   # a dark stone collar and foot with glowing cracks
+			var rim := Rect2(x + w * 0.04, top - w * 0.04, w * 0.92, w * 0.15)
+			var rp := Regions._rr(rim, w * 0.05)
+			Regions._grad_poly(ci, rp, STONE, rim.position.x, rim.end.x, false)
+			ci.draw_polyline(_closed(rp), Color(0.1, 0.04, 0.04, 0.7), thin, true)
+			var glow := 0.6 + 0.4 * sin(t * 2.2 + ph)
+			var crack := Color(1, 0.55 + 0.15 * glow, 0.15, 0.9)
+			ci.draw_polyline(PackedVector2Array([Vector2(x + w * 0.2, rim.position.y + w * 0.02), Vector2(x + w * 0.27, top + w * 0.04), Vector2(x + w * 0.23, rim.end.y - w * 0.01)]), crack, max(1.0, w * 0.025), true)
+			ci.draw_polyline(PackedVector2Array([Vector2(x + w * 0.66, rim.position.y + w * 0.01), Vector2(x + w * 0.62, top + w * 0.05), Vector2(x + w * 0.7, rim.end.y - w * 0.01)]), crack, max(1.0, w * 0.025), true)
+			Art.glow(ci, Vector2(x + w * 0.45, top + w * 0.04), w * 0.4, Color("#ff6a1a"), 0.18 * glow)
+			var foot := Rect2(x + w * 0.02, bot - w * 0.07, w * 0.96, w * 0.13)
+			var fp := Regions._rr(foot, w * 0.05)
+			Regions._grad_poly(ci, fp, STONE, foot.position.x, foot.end.x, false)
+			ci.draw_polyline(PackedVector2Array([Vector2(x + w * 0.35, foot.position.y + 1), Vector2(x + w * 0.42, bot), Vector2(x + w * 0.38, foot.end.y - 1)]), crack, max(1.0, w * 0.025), true)
+			Art.glow(ci, Vector2(x + w * 0.5, bot + w * 0.06), w * 0.5, Color("#ff6a1a"), 0.25 * glow)
+
+# ---------- shelves ----------
+static func shelf(ci: CanvasItem, name: String, x: float, y: float, w: float, h: float, rng: RandomNumberGenerator) -> void:
+	match name:
+		"carnival":   # a wooden stage with a scalloped red skirt and little bulbs
+			var top := Regions._rr(Rect2(x, y + 1, w, h * 0.45), 2)
+			Regions._grad_poly(ci, top, [[0.0, Color("#e0a868")], [1.0, Color("#9a6434")]], y, y + h * 0.45)
+			var sk := PackedVector2Array([Vector2(x + 2, y + h * 0.45)])
+			var n := maxi(4, int(w / 22.0))
+			for k in n:
+				var x0 := x + 2 + (w - 4) * k / n
+				var x1 := x + 2 + (w - 4) * (k + 1) / n
+				_quad(Vector2(x0, y + h * 0.45), Vector2((x0 + x1) * 0.5, y + h * 1.25), Vector2(x1, y + h * 0.45), sk, 6)
+			ci.draw_colored_polygon(sk, Color("#d92b3a"))
+			for k in n:
+				var cx := x + 2 + (w - 4) * (k + 0.5) / n
+				ci.draw_circle(Vector2(cx, y + h * 0.75), 1.6, Color("#ffe27a"))
+			ci.draw_rect(Rect2(x + 2, y, w - 4, 1.5), Color(1, 0.95, 0.8, 0.8))
+		"rainy":   # a slate roof ledge with a gutter and drips
+			var p := PackedVector2Array([Vector2(x, y + 1), Vector2(x + w, y + 1), Vector2(x + w - 4, y + h), Vector2(x + 4, y + h)])
+			Regions._grad_poly(ci, p, [[0.0, Color("#5e7088")], [1.0, Color("#38465a")]], y, y + h)
+			var xx := x + 6
+			var row := 0
+			while xx < x + w - 4:
+				ci.draw_line(Vector2(xx, y + 2), Vector2(xx, y + h - 1), Color(0.15, 0.2, 0.28, 0.5), 1.0)
+				xx += 10.0
+				row += 1
+			ci.draw_line(Vector2(x + 2, y + h * 0.5), Vector2(x + w - 2, y + h * 0.5), Color(0.15, 0.2, 0.28, 0.45), 1.0)
+			var g := Regions._rr(Rect2(x - 2, y + h - 1, w + 4, 4), 2)
+			ci.draw_colored_polygon(g, Color("#9fb0c4"))
+			for k in int(w / 50):   # (shelves are painted once, so the drips hang still)
+				var dx := x + 20 + k * 50 + rng.randf() * 10
+				var u := 0.15 + 0.5 * fmod(k * 0.37, 1.0)
+				ci.draw_circle(Vector2(dx, y + h + 4 + u * 14), 1.4, Color(0.75, 0.88, 1.0, 0.8 * (1.0 - u)))
+			ci.draw_rect(Rect2(x + 2, y, w - 4, 1.5), Color(0.85, 0.92, 1.0, 0.5))
+		"clockwork":   # a copper pipe with rivets and a cog at each end
+			Regions._grad_poly(ci, Regions._rr(Rect2(x, y + 1, w, h * 0.8), h * 0.4), [[0.0, Color("#f6b27a")], [0.5, Color("#c06a34")], [1.0, Color("#6a3014")]], y, y + h * 0.8)
+			for k in int(w / 18):
+				ci.draw_circle(Vector2(x + 9 + k * 18, y + h * 0.42), 1.3, Color("#4a2410"))
+			for ex in [x + 4.0, x + w - 4.0]:
+				_gear(ci, Vector2(ex, y + h * 0.4), h * 0.75, 8, ex * 0.1, Color("#b9763e"), Color("#3a1c0a"))
+			ci.draw_rect(Rect2(x + 4, y + 2, w - 8, 1.5), Color(1, 0.9, 0.75, 0.7))
+		"volcano":   # a basalt ledge with glowing lava cracks
+			var p := PackedVector2Array([Vector2(x, y + h * 0.2)])
+			var xx := x
+			while xx <= x + w:
+				p.append(Vector2(xx, y + sin(xx * 0.17) * 1.0))
+				xx += 7.0
+			p.append(Vector2(x + w, y + h * 0.4))
+			xx = x + w
+			while xx >= x:
+				p.append(Vector2(xx, y + h + absf(sin(xx * 0.11)) * h * 0.5))
+				xx -= 8.0
+			Regions._grad_poly(ci, p, [[0.0, Color("#5a3c40")], [1.0, Color("#1e1214")]], y, y + h * 1.4)
+			for k in int(w / 45):
+				var cx := x + 12 + rng.randf() * (w - 24)
+				var c := PackedVector2Array([Vector2(cx, y + h * 0.2), Vector2(cx + 4, y + h * 0.55), Vector2(cx - 1, y + h * 0.8), Vector2(cx + 3, y + h * 1.1)])
+				ci.draw_polyline(c, Color(1, 0.55, 0.15, 0.85), 1.4, true)
+				Art.glow(ci, Vector2(cx + 2, y + h * 0.6), 9, Color("#ff6a1a"), 0.35)
+			ci.draw_rect(Rect2(x + 2, y, w - 4, 1.5), Color(1, 0.6, 0.4, 0.35))
+
+# ---------- lids ----------
+static func cap_shape(ci: CanvasItem, kind: String, cx: float, yb: float, w: float, turn: float, A: float) -> void:
+	var ol: float = max(1.0, w * 0.022)
+	var t := _t()
+	if kind == "tent" and Regions.cur().has("img"):
+		img_lid(ci, cx, yb, w, A)
+		return
+	match kind:
+		"tent":   # a striped circus tent with a waving flag
+			var bh := w * 0.09
+			var top := yb - bh
+			Regions._grad_poly(ci, Regions._rr(Rect2(cx - w * 0.48, top, w * 0.96, bh), w * 0.03), Regions._fade(Regions.BRASS, A), cx - w * 0.48, cx + w * 0.48, false)
+			var apex := Vector2(cx, top - w * 0.36)
+			var base_l := cx - w * 0.46
+			var n := 6
+			for k in n:
+				var x0 := base_l + w * 0.92 * k / n
+				var x1 := base_l + w * 0.92 * (k + 1) / n
+				var c := Color("#e8323e") if k % 2 == 0 else Color("#fff6ee")
+				ci.draw_colored_polygon(PackedVector2Array([apex, Vector2(x0, top), Vector2(x1, top)]), _a(c, A))
+			ci.draw_polyline(PackedVector2Array([Vector2(base_l, top), apex, Vector2(base_l + w * 0.92, top)]), Color(0.45, 0.06, 0.1, 0.7 * A), ol, true)
+			var val := PackedVector2Array([Vector2(base_l, top)])
+			for k in n:
+				var x0 := base_l + w * 0.92 * k / n
+				var x1 := base_l + w * 0.92 * (k + 1) / n
+				_quad(Vector2(x0, top), Vector2((x0 + x1) * 0.5, top + w * 0.1), Vector2(x1, top), val, 5)
+			ci.draw_colored_polygon(val, _a(Color("#2a6bd8"), A))
+			ci.draw_line(apex, apex + Vector2(0, -w * 0.16), _a(Color("#7a5a2a"), A), max(1.0, w * 0.025), true)
+			var fw := sin(t * 5.0) * w * 0.03
+			var fp := apex + Vector2(0, -w * 0.16)
+			ci.draw_colored_polygon(PackedVector2Array([fp, fp + Vector2(w * 0.17, w * 0.04 + fw), fp + Vector2(0, w * 0.09)]), _a(Color("#ffd23a"), A))
+			ci.draw_circle(apex + Vector2(0, -w * 0.17), w * 0.025, _a(Color("#ffd23a"), A))
+		"roof":   # a little tiled roof with a chimney
+			var bh := w * 0.08
+			var top := yb - bh
+			ci.draw_colored_polygon(Regions._rr(Rect2(cx - w * 0.48, top, w * 0.96, bh), w * 0.03), _a(Color("#e9e1d2"), A))
+			var ridge := top - w * 0.3
+			ci.draw_colored_polygon(PackedVector2Array([Vector2(cx + w * 0.2, top - w * 0.12), Vector2(cx + w * 0.2, ridge - w * 0.08), Vector2(cx + w * 0.32, ridge - w * 0.08), Vector2(cx + w * 0.32, top - w * 0.05)]), _a(Color("#8a4a36"), A))
+			ci.draw_rect(Rect2(cx + w * 0.18, ridge - w * 0.11, w * 0.16, w * 0.04), _a(Color("#6a3424"), A))
+			var roof := PackedVector2Array([Vector2(cx - w * 0.54, top + w * 0.01), Vector2(cx - w * 0.12, ridge), Vector2(cx + w * 0.12, ridge), Vector2(cx + w * 0.54, top + w * 0.01)])
+			Regions._grad_poly(ci, roof, [[0.0, _a(Color("#e0704e"), A)], [1.0, _a(Color("#a8432c"), A)]], ridge, top)
+			for k in 3:
+				var yy := ridge + (top - ridge) * (k + 1) / 4.0
+				var hw := w * 0.12 + (w * 0.42) * (k + 1) / 4.0
+				ci.draw_line(Vector2(cx - hw, yy), Vector2(cx + hw, yy), Color(0.4, 0.12, 0.06, 0.45 * A), max(1.0, w * 0.018), true)
+			ci.draw_polyline(_closed(roof), Color(0.35, 0.1, 0.05, 0.7 * A), ol, true)
+			ci.draw_colored_polygon(Regions._rr(Rect2(cx - w * 0.09, top - w * 0.15, w * 0.12, w * 0.1), w * 0.02), _a(Color("#ffd86a"), A))
+			var u := fmod(t * 0.5, 1.0)
+			ci.draw_circle(Vector2(cx + w * (0.26 + u * 0.08), ridge - w * (0.14 + u * 0.2)), w * (0.04 + u * 0.04), Color(0.92, 0.94, 1.0, 0.6 * (1.0 - u) * A))
+		"clock":   # a round clock face on a copper band, with turning hands
+			var bh := w * 0.1
+			var top := yb - bh
+			Regions._grad_poly(ci, Regions._rr(Rect2(cx - w * 0.5, top, w, bh), w * 0.03), Regions._fade(COPPER, A), cx - w * 0.5, cx + w * 0.5, false)
+			for k in 6:
+				var a2 := turn + k * 1.047
+				if sin(a2) > 0.0:
+					ci.draw_circle(Vector2(cx + cos(a2) * w * 0.44, top + bh / 2), w * 0.02, _a(Color("#4a2410"), A))
+			var c := Vector2(cx, top - w * 0.2)
+			var R := w * 0.24
+			for sx in [-1.0, 1.0]:
+				ci.draw_circle(c + Vector2(sx * R * 0.72, -R * 0.82), w * 0.06, _a(Color("#d08a4a"), A))
+			ci.draw_circle(c, R, _a(Color("#c06a34"), A))
+			ci.draw_circle(c, R * 0.82, _a(Color("#fff6e4"), A))
+			for k in 12:
+				var a := TAU * k / 12.0
+				ci.draw_line(c + Vector2(cos(a), sin(a)) * R * 0.66, c + Vector2(cos(a), sin(a)) * R * (0.76 if k % 3 else 0.6), Color(0.25, 0.15, 0.08, 0.8 * A), max(1.0, w * 0.015), true)
+			var ha := t * 0.5 + turn
+			ci.draw_line(c, c + Vector2(cos(ha * 12.0), sin(ha * 12.0)) * R * 0.62, _a(Color("#2a1a10"), A), max(1.0, w * 0.022), true)
+			ci.draw_line(c, c + Vector2(cos(ha), sin(ha)) * R * 0.42, _a(Color("#2a1a10"), A), max(1.2, w * 0.032), true)
+			ci.draw_circle(c, w * 0.025, _a(Color("#c8281e"), A))
+			ci.draw_arc(c, R, 0, TAU, 28, Color(0.3, 0.12, 0.04, 0.7 * A), ol, true)
+		"rock":   # a rough lava rock with glowing cracks and a little flame
+			var p := PackedVector2Array([Vector2(cx - w * 0.5, yb), Vector2(cx - w * 0.47, yb - w * 0.14), Vector2(cx - w * 0.3, yb - w * 0.26), Vector2(cx - w * 0.08, yb - w * 0.3), Vector2(cx + w * 0.15, yb - w * 0.28), Vector2(cx + w * 0.38, yb - w * 0.22), Vector2(cx + w * 0.5, yb - w * 0.1), Vector2(cx + w * 0.48, yb)])
+			Regions._grad_poly(ci, p, Regions._fade(STONE, A), cx - w * 0.5, cx + w * 0.5, false)
+			ci.draw_polyline(_closed(p), Color(0.08, 0.03, 0.03, 0.8 * A), ol, true)
+			var g := 0.6 + 0.4 * sin(t * 2.4)
+			var crack := Color(1, 0.6, 0.15, 0.9 * A)
+			ci.draw_polyline(PackedVector2Array([Vector2(cx - w * 0.3, yb - w * 0.02), Vector2(cx - w * 0.22, yb - w * 0.12), Vector2(cx - w * 0.26, yb - w * 0.22)]), crack, max(1.0, w * 0.025), true)
+			ci.draw_polyline(PackedVector2Array([Vector2(cx + w * 0.22, yb - w * 0.02), Vector2(cx + w * 0.16, yb - w * 0.13), Vector2(cx + w * 0.25, yb - w * 0.22)]), crack, max(1.0, w * 0.025), true)
+			var fc := Vector2(cx - w * 0.02, yb - w * 0.3)
+			Art.glow(ci, fc, w * 0.35, Color("#ff7a2a"), 0.4 * g * A)
+			var fl := PackedVector2Array([fc + Vector2(-w * 0.08, 0)])
+			_quad(fl[0], fc + Vector2(-w * 0.08, -w * 0.12), fc + Vector2(sin(t * 6.0) * w * 0.03, -w * (0.2 + 0.03 * g)), fl, 6)
+			_quad(fl[fl.size() - 1], fc + Vector2(w * 0.08, -w * 0.12), fc + Vector2(w * 0.08, 0), fl, 6)
+			ci.draw_colored_polygon(fl, _a(Color("#ff8a2a"), A))
+			ci.draw_colored_polygon(_ell(fc + Vector2(0, -w * 0.05), w * 0.04, w * 0.06), _a(Color("#ffe27a"), A))
+
+# ---------- sparks ----------
+static func particle(ci: CanvasItem, kind: String, p: Vector2, col: Color, s: float, a: float, rot: float) -> void:
+	match kind:
+		"tent":
+			ci.draw_colored_polygon(_move(PackedVector2Array([Vector2(-s, -s * 0.45), Vector2(s, -s * 0.45), Vector2(s, s * 0.45), Vector2(-s, s * 0.45)]), p, rot), Color(col, a))
+		"roof":
+			ci.draw_colored_polygon(_move(PackedVector2Array([Vector2(0, -s * 1.2), Vector2(s * 0.6, s * 0.2), Vector2(0, s * 0.7), Vector2(-s * 0.6, s * 0.2)]), p), Color(0.8, 0.92, 1.0, a))
+		"clock":
+			ci.draw_colored_polygon(_move(_gear_pts(s * 1.1, s * 0.8, 6, rot), p), Color(col.lerp(Color("#ffb46b"), 0.5), a))
+		"rock":
+			Art.glow(ci, p, s * 2.5, Color("#ff7a2a"), 0.55 * a)
+			ci.draw_circle(p, s * 0.5, Color(1, 0.85, 0.4, a))
+
+# ---------- scenes ----------
+static var _seeded := false
+static var _rain: Array = []
+static var _embers: Array = []
+
+static func _seed() -> void:
+	if _seeded:
+		return
+	_seeded = true
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 91
+	for k in 70:
+		_rain.append([rng.randf(), rng.randf(), 0.7 + rng.randf() * 0.6])
+	for k in 26:
+		_embers.append([rng.randf(), rng.randf(), 0.04 + rng.randf() * 0.06, rng.randf() * TAU])
+
+static func _house(ci: CanvasItem, x: float, base: float, w: float, h: float, wall: Color, roof: Color, lit: Color) -> void:
+	ci.draw_rect(Rect2(x, base - h, w, h), wall)
+	ci.draw_colored_polygon(PackedVector2Array([Vector2(x - w * 0.1, base - h), Vector2(x + w * 0.5, base - h - w * 0.45), Vector2(x + w * 1.1, base - h)]), roof)
+	ci.draw_rect(Rect2(x + w * 0.65, base - h - w * 0.4, w * 0.14, w * 0.3), roof)
+	for k in 2:
+		ci.draw_rect(Rect2(x + w * (0.18 + k * 0.4), base - h * 0.75, w * 0.22, w * 0.22), lit)
+
+static func _ferris(ci: CanvasItem, c: Vector2, R: float, rot: float) -> void:
+	var line := Color(1, 1, 1, 0.85)
+	ci.draw_line(c, c + Vector2(-R * 0.55, R * 1.25), Color("#e9ecf5"), max(2.0, R * 0.05))
+	ci.draw_line(c, c + Vector2(R * 0.55, R * 1.25), Color("#e9ecf5"), max(2.0, R * 0.05))
+	ci.draw_arc(c, R, 0, TAU, 48, line, max(2.0, R * 0.04), true)
+	ci.draw_arc(c, R * 0.92, 0, TAU, 48, Color(1, 1, 1, 0.5), max(1.0, R * 0.02), true)
+	var cols := [Color("#ff4d5a"), Color("#ffd23a"), Color("#3a8bff"), Color("#2fe0a0"), Color("#b98cff"), Color("#ff9f43"), Color("#ff5c8a"), Color("#5cf2ff")]
+	for k in 8:
+		var a := rot + TAU * k / 8.0
+		var e := c + Vector2(cos(a), sin(a)) * R
+		ci.draw_line(c, e, Color(1, 1, 1, 0.6), max(1.0, R * 0.02), true)
+		ci.draw_colored_polygon(Regions._rr(Rect2(e + Vector2(-R * 0.09, R * 0.02), Vector2(R * 0.18, R * 0.15)), R * 0.04), cols[k])
+		ci.draw_line(e, e + Vector2(0, R * 0.03), Color(1, 1, 1, 0.8), 1.5)
+	ci.draw_circle(c, R * 0.08, Color("#ffd23a"))
+
+static func _tent(ci: CanvasItem, x: float, base: float, w: float, h: float, a: Color, b: Color) -> void:
+	var apex := Vector2(x + w * 0.5, base - h)
+	for k in 6:
+		var x0 := x + w * k / 6.0
+		var x1 := x + w * (k + 1) / 6.0
+		ci.draw_colored_polygon(PackedVector2Array([apex, Vector2(x0, base - h * 0.35), Vector2(x0, base), Vector2(x1, base), Vector2(x1, base - h * 0.35)]), a if k % 2 == 0 else b)
+	ci.draw_line(apex, apex + Vector2(0, -h * 0.2), Color("#7a5a2a"), 2.0)
+	ci.draw_colored_polygon(PackedVector2Array([apex + Vector2(0, -h * 0.2), apex + Vector2(h * 0.16, -h * 0.15), apex + Vector2(0, -h * 0.1)]), Color("#ffd23a"))
+
+static func _volcano(ci: CanvasItem, W: float, H: float) -> void:
+	var p := PackedVector2Array([Vector2(-W * 0.1, H * 0.42), Vector2(W * 0.38, H * 0.16), Vector2(W * 0.46, H * 0.145), Vector2(W * 0.54, H * 0.15), Vector2(W * 0.62, H * 0.165), Vector2(W * 1.1, H * 0.42), Vector2(W * 1.1, H * 0.9), Vector2(-W * 0.1, H * 0.9)])
+	Regions._grad_poly(ci, p, [[0.0, Color("#4a2026")], [0.5, Color("#3a181c")], [1.0, Color("#2a1214")]], H * 0.15, H * 0.9)
+	for s in [[0.47, 0.43, 0.19, 0.25], [0.55, 0.58, 0.2, 0.27]]:
+		var lv := PackedVector2Array([Vector2(W * s[0], H * 0.15)])
+		_quad(lv[0], Vector2(W * s[1], H * s[2]), Vector2(W * (s[1] - 0.04), H * s[3]), lv, 10)
+		ci.draw_polyline(lv, Color("#ff7a2a"), maxf(2.0, W * 0.012), true)
+		ci.draw_polyline(lv, Color("#ffd27a"), maxf(1.0, W * 0.004), true)
+
+static func sky(ci: CanvasItem, T: Dictionary, W: float, H: float) -> void:
+	_seed()
+	if T.has("img"):
+		img_sky(ci, W, H)
+		return
+	match T.name:
+		"carnival":
+			Art.vgradient(ci, Rect2(0, 0, W, H), Color(T.sky[0]), Color(T.sky[1]), Color(T.sky[2]), 0.5)
+			Art.glow(ci, Vector2(W * 0.18, H * 0.12), W * 0.4, Color("#fff6c0"), 0.5)
+			ci.draw_circle(Vector2(W * 0.18, H * 0.12), W * 0.08, Color("#fff8d6"))
+			Regions._puff(ci, W * 0.62, H * 0.1, W / 420.0, Color(1, 1, 1, 0.9))
+			Regions._puff(ci, W * 0.12, H * 0.34, W / 560.0, Color(1, 1, 1, 0.75))
+			# bunting across the top
+			var cols := [Color("#ff4d5a"), Color("#ffd23a"), Color("#3a8bff"), Color("#2fe0a0")]
+			var rope := PackedVector2Array()
+			for k in 25:
+				var u := k / 24.0
+				rope.append(Vector2(u * W, H * 0.03 + sin(u * PI) * H * 0.04))
+			ci.draw_polyline(rope, Color(1, 1, 1, 0.8), 1.5, true)
+			for k in 12:
+				var u := (k + 0.5) / 12.0
+				var px := u * W
+				var py := H * 0.03 + sin(u * PI) * H * 0.04
+				ci.draw_colored_polygon(PackedVector2Array([Vector2(px - W * 0.025, py), Vector2(px + W * 0.025, py), Vector2(px, py + W * 0.05)]), cols[k % 4])
+		"rainy":
+			Art.vgradient(ci, Rect2(0, 0, W, H), Color(T.sky[0]), Color(T.sky[1]), Color(T.sky[2]), 0.5)
+			for c in [[0.15, 0.08, 1.4], [0.6, 0.05, 1.7], [0.92, 0.14, 1.2], [0.4, 0.2, 1.0]]:
+				Regions._puff(ci, W * c[0], H * c[1], W / 360.0 * c[2], Color(0.36, 0.42, 0.52, 0.85))
+				Regions._puff(ci, W * c[0] + 6, H * c[1] + 6, W / 420.0 * c[2], Color(0.45, 0.52, 0.62, 0.8))
+		"clockwork":
+			Art.vgradient(ci, Rect2(0, 0, W, H), Color(T.sky[0]), Color(T.sky[1]), Color(T.sky[2]), 0.55)
+			# the clock tower
+			var tx := W * 0.86
+			var tw := W * 0.14
+			ci.draw_rect(Rect2(tx - tw * 0.5, H * 0.12, tw, H * 0.7), Color("#18383a"))
+			ci.draw_colored_polygon(PackedVector2Array([Vector2(tx - tw * 0.6, H * 0.12), Vector2(tx, H * 0.04), Vector2(tx + tw * 0.6, H * 0.12)]), Color("#18383a"))
+			var cc := Vector2(tx, H * 0.165)
+			ci.draw_circle(cc, tw * 0.38, Color("#a0582a"))
+			ci.draw_circle(cc, tw * 0.32, Color("#e9d3ae"))
+		"volcano":
+			Art.vgradient(ci, Rect2(0, 0, W, H), Color(T.sky[0]), Color(T.sky[1]), Color(T.sky[2]), 0.6)
+			var rng := RandomNumberGenerator.new()
+			rng.seed = 13
+			for k in 40:
+				ci.draw_rect(Rect2(rng.randf() * W, rng.randf() * H * 0.3, 1.5, 1.5), Color(1, 0.9, 0.85, 0.3 + rng.randf() * 0.4))
+			_volcano(ci, W, H)
+
+static func land(ci: CanvasItem, T: Dictionary, W: float, H: float) -> void:
+	var k: float = min(1.5, W / 360.0)
+	if T.has("img"):
+		return
+	match T.name:
+		"carnival":
+			Regions._hill(ci, W, H, H * 0.78, H * 0.02, 3.0, 0.8, T.hills[0])
+			_tent(ci, W * 0.04, H * 0.8, W * 0.2, H * 0.12, Color("#ff4d5a"), Color("#fff6ee"))
+			_tent(ci, W * 0.8, H * 0.81, W * 0.17, H * 0.1, Color("#3a8bff"), Color("#fff6ee"))
+			Regions._hill(ci, W, H, H * 0.85, H * 0.016, 4.0, 2.0, T.hills[1])
+			Regions._hill(ci, W, H, H * 0.92, H * 0.01, 6.0, 1.3, T.hills[2])
+		"rainy":
+			var rng := RandomNumberGenerator.new()
+			rng.seed = 21
+			var x := -10.0
+			while x < W:
+				var hw := (40.0 + rng.randf() * 30.0) * k
+				var hh := (50.0 + rng.randf() * 60.0) * k
+				var wall: Color = [Color("#3c4a5e"), Color("#465670"), Color("#34405a")][int(x) % 3]
+				var lit := Color("#ffd98a") if rng.randf() < 0.6 else Color("#2a3446")
+				_house(ci, x, H * 0.86, hw, hh, wall, Color("#5a3a3a"), lit)
+				x += hw + 6.0 * k
+			ci.draw_rect(Rect2(0, H * 0.86, W, H * 0.14), Color("#2c3644"))
+			for i in 5:
+				ci.draw_colored_polygon(_ell(Vector2(W * (0.1 + i * 0.2), H * (0.92 + (i % 2) * 0.03)), 26.0 * k, 4.0 * k), Color(0.55, 0.68, 0.85, 0.3))
+		"clockwork":
+			Regions._hill(ci, W, H, H * 0.8, H * 0.015, 3.0, 0.4, T.hills[0])
+			var rng := RandomNumberGenerator.new()
+			rng.seed = 33
+			for i in 7:
+				var bx := W * (i / 7.0) + rng.randf() * 10.0
+				var bw := W * 0.1
+				var bh := H * (0.06 + rng.randf() * 0.07)
+				ci.draw_rect(Rect2(bx, H * 0.84 - bh, bw, bh + 4), Color("#1a3436"))
+				ci.draw_colored_polygon(PackedVector2Array([Vector2(bx - 3, H * 0.84 - bh), Vector2(bx + bw * 0.5, H * 0.84 - bh - bw * 0.4), Vector2(bx + bw + 3, H * 0.84 - bh)]), Color("#8a4a24"))
+				ci.draw_rect(Rect2(bx + bw * 0.35, H * 0.84 - bh * 0.6, bw * 0.3, bw * 0.3), Color("#ffcf8a"))
+			ci.draw_line(Vector2(0, H * 0.87), Vector2(W, H * 0.87), Color("#c06a34"), 5.0 * k)
+			ci.draw_line(Vector2(0, H * 0.87 - 1.5 * k), Vector2(W, H * 0.87 - 1.5 * k), Color(1, 0.8, 0.6, 0.5), 1.0)
+			Regions._hill(ci, W, H, H * 0.92, H * 0.01, 6.0, 2.2, T.hills[2])
+		"volcano":
+			Regions._hill(ci, W, H, H * 0.82, H * 0.02, 3.0, 1.4, T.hills[0])
+			var lr := PackedVector2Array()
+			for i in 25:
+				var u := i / 24.0
+				lr.append(Vector2(u * W, H * (0.88 + 0.015 * sin(u * 9.0))))
+			ci.draw_polyline(lr, Color("#ff6a1a"), 8.0 * k, true)
+			ci.draw_polyline(lr, Color("#ffc25a"), 2.5 * k, true)
+			Regions._hill(ci, W, H, H * 0.91, H * 0.012, 5.0, 2.6, T.hills[1])
+			var rng := RandomNumberGenerator.new()
+			rng.seed = 6
+			for i in 6:
+				var s := (8.0 + rng.randf() * 12.0) * k
+				var c := Vector2(rng.randf() * W, H * (0.93 + rng.randf() * 0.05))
+				ci.draw_colored_polygon(PackedVector2Array([c + Vector2(-s, 0), c + Vector2(-s * 0.5, -s * 0.8), c + Vector2(s * 0.4, -s * 0.9), c + Vector2(s, 0)]), Color("#120808"))
+
+static func live(ci: CanvasItem, T: Dictionary, W: float, H: float, t: float, part: String) -> void:
+	_seed()
+	if T.has("img"):
+		if part == "sky":
+			img_live(ci, W, H, t)
+		return
+	match T.name:
+		"carnival":
+			if part == "sky":
+				_ferris(ci, Vector2(W * 0.78, H * 0.5), minf(W, H) * 0.17, t * 0.12)
+			else:
+				var cols := [Color("#ff4d5a"), Color("#ffd23a"), Color("#3a8bff"), Color("#2fe0a0"), Color("#b98cff")]
+				for k in 5:
+					var u := fmod(t * 0.03 + k * 0.21, 1.0)
+					var p := Vector2(W * (0.1 + k * 0.2) + sin(t * 0.8 + k) * 14.0, H * (1.05 - u * 1.15))
+					_balloon(ci, p, 9.0, cols[k], t * 2.0, 0.85, float(k))
+					ci.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+		"rainy":
+			if part == "sky":
+				for d in _rain:
+					var u := fmod(d[1] + t * 0.9 * d[2], 1.0)
+					var p := Vector2(fmod(d[0] + u * 0.08, 1.0) * W, u * H)
+					ci.draw_line(p, p + Vector2(-3, 12) * d[2], Color(0.85, 0.92, 1.0, 0.45), 1.2, true)
+			else:
+				for i in 5:
+					var u := fmod(t * 0.6 + i * 0.37, 1.0)
+					var c := Vector2(W * (0.1 + i * 0.2), H * (0.92 + (i % 2) * 0.03))
+					ci.draw_arc(c, 4.0 + u * 22.0, 0, TAU, 20, Color(0.85, 0.92, 1.0, 0.5 * (1.0 - u)), 1.2, true)
+		"clockwork":
+			if part == "sky":
+				var R := minf(W, H)
+				_gear(ci, Vector2(W * 0.12, H * 0.2), R * 0.13, 10, t * 0.25, Color(0.75, 0.45, 0.22, 0.45), Color(0.1, 0.25, 0.26, 0.8))
+				_gear(ci, Vector2(W * 0.28, H * 0.12), R * 0.08, 8, -t * 0.42, Color(0.75, 0.45, 0.22, 0.4), Color(0.1, 0.25, 0.26, 0.8))
+				var cc := Vector2(W * 0.86, H * 0.165)
+				var r2 := W * 0.14 * 0.3
+				ci.draw_line(cc, cc + Vector2(cos(t * 0.5), sin(t * 0.5)) * r2 * 0.85, Color("#2a1a10"), 2.0, true)
+				ci.draw_line(cc, cc + Vector2(cos(t * 0.04), sin(t * 0.04)) * r2 * 0.55, Color("#2a1a10"), 3.0, true)
+			else:
+				for i in 4:
+					var u := fmod(t * 0.15 + i * 0.27, 1.0)
+					var p := Vector2(W * (0.1 + i * 0.27) + sin(t + i) * 8.0, H * (0.84 - u * 0.3))
+					ci.draw_circle(p, 6.0 + u * 16.0, Color(1, 1, 1, 0.22 * (1.0 - u)))
+		"volcano":
+			if part == "sky":
+				var g := 0.5 + 0.5 * sin(t * 1.3)
+				Art.glow(ci, Vector2(W * 0.5, H * 0.15), W * 0.22, Color("#ff7a2a"), 0.35 + 0.2 * g)
+				for i in 4:
+					var u := fmod(t * 0.05 + i * 0.25, 1.0)
+					Regions._puff(ci, W * (0.5 + u * 0.3 + sin(i) * 0.05), H * (0.12 - u * 0.1), W / 900.0 * (1.0 + u * 2.0), Color(0.25, 0.15, 0.16, 0.45 * (1.0 - u)))
+			else:
+				for e in _embers:
+					var u := fmod(e[1] + t * e[2], 1.0)
+					var p := Vector2((e[0] + sin(t * 0.7 + e[3]) * 0.03) * W, H * (1.0 - u))
+					var a := (1.0 - u) * (0.5 + 0.5 * sin(t * 4.0 + e[3]))
+					Art.glow(ci, p, 7.0, Color("#ff7a2a"), 0.5 * a)
+					ci.draw_rect(Rect2(p - Vector2(1, 1), Vector2(2, 2)), Color(1, 0.85, 0.4, a))
+
+# ---------- helpers that mend a cracked jar ----------
+static func helper(ci: CanvasItem, n: String, p: Vector2, r: float, flap: float, left: bool) -> void:
+	var f := -1.0 if left else 1.0
+	var wy := 0.35 + 0.65 * absf(sin(flap))
+	var x := p.x
+	var y := p.y
+	match n:
+		"carnival":   # a bunny floating on a balloon
+			Art.glow(ci, p, r * 3.0, Color("#ffe9a8"), 0.4)
+			var bc := p + Vector2(0, -r * 1.25)
+			ci.draw_line(bc + Vector2(0, r * 0.5), p + Vector2(0, -r * 0.35), Color(1, 1, 1, 0.8), max(1.0, r * 0.06), true)
+			_balloon(ci, bc, r * 0.9, Color("#ff4d5a"), flap, 1.0, 0.0)
+			ci.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+			for sx in [-1.0, 1.0]:
+				var ep := p + Vector2(sx * r * 0.22, -r * 0.55)
+				ci.draw_colored_polygon(_ell(ep, r * 0.13, r * 0.38, sx * 0.2), Color.WHITE)
+				ci.draw_colored_polygon(_ell(ep, r * 0.06, r * 0.26, sx * 0.2), Color("#ffb3c8"))
+			ci.draw_colored_polygon(_ell(p + Vector2(0, r * 0.35), r * 0.45, r * 0.4), Color("#f4f1f8"))
+			ci.draw_circle(p, r * 0.42, Color.WHITE)
+			Regions._eyes(ci, p + Vector2(0, -r * 0.05), r * 0.09, f)
+			ci.draw_circle(p + Vector2(0, r * 0.12), r * 0.05, Color("#ff8fb0"))
+			for sx in [-1.0, 1.0]:
+				ci.draw_circle(p + Vector2(sx * r * 0.25, r * 0.1), r * 0.07, Color(1, 0.6, 0.7, 0.5))
+		"rainy":   # a frog under a leaf umbrella
+			Art.glow(ci, p, r * 3.0, Color("#bfe3ff"), 0.4)
+			var top := p + Vector2(0, -r * 0.95)
+			ci.draw_line(top, p + Vector2(f * r * 0.35, r * 0.05), Color("#3f8a2e"), max(1.2, r * 0.08), true)
+			var leaf := Regions._arc(top + Vector2(0, r * 0.25), r * 0.95, r * 0.6, PI, TAU, 16)
+			ci.draw_colored_polygon(leaf, Color("#5cb23f"))
+			ci.draw_line(top + Vector2(0, -r * 0.33), top + Vector2(0, r * 0.25), Color("#3f8a2e"), max(1.0, r * 0.05), true)
+			for sx in [-1.0, 1.0]:
+				ci.draw_circle(p + Vector2(sx * r * 0.32, r * 0.55 + sin(flap) * r * 0.05), r * 0.16, Color("#3fa84a"))
+			ci.draw_colored_polygon(_ell(p + Vector2(0, r * 0.15), r * 0.62, r * 0.45), Color("#56c25a"))
+			ci.draw_colored_polygon(_ell(p + Vector2(0, r * 0.3), r * 0.38, r * 0.24), Color("#c8f0a0"))
+			for sx in [-1.0, 1.0]:
+				ci.draw_circle(p + Vector2(sx * r * 0.28, -r * 0.22), r * 0.2, Color("#56c25a"))
+				ci.draw_circle(p + Vector2(sx * r * 0.28, -r * 0.24), r * 0.13, Color.WHITE)
+				ci.draw_circle(p + Vector2(sx * r * 0.28 + f * r * 0.04, -r * 0.23), r * 0.07, Color("#1a1430"))
+			ci.draw_polyline(Regions._arc(p + Vector2(0, r * 0.05), r * 0.2, r * 0.1, 0.2, PI - 0.2, 8), Color("#1f5a24"), max(1.0, r * 0.05), true)
+		"clockwork":   # a wind-up copper bird with a turning key
+			Art.glow(ci, p, r * 3.0, Color("#ffcf99"), 0.4)
+			var ka := flap * 0.3
+			var kc := p + Vector2(-f * r * 0.75, -r * 0.1)
+			ci.draw_line(p + Vector2(-f * r * 0.5, -r * 0.05), kc, Color("#9a9aa8"), max(1.0, r * 0.08), true)
+			for s in [-1.0, 1.0]:
+				ci.draw_colored_polygon(_ell(kc + Vector2(0, s * r * 0.16 * cos(ka)), r * 0.08, r * 0.14 * absf(cos(ka)) + r * 0.03), Color("#c9c9d6"))
+			for sx in [-1.0, 1.0]:
+				ci.draw_colored_polygon(_ell(p + Vector2(sx * r * 0.2, -r * 0.45), r * 0.22, r * 0.5 * wy, sx * 0.6), Color("#e8a060"))
+			Regions._grad_poly(ci, _ell(p, r * 0.62, r * 0.5, 0.0, 26), COPPER, x - r * 0.62, x + r * 0.62, false)
+			for k in 3:
+				ci.draw_circle(p + Vector2((k - 1) * r * 0.22, r * 0.3), r * 0.04, Color("#5a2c10"))
+			ci.draw_colored_polygon(PackedVector2Array([p + Vector2(f * r * 0.55, -r * 0.12), p + Vector2(f * r * 0.92, 0), p + Vector2(f * r * 0.55, r * 0.08)]), Color("#ffd23a"))
+			ci.draw_circle(p + Vector2(f * r * 0.3, -r * 0.15), r * 0.13, Color.WHITE)
+			ci.draw_circle(p + Vector2(f * r * 0.34, -r * 0.14), r * 0.065, Color("#1a1430"))
+		"volcano":   # a baby dragon with bat wings
+			Art.glow(ci, p, r * 3.0, Color("#ffab6b"), 0.45)
+			for sx in [-1.0, 1.0]:
+				var wb := p + Vector2(sx * r * 0.25, -r * 0.25)
+				var tip := p + Vector2(sx * r * 1.05, -r * (0.35 + 0.5 * wy))
+				ci.draw_colored_polygon(PackedVector2Array([wb, tip, p + Vector2(sx * r * 0.95, -r * 0.05), p + Vector2(sx * r * 0.65, r * 0.05), p + Vector2(sx * r * 0.4, 0)]), Color("#9a5ad8"))
+			var tail := PackedVector2Array([p + Vector2(-f * r * 0.4, r * 0.3)])
+			_quad(tail[0], p + Vector2(-f * r * 0.9, r * 0.6), p + Vector2(-f * r * 1.0, r * 0.15 + sin(flap) * r * 0.1), tail, 6)
+			ci.draw_polyline(tail, Color("#4fbf5c"), max(1.5, r * 0.16), true)
+			ci.draw_colored_polygon(PackedVector2Array([tail[tail.size() - 1] + Vector2(0, -r * 0.12), tail[tail.size() - 1] + Vector2(-f * r * 0.18, 0), tail[tail.size() - 1] + Vector2(0, r * 0.12)]), Color("#ff8a2a"))
+			ci.draw_colored_polygon(_ell(p + Vector2(0, r * 0.2), r * 0.5, r * 0.42), Color("#4fbf5c"))
+			ci.draw_colored_polygon(_ell(p + Vector2(f * r * 0.05, r * 0.3), r * 0.28, r * 0.25), Color("#ffe6a0"))
+			var hc := p + Vector2(f * r * 0.15, -r * 0.3)
+			for sx in [-1.0, 1.0]:
+				ci.draw_colored_polygon(PackedVector2Array([hc + Vector2(sx * r * 0.15, -r * 0.25), hc + Vector2(sx * r * 0.28, -r * 0.58), hc + Vector2(sx * r * 0.32, -r * 0.2)]), Color("#ffd27a"))
+			ci.draw_circle(hc, r * 0.4, Color("#5fd46a"))
+			Regions._eyes(ci, hc + Vector2(0, -r * 0.05), r * 0.1, f)
+			ci.draw_circle(hc + Vector2(f * r * 0.22, r * 0.16), r * 0.035, Color("#2a6a2e"))

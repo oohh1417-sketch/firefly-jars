@@ -1,5 +1,5 @@
 extends Node
-## Jar World: the cracked-jar helpers mid-repair in each of the 6 regions.
+## Jar World: the cracked-jar helpers mid-repair in each region.
 ## Run: xvfb-run godot --path game res://tests/run_mend_shot.tscn  (OUT env = folder for the pictures)
 func _shot(name: String) -> void:
 	await get_tree().create_timer(0.8).timeout
@@ -15,7 +15,10 @@ func _ready():
 	get_tree().root.add_child.call_deferred(main)
 	await get_tree().create_timer(1.0).timeout
 	await get_tree().create_timer(3.0).timeout
-	for i in 6:
+	var only := OS.get_environment("REGIONS")
+	for i in Art.THEMES.size():
+		if only != "" and not (",%d," % i) in ("," + only + ","):
+			continue
 		S.level = i * 10 + 5
 		S.map_ch = i + 1
 		main.map_layer.hide()
