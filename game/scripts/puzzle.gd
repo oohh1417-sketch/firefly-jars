@@ -237,6 +237,48 @@ static func solve_counted(start: Dictionary) -> Array:
 			stack.append([next, next_path])
 	return [null, nodes]
 
+## Stuck detection. Every pour the player could make (no shortcuts: even "useless" pours count lids down).
+static func any_pours(s: Dictionary) -> bool:
+	for a in s.jars.size():
+		if s.jars[a].is_empty() or is_jar_done(s.jars[a]):
+			continue
+		for b in s.jars.size():
+			if can_pour(s, a, b):
+				return true
+	return false
+
+## True only when the search has seen every position still reachable and none of them is solved:
+## the pours left just go round in circles. Gives up (false) after `limit` positions, so it never lags.
+static func dead_end(start: Dictionary, limit := 700) -> bool:
+	if is_solved(start):
+		return false
+	var seen := {_key(start): true}
+	var stack := [start]
+	var nodes := 0
+	while not stack.is_empty():
+		var s: Dictionary = stack.pop_back()
+		nodes += 1
+		if nodes > limit:
+			return false
+		for a in s.jars.size():
+			if s.jars[a].is_empty() or is_jar_done(s.jars[a]):
+				continue
+			for b in s.jars.size():
+				if not can_pour(s, a, b):
+					continue
+				var nx := copy(s)
+				pour(nx, a, b)
+				if is_solved(nx):
+					return false
+				var k := _key(nx)
+				if not seen.has(k):
+					seen[k] = true
+					stack.append(nx)
+	return true
+
+static func is_stuck(s: Dictionary) -> bool:
+	return not any_pours(s) or dead_end(s)
+
 static func _ordered_moves(s: Dictionary) -> Array:
 	var good := []
 	var other := []
