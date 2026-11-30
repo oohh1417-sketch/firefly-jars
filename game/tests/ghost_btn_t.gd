@@ -21,7 +21,20 @@ func _tap(p: Vector2) -> void:
 		get_viewport().push_input(ev, true)
 		await get_tree().process_frame
 
+## Brightest pixel inside the button (white text ~1.0, dark text on dark glass much lower).
+func _peak(b: Button) -> float:
+	var img := get_viewport().get_texture().get_image()
+	var k := Vector2(img.get_size()) / get_viewport().get_visible_rect().size   # window may be smaller than the 720x1280 layout
+	var g := b.get_global_rect().grow(-14)
+	var r := Rect2(g.position * k, g.size * k)
+	var best := 0.0
+	for y in range(int(r.position.y), int(r.end.y), 2):
+		for x in range(int(r.position.x), int(r.end.x), 2):
+			best = maxf(best, img.get_pixel(x, y).get_luminance())
+	return best
+
 func _all_white(b: Button, label: String) -> void:
+	_check(b.get_theme_stylebox("focus") is StyleBoxEmpty, label + ": focus style must not cover the text")
 	for c in STATES:
 		_check(b.get_theme_color(c) == Color.WHITE, "%s: %s is %s" % [label, c, b.get_theme_color(c)])
 
@@ -41,9 +54,12 @@ func _ready():
 		_check(restore != null, "Restore button exists")
 		if restore == null:
 			break
+		var before := _peak(restore)
 		await _tap(restore.get_global_rect().get_center())
 		await get_tree().create_timer(0.3).timeout
-		_check(restore.has_focus() or restore.is_hovered() or true, "tapped")
+		_check(restore.has_focus(), "Restore keeps focus after a tap (as on iPhone)")
+		var after := _peak(restore)
+		_check(before > 0.85 and after > 0.85, "Restore text stays bright: before %.2f after %.2f" % [before, after])
 		for n in ["Restore purchases", "Show tutorial again", "Privacy policy"]:
 			for b in main.settings_layer.find_children("*", "Button", true, false):
 				if b.text == n:
@@ -64,6 +80,7 @@ func _ready():
 			for k2 in main.skins_tabs:
 				var t: Button = main.skins_tabs[k2]
 				var want := Color("#3a2205") if k2 == main.skins_tab else Color.WHITE
+				_check(t.get_theme_stylebox("focus") is StyleBoxEmpty, "skin tab %s focus style" % k2)
 				for c in STATES:
 					_check(t.get_theme_color(c) == want, "skin tab %s (%s chosen): %s" % [k2, main.skins_tab, c])
 	else:
