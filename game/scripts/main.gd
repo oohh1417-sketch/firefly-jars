@@ -1019,7 +1019,7 @@ func _side_btn(icon_name: String, text: String) -> Button:
 	var b := Button.new()
 	b.flat = true
 	b.focus_mode = Control.FOCUS_NONE
-	for st in ["normal", "hover", "pressed", "disabled", "focus", "hover_pressed"]:
+	for st in ["normal", "hover", "pressed", "disabled", "hover_pressed"]:
 		b.add_theme_stylebox_override(st, StyleBoxEmpty.new())
 	b.custom_minimum_size = Vector2(124, 140)
 	b.size = b.custom_minimum_size
@@ -1949,7 +1949,7 @@ func _show_out_of_moves() -> void:
 		retry.text = "Try again (−1 heart)"
 		retry.custom_minimum_size = Vector2(0, 90)
 		retry.add_theme_font_size_override("font_size", 34)
-		for st in ["normal", "hover", "pressed", "focus"]:
+		for st in ["normal", "hover", "pressed"]:
 			retry.add_theme_stylebox_override(st, _glass(30, 0.5))
 		retry.add_theme_color_override("font_color", Color.WHITE)
 		retry.pressed.connect(func():
@@ -2010,7 +2010,7 @@ func _switch_row(box: VBoxContainer, title: String, sub: String, on: bool, chang
 	on_sb.content_margin_top = 4
 	on_sb.content_margin_bottom = 4
 	var off_sb := _glass(32, 0.5)
-	for st in ["normal", "hover", "focus"]:
+	for st in ["normal", "hover"]:
 		sw.add_theme_stylebox_override(st, off_sb)
 	for st in ["pressed", "hover_pressed"]:
 		sw.add_theme_stylebox_override(st, on_sb)
@@ -2032,9 +2032,13 @@ func _ghost_btn(text: String, cb: Callable) -> Button:
 	b.text = text
 	b.custom_minimum_size = Vector2(0, 96)
 	b.add_theme_font_size_override("font_size", 36)
-	for st in ["normal", "hover", "pressed", "focus"]:
+	for st in ["normal", "hover", "pressed"]:
 		b.add_theme_stylebox_override(st, _glass(30, 0.5))
-	b.add_theme_color_override("font_color", Color.WHITE)
+	# The theme's hover/pressed text is dark (made for gold buttons). On iPhone a tapped button
+	# stays hovered and focused, so ghost buttons turned dark-on-dark and looked switched off.
+	# (Focus keeps the theme's empty style: Godot draws the focus style over the text.)
+	for c in ["font_color", "font_hover_color", "font_pressed_color", "font_hover_pressed_color", "font_focus_color"]:
+		b.add_theme_color_override(c, Color.WHITE)
 	b.pressed.connect(cb)
 	return b
 
@@ -2087,7 +2091,7 @@ func _show_settings() -> void:
 			slim.content_margin_right = 12
 			slim.content_margin_top = 8
 			slim.content_margin_bottom = 8
-			for st in ["normal", "hover", "pressed", "focus"]:
+			for st in ["normal", "hover", "pressed"]:
 				b.add_theme_stylebox_override(st, slim)
 			shop.add_child(b)
 		box.add_child(shop)
@@ -2162,7 +2166,7 @@ func _show_languages() -> void:
 func _mark_language() -> void:
 	for b in _lang_grid.get_children():
 		var on: bool = b.get_meta("code") == Save.language
-		for st in ["normal", "hover", "pressed", "focus"]:
+		for st in ["normal", "hover", "pressed"]:
 			b.add_theme_stylebox_override(st, _gold(true) if on else _glass(30, 0.5))
 		b.add_theme_color_override("font_color", Color("#3a2205") if on else Color.WHITE)
 
@@ -2294,7 +2298,7 @@ func _coin_btn(text: String) -> Button:
 	sb.bg_color = Color(1.0, 0.78, 0.24, 0.14)
 	sb.border_color = Color(1.0, 0.78, 0.24, 0.75)
 	var off := _glass(30, 0.3)
-	for st in ["normal", "hover", "pressed", "focus"]:
+	for st in ["normal", "hover", "pressed"]:
 		b.add_theme_stylebox_override(st, sb)
 	b.add_theme_stylebox_override("disabled", off)
 	b.add_theme_color_override("font_color", Color("#ffe8a3"))
@@ -2770,7 +2774,7 @@ func _skin_tile(n: int) -> Button:
 	b.flat = true
 	b.focus_mode = Control.FOCUS_NONE
 	b.custom_minimum_size = Vector2(176, 232)
-	for st in ["normal", "hover", "pressed", "disabled", "focus", "hover_pressed"]:
+	for st in ["normal", "hover", "pressed", "disabled", "hover_pressed"]:
 		b.add_theme_stylebox_override(st, StyleBoxEmpty.new())
 	b.pressed.connect(func():
 		var it: Array = _skin_list()[n]
@@ -2839,7 +2843,7 @@ func _pack_btn(n: int) -> Button:
 	var sb := _glass(26, 0.5)
 	sb.bg_color = Color(1.0, 0.78, 0.24, 0.12)
 	sb.border_color = Color(1.0, 0.78, 0.24, 0.6)
-	for st in ["normal", "hover", "pressed", "focus"]:
+	for st in ["normal", "hover", "pressed"]:
 		b.add_theme_stylebox_override(st, sb)
 	b.pressed.connect(func():
 		Sound.play("select")
@@ -2865,10 +2869,10 @@ func _refresh_skins() -> void:
 		var b: Button = skins_tabs[k]
 		var on: bool = k == skins_tab
 		var sb := _gold(false) if on else _glass(30, 0.5)
-		for st in ["normal", "hover", "pressed", "focus"]:
+		for st in ["normal", "hover", "pressed"]:
 			b.add_theme_stylebox_override(st, sb)
-		b.add_theme_color_override("font_color", Color("#3a2205") if on else Color.WHITE)
-		b.add_theme_color_override("font_hover_color", Color("#3a2205") if on else Color.WHITE)
+		for c in ["font_color", "font_hover_color", "font_pressed_color", "font_hover_pressed_color", "font_focus_color"]:
+			b.add_theme_color_override(c, Color("#3a2205") if on else Color.WHITE)
 		b.add_theme_font_size_override("font_size", _fit_fs(tr(b.text), 32, 180))   # "Glühwürmchen" stays on one line
 	for t in skins_grid.get_children():
 		t.queue_redraw()
