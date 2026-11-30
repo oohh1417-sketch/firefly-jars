@@ -2034,7 +2034,10 @@ func _ghost_btn(text: String, cb: Callable) -> Button:
 	b.add_theme_font_size_override("font_size", 36)
 	for st in ["normal", "hover", "pressed", "focus"]:
 		b.add_theme_stylebox_override(st, _glass(30, 0.5))
-	b.add_theme_color_override("font_color", Color.WHITE)
+	# The theme's hover/pressed text is dark (made for gold buttons). On iPhone a tapped
+	# button stays "hovered", so ghost buttons turned dark-on-dark and looked switched off.
+	for c in ["font_color", "font_hover_color", "font_pressed_color", "font_hover_pressed_color", "font_focus_color"]:
+		b.add_theme_color_override(c, Color.WHITE)
 	b.pressed.connect(cb)
 	return b
 
@@ -2867,8 +2870,8 @@ func _refresh_skins() -> void:
 		var sb := _gold(false) if on else _glass(30, 0.5)
 		for st in ["normal", "hover", "pressed", "focus"]:
 			b.add_theme_stylebox_override(st, sb)
-		b.add_theme_color_override("font_color", Color("#3a2205") if on else Color.WHITE)
-		b.add_theme_color_override("font_hover_color", Color("#3a2205") if on else Color.WHITE)
+		for c in ["font_color", "font_hover_color", "font_pressed_color", "font_hover_pressed_color", "font_focus_color"]:
+			b.add_theme_color_override(c, Color("#3a2205") if on else Color.WHITE)
 		b.add_theme_font_size_override("font_size", _fit_fs(tr(b.text), 32, 180))   # "Glühwürmchen" stays on one line
 	for t in skins_grid.get_children():
 		t.queue_redraw()
