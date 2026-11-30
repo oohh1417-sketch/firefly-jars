@@ -919,16 +919,16 @@ let particles = [], corks = {}, lidsOff = {}, winMode = null, events = [], nextI
 const ambient = Array.from({ length: 14 }, (_, i) => { const r = rng(i * 31 + 5); return { x: r(), y: r(), a: r() * 6.28, b: r() * 6.28, s: .4 + r() * .6, c: COLORS[i % 4] }; });
 
 function refresh() {
-  $("levelLabel").textContent = mode === "daily" ? dateText() : mode === "practice" ? L("Tutorial") : L("Level {0}", save.level);
+  $("levelLabel").textContent = mode === "daily" ? dateText() : mode === "practice" ? L("Tutorial") : L("Level {0}", playLv);
   $("undoBtn").disabled = history.length === 0;
   $("undoBtn").innerHTML = `<span class="ico">${ICONS.undo}</span>${L("Undo")} <span class="badge">${undosLeft > 0 ? undosLeft : "+"}</span>`;
   $("hintBtn").innerHTML = `<span class="ico">${ICONS.bulb}</span>${L("Hint")} <span class="badge">${save.hints > 0 ? save.hints : "▶"}</span>`;
-  $("chapterLabel").textContent = mode === "daily" ? L("Daily puzzle") : hardNow() && !won ? L(tierName(save.level) + " level") : chapterOf(save.level).name;
+  $("chapterLabel").textContent = mode === "daily" ? L("Daily puzzle") : hardNow() && !won ? L(tierName(playLv) + " level") : chapterOf(playLv).name;
   $("chapterLabel").parentElement.classList.toggle("hard", hardNow() && !won);
-  $("chapterLabel").parentElement.classList.toggle("extreme", hardNow() && !won && isExtreme(save.level));
-  $("hardTint").classList.toggle("on", hardNow() && !won); $("hardTint").classList.toggle("extreme", isExtreme(save.level));
+  $("chapterLabel").parentElement.classList.toggle("extreme", hardNow() && !won && isExtreme(playLv));
+  $("hardTint").classList.toggle("on", hardNow() && !won); $("hardTint").classList.toggle("extreme", isExtreme(playLv));
   const ml = $("movesLeft"), left = movesMax - moves;
-  const tgtNow = mode === "level" && !isHard(save.level) && $("menu").hidden && target > 0;
+  const tgtNow = mode === "level" && !isHard(playLv) && $("menu").hidden && target > 0;
   ml.hidden = !(hardNow() || tgtNow) || won;
   const sk = save.skill > 0 ? `<span class="sk">${ICONS.flame}${save.skill}</span>` : "";
   ml.classList.toggle("target", tgtNow); ml.classList.toggle("off", tgtNow && (usedHint || moves > target));
@@ -941,39 +941,45 @@ function refresh() {
 function say(t) { $("info").textContent = L(t); clearTimeout(infoTimer); infoTimer = setTimeout(() => $("info").textContent = "", 2800); }
 const later = (ms, fn) => events.push({ at: now + ms, fn });
 
-function startLevel() {
+// playLv is the level on the board: save.level (the newest level) unless an older stone on the map was tapped
+// to replay it. A replay is free (no hearts needed or lost), gives no prizes and never moves progress.
+var playLv = 1;   // set from the save when the game starts (see the end of the script)
+const replaying = () => mode === "level" && playLv < save.level;
+function startLevel(lv) {
   Snd.start();
-  if (needsLife(save.level)) { hideMap(); showMenu(); showNoLives(); return; }
+  playLv = lv > 0 ? Math.min(Math.max(1, lv | 0), save.level) : save.level;
+  if (playLv === save.level && needsLife(playLv)) { hideMap(); showMenu(); showNoLives(); return; }
   mode = "level";
   $("menu").hidden = true; $("win").hidden = true;
-  hintPlan = null; startS = generate(save.level); moveLimit = moveLimitFor(save.level, startS); target = streakTargetFor(save.level, startS); resetExtra(); loadState(copyS(startS), true); maybeTip();
-  if (heartLostAt !== save.level) heartLostAt = 0;
-  const nextLv = save.level + 1, prefetchNext = () => setTimeout(() => prefetchLimit(nextLv), 2500);   // get the next level ready while this one is played
-  if (!isHard(save.level) && save.level >= STREAK_FROM && !target) {
-    const lv = save.level, st = startS;
+  hintPlan = null; startS = generate(playLv); moveLimit = moveLimitFor(playLv, startS); target = streakTargetFor(playLv, startS); resetExtra(); loadState(copyS(startS), true); maybeTip();
+  if (heartLostAt !== playLv) heartLostAt = 0;
+  const nextLv = playLv + 1, prefetchNext = () => setTimeout(() => prefetchLimit(nextLv), 2500);   // get the next level ready while this one is played
+  if (!isHard(playLv) && playLv >= STREAK_FROM && !target) {
+    const lv = playLv, st = startS;
     prefetchLimit(lv, () => {
       prefetchNext();
-      if (mode !== "level" || save.level !== lv || startS !== st || won) return;
+      if (mode !== "level" || playLv !== lv || startS !== st || won) return;
       target = streakTargetFor(lv, st); refresh(); if (target && !save.seen.streak) showTip("streak");
     });
-  } else if (!isHard(save.level) || moveLimit) prefetchNext();
+  } else if (!isHard(playLv) || moveLimit) prefetchNext();
   if (target && !save.seen.streak) showTip("streak");
-  if (isHard(save.level) && !moveLimit) {
+  if (isHard(playLv) && !moveLimit) {
     // the move limit is still being worked out in small slices: the pill shows "…" until it is ready
-    const lv = save.level, st = startS;
+    const lv = playLv, st = startS;
     prefetchLimit(lv, () => {
-      if (mode !== "level" || save.level !== lv || startS !== st || won) return;
+      if (mode !== "level" || playLv !== lv || startS !== st || won) return;
       const extraMoves = movesMax - moveLimit;
       moveLimit = moveLimitFor(lv, st); movesMax = moveLimit + Math.max(0, extraMoves); refresh();
       if (outOfMoves()) showOutOfMoves();
       prefetchNext();
     });
   }
-  Analytics.log("level_start", { level: save.level, mode, hard: isHard(save.level), extreme: isExtreme(save.level) });
-  if (isHard(save.level)) { const ext = isExtreme(save.level); $("hardBanner").querySelector("b").textContent = L(tierName(save.level) + " level"); $("hardBanner").classList.toggle("extreme", ext);
-    const prize = ext ? COIN.extreme : COIN.hard; $("hardBannerSub").textContent = moveLimit ? L("{0} moves. Win for {1} coins + 1 hint", moveLimit, prize) : L("Limited moves. Win for {0} coins + 1 hint", prize); const b = $("hardBanner"); b.classList.remove("show"); void b.offsetWidth; b.classList.add("show"); later(250, () => Snd.play("sfx_unlock", .8)); }
+  Analytics.log("level_start", { level: playLv, mode, hard: isHard(playLv), extreme: isExtreme(playLv) });
+  if (isHard(playLv)) { const ext = isExtreme(playLv); $("hardBanner").querySelector("b").textContent = L(tierName(playLv) + " level"); $("hardBanner").classList.toggle("extreme", ext);
+    const prize = ext ? COIN.extreme : COIN.hard; $("hardBannerSub").textContent = moveLimit ? L("{0} moves. Win for {1} coins + 1 hint", moveLimit, prize) : L("Limited moves. Win for {0} coins + 1 hint", prize); if (replaying()) $("hardBannerSub").textContent = L("Replay: free, no prizes"); const b = $("hardBanner"); b.classList.remove("show"); void b.offsetWidth; b.classList.add("show"); later(250, () => Snd.play("sfx_unlock", .8)); }
+  else if (replaying()) say("Replay: free, no prizes");
 }
-const hardNow = () => mode === "level" && isHard(save.level) && $("menu").hidden;
+const hardNow = () => mode === "level" && isHard(playLv) && $("menu").hidden;
 function startDaily() {
   Snd.start(); mode = "daily"; dailyDate = today(); moveLimit = 0; target = 0; hintPlan = null;
   $("menu").hidden = true; $("win").hidden = true;
@@ -1022,7 +1028,7 @@ let tipQueue = [];
 function maybeTip() {
   const want = [];
   if (mode === "daily") want.push("daily");
-  if (mode === "level" && isExtreme(save.level)) want.push("extreme"); else if (mode === "level" && isHard(save.level)) want.push("hard");
+  if (mode === "level" && isExtreme(playLv)) want.push("extreme"); else if (mode === "level" && isHard(playLv)) want.push("hard");
   if (S.only.some(x => x >= 0)) want.push("colorJar");
   if (S.locks.some(x => x > 0)) want.push("lid");
   if (extraIdx() >= 0) want.push("crackedJar");
@@ -1105,7 +1111,7 @@ function updateMenu() { requestAnimationFrame(placeSide);
   if (typeof refreshSide === "function") { refreshSide(); refreshLives(); }
 }
 function showMenu() {
-  if ($("menu").hidden && !won && moves > 0 && mode !== "practice") Analytics.log("level_quit", { level: save.level, mode, moves, hard: hardNow() });
+  if ($("menu").hidden && !won && moves > 0 && mode !== "practice") Analytics.log("level_quit", { level: playLv, mode, moves, hard: hardNow() });
   $("outMoves").hidden = true; events = []; tutStop(); $("win").hidden = true;   // leaving mid-celebration: progress is already saved, skip the card
   const m = $("menu"); m.classList.remove("enter"); void m.offsetWidth; m.classList.add("enter"); m.hidden = false; refresh();
   setTimeout(() => { if (!$("menu").hidden) prefetchLimit(save.level); }, 1200);
@@ -1270,7 +1276,7 @@ const bcv = $("bgArt"), bctx = bcv.getContext("2d");
 let BW = 0, BH = 0, BD = 1, bgCache = null, bgKey = "";
 const bgStars = Array.from({ length: 80 }, (_, i) => { const r = rng(i * 17 + 9); return [r(), r() * .55, r() * 6.28, .6 + r() * 1.2]; });
 const bgFlies = Array.from({ length: 10 }, (_, i) => { const r = rng(i * 41 + 3); return { x: r(), y: .25 + r() * .6, a: r() * 6.28, b: r() * 6.28, s: .4 + r() * .6, c: i % 5 }; });
-function themeNow() { return THEMES[mode === "daily" ? 4 : Math.floor((save.level - 1) / 10) % THEMES.length]; }
+function themeNow() { return THEMES[mode === "daily" ? 4 : Math.floor(((mode === "level" && $("menu").hidden && $("map").hidden ? playLv : save.level) - 1) / 10) % THEMES.length]; }
 function sizeBg() { BD = Math.min(window.devicePixelRatio || 1, 2); BW = innerWidth; BH = innerHeight; bcv.width = BW * BD; bcv.height = BH * BD; bgKey = ""; }
 function hillW(g, W, H, baseY, amp, freq, phase, color) {
   g.beginPath(); g.moveTo(0, H);
@@ -1701,6 +1707,12 @@ mapCv.addEventListener("pointerup", e => {
   if (d.moved < 10) {
     mapVel = 0; const G = mapGeom(), r = mapCv.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top + mapScroll, p = stopPos(G, save.level);
     if (Math.hypot(p.x - x, p.y - y) < G.r * 1.8) mapPlay();
+    else {
+      // an older, finished stone: play it again (only the nearest stone within reach counts)
+      let best = 0, bestD = G.r * 1.5;
+      for (let lv = 1; lv < save.level; lv++) { const q = stopPos(G, lv), dd = Math.hypot(q.x - x, q.y - y); if (dd < bestD) { bestD = dd; best = lv; } }
+      if (best) { Snd.play("sfx_select"); hideMap(); startLevel(best); }
+    }
   }
 });
 mapCv.addEventListener("pointercancel", () => { mapDrag = null; });
@@ -2111,7 +2123,7 @@ const TUT_GUIDED = 2;   // GUESS: two guided pours teach "pick up, then pour"
 let tut = null;          // { step: [from, to], pours, since, nudge, msg } while the hand shows
 function tutStart() {
   tutStop();
-  if (mode !== "practice" && (mode !== "level" || save.level !== 1 || save.seen.tutorial)) return;
+  if (mode !== "practice" && (mode !== "level" || playLv !== 1 || save.seen.tutorial)) return;
   tut = { step: null, pours: 0, since: now, nudge: -1e9, msg: "" };
   tutNext();
 }
@@ -2314,7 +2326,7 @@ function celebrate() {
   if (won) return;   // two pours landing together must not win (and skip) twice
   buzz([40, 120, 70]);   // a happy double tap on the phone
   let title = "All glowing!", text = L("Solved in {0} moves", moves), sfx = "sfx_win", gain = 0;
-  Analytics.log("level_end", { level: save.level, mode, moves, success: true, hard: hardNow(), extreme: hardNow() && isExtreme(save.level), used_hint: usedHint });
+  Analytics.log("level_end", { level: playLv, mode, moves, success: true, hard: hardNow(), extreme: hardNow() && isExtreme(playLv), used_hint: usedHint });
   if (mode === "practice") {
     title = "Well done!"; text = L("That's all there is to it."); tutStop();
     $("nextBtn").textContent = L("Back to menu");
@@ -2326,17 +2338,21 @@ function celebrate() {
     }
     title = "Daily solved!"; text = L("Solved in {0} moves", moves) + "\n" + L("{0}-day streak, +1 hint", save.streak) + " 🔥\n" + L("Come back tomorrow for a new puzzle."); sfx = "sfx_daily";
     $("nextBtn").textContent = L("Back to levels");
+  } else if (replaying()) {
+    // an older level played again: just for fun, so no coins, hints or streak change, and progress stays put
+    text += "\n" + L("Replay: free, no prizes"); tutStop();
+    $("nextBtn").textContent = L("Next level");
   } else {
-    const wasHard = isHard(save.level), wasExt = isExtreme(save.level);
+    const wasHard = isHard(playLv), wasExt = isExtreme(playLv);
     // skill streak: null = this level doesn't count (too early, or no target yet)
     let ok = null, why = "";
-    if (wasHard && moveLimit) { ok = moveLimit - moves >= STREAK_SPARE && heartLostAt !== save.level; why = heartLostAt === save.level ? "Streak lost: a heart was lost" : "Streak lost: win with 3 moves to spare"; }
+    if (wasHard && moveLimit) { ok = moveLimit - moves >= STREAK_SPARE && heartLostAt !== playLv; why = heartLostAt === playLv ? "Streak lost: a heart was lost" : "Streak lost: win with 3 moves to spare"; }
     else if (!wasHard && target) { ok = !usedHint && moves <= target; why = usedHint ? "Streak lost: a hint was used" : "Streak lost: over the target moves"; }
     let streakText = "", bonus = 0;
     if (ok) { save.skill++; save.stats.bestSkill = Math.max(save.stats.bestSkill, save.skill); bonus = streakBonus(save.skill);
       streakText = "\n" + L("Skill streak: {0}", save.skill) + " 🔥" + (bonus ? "\n" + L("Streak bonus: +{0} coins", bonus) : ""); }
     else if (ok === false && save.skill > 0) { save.skill = 0; streakText = "\n" + L(why); }
-    Analytics.log("skill_streak", { level: save.level, ok: ok === null ? "na" : ok ? "yes" : "no", streak: save.skill });
+    Analytics.log("skill_streak", { level: playLv, ok: ok === null ? "na" : ok ? "yes" : "no", streak: save.skill });
     save.level++;
     gain = (wasExt ? COIN.extreme : wasHard ? COIN.hard : COIN.level) + bonus;
     if (wasHard) { save.hints++; title = wasExt ? "Extreme level beaten!" : "Hard level beaten!"; text += "\n" + L("+1 hint"); save.stats.hard++; if (wasExt) save.stats.extreme++; if (!usedHint) save.stats.pure++; }
@@ -2344,14 +2360,14 @@ function celebrate() {
     text += streakText;
     $("nextBtn").textContent = L("Next level");
   }
-  if (tut || (mode === "level" && save.level === 2)) { if (!save.seen.tutorial) Analytics.log("tutorial_complete", {}); save.seen.tutorial = true; tutStop(); }
+  if (tut || (mode === "level" && playLv === 1)) { if (!save.seen.tutorial) Analytics.log("tutorial_complete", {}); save.seen.tutorial = true; tutStop(); }
   store();
   winGain = gain; if (gain) addCoins(gain, mode === "daily" ? "daily" : "level");
   if (gain && !save.seen.coins) setTimeout(() => { if (!$("win").hidden) showTip("coins"); }, 1700);
   checkTrophies();
   won = true; busyUntil = now + 99999;   // no more moves (or restarts) while the last lid screws on
   later(CAP_TOTAL + 250, () => { winMode = now; Snd.play(sfx); rects.forEach(r => sparkle(r.x + r.w / 2, r.y, "#ffd93b", 10, 2)); });
-  if (mode === "level") later(CAP_TOTAL + 2400, () => prefetchLimit(save.level));   // the win card is up: a quiet moment
+  if (mode === "level") later(CAP_TOTAL + 2400, () => prefetchLimit(playLv + 1));   // the win card is up: a quiet moment
   later(CAP_TOTAL + 1850, () => { $("winTitle").textContent = L(title); $("winText").textContent = text; $("winText").style.whiteSpace = "pre-line"; $("win").hidden = false; refresh(); showWinCoins(winGain); });
 }
 // ===================== hints =====================
@@ -2372,7 +2388,8 @@ const outOfMoves = () => movesMax > 0 && moves >= movesMax && !won && !solved(S)
 function showOutOfMoves() {
   if (!$("outMoves").hidden) return;
   Snd.play("sfx_nope"); $("outMoves").hidden = false; setCoinBtn($("movesCoinBtn"), PRICE.moves, "+5 moves for {0}");
-  Analytics.log("level_fail", { level: save.level, mode, moves });
+  $("retryBtn").textContent = L(replaying() ? "Try again" : "Try again (−1 heart)");
+  Analytics.log("level_fail", { level: playLv, mode, moves });
 }
 $("movesCoinBtn").onclick = () => {
   if (!spendCoins(PRICE.moves, "moves")) return;
@@ -2380,7 +2397,7 @@ $("movesCoinBtn").onclick = () => {
   movesMax += 5; say("+5 moves"); refresh();
 };
 $("moreMovesBtn").onclick = () => { $("outMoves").hidden = true; showAd("rewarded", () => { Analytics.log("reward_choice", { item: "moves", via: "ad" }); movesMax += 5; say("+5 moves"); refresh(); }); };
-$("retryBtn").onclick = () => { $("outMoves").hidden = true; Snd.start(); loseLife("fail"); if (livesNow() <= 0) { showMenu(); showNoLives(); return; } loadState(copyS(startS), true); };
+$("retryBtn").onclick = () => { $("outMoves").hidden = true; Snd.start(); if (replaying()) return loadState(copyS(startS), true); loseLife("fail"); if (livesNow() <= 0) { showMenu(); showNoLives(); return; } loadState(copyS(startS), true); };
 // Fewest pours that solve the puzzle (A* search), as a list of moves. The estimate counts color changes
 // inside jars; one pour fixes at most one, so the answer is exact. null if not found within `limit` positions.
 function shortestPath(start, limit = 40000, weight = 1) {
@@ -2472,7 +2489,7 @@ function showAd(kind, done) {
   }, len);
 }
 function afterLevel(then) {
-  const due = !save.adsRemoved && save.level - 1 >= AD_FIRST_LEVEL && adSince + 1 >= AD_EVERY && Date.now() - adLast >= AD_MIN_GAP;
+  const due = !save.adsRemoved && playLv >= AD_FIRST_LEVEL && adSince + 1 >= AD_EVERY && Date.now() - adLast >= AD_MIN_GAP;
   adSince++;
   if (!due) return then();
   adSince = 0; adLast = Date.now(); showAd("break", then);
@@ -2512,7 +2529,7 @@ const firstTap = () => {
 for (const ev of ["pointerup", "touchend", "click"]) document.addEventListener(ev, firstTap, { capture: true, passive: true });
 $("playBtn").onclick = () => { Snd.start(); Snd.play("sfx_select"); showMap("menu"); };
 $("dailyBtn").onclick = () => { Snd.start(); startDaily(); };
-$("nextBtn").onclick = () => { if (mode === "practice") return showMenu(); if (mode === "daily") return startLevel(); $("win").hidden = true; afterLevel(() => mode === "level" && newChapterWaiting() ? showMap("win") : startLevel()); };
+$("nextBtn").onclick = () => { if (mode === "practice") return showMenu(); if (mode === "daily") return startLevel(); $("win").hidden = true; const next = playLv + 1; afterLevel(() => mode === "level" && newChapterWaiting() ? showMap("win") : startLevel(next)); };
 // ===================== settings =====================
 $("settingsBtn").onclick = () => { Snd.start(); Snd.play("sfx_select"); refresh(); $("settings").hidden = false; };
 $("settingsDone").onclick = () => { Snd.play("sfx_select"); $("settings").hidden = true; };
@@ -2785,11 +2802,11 @@ function addLife(n = 1) { livesNow(); save.lives = Math.min(LIVES_MAX, save.live
 function loseLife(why) {
   livesNow(); if (save.lives >= LIVES_MAX) save.livesAt = Date.now();
   save.lives = Math.max(0, save.lives - 1); store(); refreshLives();
-  if (mode === "level") heartLostAt = save.level;
-  Analytics.log("life_lost", { level: save.level, why, left: save.lives });
+  if (mode === "level") heartLostAt = playLv;
+  Analytics.log("life_lost", { level: playLv, why, left: save.lives });
   if (!save.seen.lives) { save.seen.lives = true; store(); setTimeout(() => showTip("lives"), 400); }
 }
-const leavingCostsLife = () => mode === "level" && isHard(save.level) && !won && moves > 0 && $("menu").hidden;
+const leavingCostsLife = () => mode === "level" && isHard(playLv) && !replaying() && !won && moves > 0 && $("menu").hidden;
 function refreshLives() {
   const n = livesNow(), t = nextLifeIn();
   for (const id of ["livesCount", "mapLives"]) { const el = $(id); if (el) el.textContent = n; }
@@ -2901,7 +2918,7 @@ checkTrophies(true);
 const CRACK_FROM = 3, FLY_IN = 800, MEND = 1300, FLY_OUT = 800;
 let extra = null;      // { state: "cracked" | "repairing" | "fixed", t0, token }
 let repairFx = null;   // { t0, i }: the helpers' flight, drawn until they have flown away
-function resetExtra() { extra = (mode === "level" && save.level >= CRACK_FROM) || mode === "daily" ? { state: "cracked", t0: 0, token: Math.random() } : null; repairFx = null; }
+function resetExtra() { extra = (mode === "level" && playLv >= CRACK_FROM) || mode === "daily" ? { state: "cracked", t0: 0, token: Math.random() } : null; repairFx = null; }
 function extraIdx() { return extra && extra.state !== "fixed" ? S.jars.length : -1; }
 function addJar(St) { St.jars.push([]); St.only.push(-1); St.locks.push(0); }
 function extraTap() {
@@ -2997,7 +3014,7 @@ function paintHelper(g, x, y, r, flap, left) {
 
 new ResizeObserver(resize).observe(cv.parentElement);
 window.addEventListener("resize", resize);
-startS = generate(save.level); loadState(copyS(startS), false);
+playLv = save.level; startS = generate(save.level); loadState(copyS(startS), false);
 showMenu();
 requestAnimationFrame(frame);
 

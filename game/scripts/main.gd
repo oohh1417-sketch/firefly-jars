@@ -60,6 +60,9 @@ var tip_text: Label
 var state: Dictionary = {}
 var start_state: Dictionary = {}
 var mode := "level"          # "level" or "daily"
+## The level on the board. It is Save.level (the newest level) unless the player tapped an
+## older stone on the map to replay it: a replay is free (no hearts) and gives no prizes.
+var play_lv := 1
 var daily_date := ""
 var tip_queue: Array = []
 var history: Array = []
@@ -122,6 +125,7 @@ const STREAK_SPARE := 3
 const STREAK_BONUS := {3: 15, 5: 30, 10: 60}   # GUESS: bonus sizes
 var target := 0
 var _heart_lost_at := 0
+var _out_retry: Button
 var side_streak: Button
 var offer_layer: Control
 var offer_title: Label
@@ -155,6 +159,7 @@ var _extra_token := 0
 func _ready() -> void:
 	Art.jar_skin = Save.jar_skin
 	Art.fly_skin = Save.fly_skin
+	play_lv = Save.level
 	Art.region = Art.chapter_of(Save.level).theme
 	theme = _make_theme()
 	_build_game_ui()
@@ -202,8 +207,8 @@ func _process(delta: float) -> void:
 	if _limit_task != -1 and WorkerThreadPool.is_task_completed(_limit_task):
 		WorkerThreadPool.wait_for_task_completion(_limit_task)
 		_limit_task = -1
-		if _limit_result.size() == 3 and _limit_result[0] == Save.level and mode == "level":
-			if Puzzle.is_hard(Save.level):
+		if _limit_result.size() == 3 and _limit_result[0] == play_lv and mode == "level":
+			if Puzzle.is_hard(play_lv):
 				move_limit = _limit_result[1]
 			else:
 				target = _limit_result[1]
@@ -787,12 +792,13 @@ func _build_win() -> void:
 		else:
 			# a short ad between levels every few levels (see ads.gd), then the next level
 			win_layer.hide()
-			Ads.after_level(Save.level - 1, func():
+			var next := play_lv + 1   # after a replay, the level after it (the newest level is the normal "next")
+			Ads.after_level(play_lv, func():
 				# finishing a chapter opens the map, where the next chapter lights up
 				if map_view.new_chapter_waiting():
 					_show_map("win")
 				else:
-					_start_level()))
+					_start_level(next)))
 	box.add_child(next_btn)
 	win_layer.hide()
 
@@ -839,9 +845,9 @@ func _maybe_tip() -> void:
 	tip_queue = []
 	if mode == "daily":
 		tip_queue.append("daily")
-	if mode == "level" and Puzzle.is_extreme(Save.level):
+	if mode == "level" and Puzzle.is_extreme(play_lv):
 		tip_queue.append("extreme")
-	elif mode == "level" and Puzzle.is_hard(Save.level):
+	elif mode == "level" and Puzzle.is_hard(play_lv):
 		tip_queue.append("hard")
 	if state.only.any(func(x): return x >= 0):
 		tip_queue.append("color_jar")
@@ -913,14 +919,14 @@ func _refresh_lives() -> void:
 		nolives_time.text = tr("You have a heart again!") if n > 0 else I18n.t("Next heart in {0}", [_mmss(t)])
 
 func _leaving_costs_life() -> bool:
-	return mode == "level" and Puzzle.is_hard(Save.level) and not won and moves > 0 and not menu_layer.visible
+	return mode == "level" and Puzzle.is_hard(play_lv) and not _replay() and not won and moves > 0 and not menu_layer.visible
 
 func _lose_life(why: String) -> void:
 	Save.lose_life()
 	if mode == "level":
-		_heart_lost_at = Save.level
+		_heart_lost_at = play_lv
 	_refresh_lives()
-	Analytics.log_event("life_lost", {"level": Save.level, "why": why, "left": Save.lives})
+	Analytics.log_event("life_lost", {"level": play_lv, "why": why, "left": Save.lives})
 	if not Save.seen.has("lives"):
 		get_tree().create_timer(0.4).timeout.connect(func(): _show_tip("lives"))
 
@@ -1208,6 +1214,10 @@ func _build_map() -> void:
 	map_view.set_anchors_preset(Control.PRESET_FULL_RECT)
 	map_layer.add_child(map_view)
 	map_view.play_requested.connect(_map_play)
+	map_view.replay_requested.connect(func(lv: int):
+		Sound.play("select")
+		map_layer.hide()
+		_start_level(lv))
 	var back := _icon_btn("home", Vector2(32, 44))
 	back.pressed.connect(func():
 		Sound.play("select")
@@ -1275,7 +1285,7 @@ func _map_play() -> void:
 
 func _show_menu() -> void:
 	if not menu_layer.visible and not won and moves > 0 and mode != "practice":
-		Analytics.log_event("level_quit", {"level": Save.level, "mode": mode, "moves": moves, "hard": _hard_now()})
+		Analytics.log_event("level_quit", {"level": play_lv, "mode": mode, "moves": moves, "hard": _hard_now()})
 	_tut_stop()
 	if out_layer:
 		out_layer.hide()
@@ -1288,8 +1298,10 @@ func _show_menu() -> void:
 	_prefetch_level(Save.level)
 	_refresh()
 
-func _start_level() -> void:
-	if _needs_life(Save.level):
+## Starts a level: the newest one, or an older one (lv > 0) the player tapped on the map to replay.
+func _start_level(lv := 0) -> void:
+	play_lv = clampi(lv, 1, Save.level) if lv > 0 else Save.level
+	if _needs_life(play_lv) and play_lv == Save.level:
 		map_layer.hide()
 		_show_menu()
 		_show_no_lives()
@@ -1300,7 +1312,7 @@ func _start_level() -> void:
 	win_layer.hide()
 	move_limit = 0
 	target = 0
-	if _heart_lost_at != Save.level:
+	if _heart_lost_at != play_lv:
 		_heart_lost_at = 0
 	_hint_plan = {}
 	# never wait for the background search: if it isn't finished, make the level now and work out
@@ -1309,20 +1321,20 @@ func _start_level() -> void:
 		WorkerThreadPool.wait_for_task_completion(_prefetch_task)
 		_prefetch_task = -1
 	_prefetch_mutex.lock()
-	var made: Dictionary = _prefetch_state if _prefetch_state.get("level", -1) == Save.level else {}
+	var made: Dictionary = _prefetch_state if _prefetch_state.get("level", -1) == play_lv else {}
 	_prefetch_mutex.unlock()
-	if _prefetch_task == -1 and _prefetch.get("level", -1) == Save.level:
+	if _prefetch_task == -1 and _prefetch.get("level", -1) == play_lv:
 		start_state = Puzzle.copy(_prefetch.state)
 		if not _prefetch.path.is_empty():
-			if Puzzle.is_hard(Save.level):
-				move_limit = Puzzle.limit_for(_prefetch.path.size(), Save.level)
+			if Puzzle.is_hard(play_lv):
+				move_limit = Puzzle.limit_for(_prefetch.path.size(), play_lv)
 			else:
-				target = _streak_target(_prefetch.path.size(), Save.level)
+				target = _streak_target(_prefetch.path.size(), play_lv)
 			_hint_plan = _plan_from(start_state, _prefetch.path)
 	elif not made.is_empty():
 		start_state = Puzzle.copy(made.state)   # the level is made; the limit is still being searched
 	else:
-		start_state = Puzzle.generate(Save.level)
+		start_state = Puzzle.generate(play_lv)
 	if move_limit == 0 and target == 0:
 		_start_limit_task()
 	_reset_extra()
@@ -1330,12 +1342,18 @@ func _start_level() -> void:
 	_maybe_tip()
 	if target > 0 and not Save.seen.has("streak"):
 		_show_tip("streak")
-	Analytics.log_event("level_start", {"level": Save.level, "mode": mode, "hard": Puzzle.is_hard(Save.level), "extreme": Puzzle.is_extreme(Save.level)})
-	if Puzzle.is_hard(Save.level):
+	Analytics.log_event("level_start", {"level": play_lv, "mode": mode, "hard": Puzzle.is_hard(play_lv), "extreme": Puzzle.is_extreme(play_lv)})
+	if Puzzle.is_hard(play_lv):
 		_show_hard_banner()
+	elif _replay():
+		_say("Replay: free, no prizes")
+
+## True while an older, already finished level is on the board.
+func _replay() -> bool:
+	return mode == "level" and play_lv < Save.level
 
 func _hard_now() -> bool:
-	return mode == "level" and Puzzle.is_hard(Save.level) and not menu_layer.visible and not won
+	return mode == "level" and Puzzle.is_hard(play_lv) and not menu_layer.visible and not won
 
 ## "Hard level" banner that pops in, stays a moment and fades away.
 func _show_hard_banner() -> void:
@@ -1364,10 +1382,12 @@ func _show_hard_banner() -> void:
 		_banner_sb = sb
 		hard_banner.add_child(v)
 		add_child(hard_banner)
-	var ext := Puzzle.is_extreme(Save.level)
-	_banner_title.text = Puzzle.tier_name(Save.level) + " level"   # an English key: the label translates it
+	var ext := Puzzle.is_extreme(play_lv)
+	_banner_title.text = Puzzle.tier_name(play_lv) + " level"   # an English key: the label translates it
 	var prize := COIN_EXTREME if ext else COIN_HARD
 	_banner_sub.text = I18n.t("{0} moves. Win for {1} coins + 1 hint", [move_limit, prize]) if move_limit > 0 else I18n.t("Limited moves. Win for {0} coins + 1 hint", [prize])
+	if _replay():
+		_banner_sub.text = tr("Replay: free, no prizes")
 	# a long name ("Сложный уровень") gets a smaller size so the banner never reaches the screen edges
 	_banner_title.add_theme_font_size_override("font_size", _fit_fs(tr(_banner_title.text), 68, 540, LOGO_FONT))
 	_banner_sub.add_theme_font_size_override("font_size", _fit_fs(_banner_sub.text, 28, 540))
@@ -1402,7 +1422,7 @@ func _start_daily() -> void:
 	start_state = Puzzle.generate_daily(daily_date)
 	_reset_extra()
 	_load_state(Puzzle.copy(start_state), true)
-	Analytics.log_event("level_start", {"level": Save.level, "mode": mode, "hard": false})
+	Analytics.log_event("level_start", {"level": play_lv, "mode": mode, "hard": false})
 	_maybe_tip()
 	if Save.daily_done == daily_date:
 		_say("Already solved today. Play again for fun!")
@@ -1437,9 +1457,10 @@ func _load_state(new_state: Dictionary, fly_in: bool) -> void:
 	_refresh()
 
 func _refresh() -> void:
-	var ch := Art.chapter_of(Save.level)
-	# after a win the level number has already moved on: keep the world of the level just solved until the next one starts
-	var world: int = Art.chapter_of(Save.level - 1).theme if (won and mode == "level" and Save.level > 1) else ch.theme
+	var ch := Art.chapter_of(play_lv)
+	var pch := Art.chapter_of(Save.level)   # the menu shows the player's progress, not a replayed level
+	# the board keeps the world of the level being played (or just solved); the menu shows the newest level's world
+	var world: int = pch.theme if (menu_layer.visible or map_layer.visible) else ch.theme
 	backdrop.theme_index = 4 if mode == "daily" else world
 	Art.region = backdrop.theme_index if (mode == "daily" and not menu_layer.visible and not map_layer.visible) else world
 	if mode == "daily":
@@ -1447,16 +1468,16 @@ func _refresh() -> void:
 		var d := Time.get_date_dict_from_system()
 		level_label.text = I18n.date_text(int(d.month), int(d.day))
 	else:
-		chapter_label.text = I18n.up(tr(Puzzle.tier_name(Save.level) + " level")) if _hard_now() else I18n.up(str(ch.name))
-		level_label.text = tr("Tutorial") if mode == "practice" else I18n.t("Level {0}", [Save.level])
+		chapter_label.text = I18n.up(tr(Puzzle.tier_name(play_lv) + " level")) if _hard_now() else I18n.up(str(ch.name))
+		level_label.text = tr("Tutorial") if mode == "practice" else I18n.t("Level {0}", [play_lv])
 	var hard := _hard_now()
-	var ext := hard and Puzzle.is_extreme(Save.level)
+	var ext := hard and Puzzle.is_extreme(play_lv)
 	chapter_label.add_theme_color_override("font_color", Color("#ff6b5c") if ext else (Color("#ff8fc8") if hard else MUTED))
 	level_label.add_theme_color_override("font_color", Color("#ffd9d2") if ext else (Color("#ffd6ec") if hard else Color("#fff3c4")))
 	hard_tint.texture = _tint_extreme if ext else _tint_hard
 	hard_tint.visible = hard
-	var limited := mode == "level" and Puzzle.is_hard(Save.level) and not won and not menu_layer.visible
-	var tgt := mode == "level" and not Puzzle.is_hard(Save.level) and target > 0 and not won and not menu_layer.visible
+	var limited := mode == "level" and Puzzle.is_hard(play_lv) and not won and not menu_layer.visible
+	var tgt := mode == "level" and not Puzzle.is_hard(play_lv) and target > 0 and not won and not menu_layer.visible
 	moves_pill.visible = limited or tgt
 	if tgt:
 		moves_label.text = I18n.t("Target: {0} / {1}", [moves, target])
@@ -1503,10 +1524,10 @@ func _refresh() -> void:
 	coin_chip.label = str(Save.coins)
 	level_coins.label = str(Save.coins)
 	sound_btn.icon_name = "sound_on" if (Save.music_on or Save.sfx_on) else "sound_off"
-	chapter_num.text = I18n.up(I18n.t("Chapter {0}", [ch.num]))
-	chapter_name.text = ch.name
-	chapter_count.text = "%d / 10" % ch.done
-	chapter_bar.value = ch.done
+	chapter_num.text = I18n.up(I18n.t("Chapter {0}", [pch.num]))
+	chapter_name.text = pch.name
+	chapter_count.text = "%d / 10" % pch.done
+	chapter_bar.value = pch.done
 	play_sub.text = _level_text(Save.level)
 	play_sub.add_theme_color_override("font_color", Color("#b3121f") if Puzzle.is_extreme(Save.level) else (Color("#a3165f") if Puzzle.is_hard(Save.level) else Color("#6b4200")))
 	var done_today := Save.daily_done == Save.today()
@@ -1748,7 +1769,7 @@ func _on_win() -> void:
 	var text := I18n.t("Solved in {0} moves", [moves])
 	var sfx := "win"
 	var gain := 0
-	Analytics.log_event("level_end", {"level": Save.level, "mode": mode, "moves": moves, "success": true, "hard": mode == "level" and Puzzle.is_hard(Save.level), "used_hint": _used_hint})
+	Analytics.log_event("level_end", {"level": play_lv, "mode": mode, "moves": moves, "success": true, "hard": mode == "level" and Puzzle.is_hard(play_lv), "used_hint": _used_hint})
 	if mode == "daily":
 		if Save.daily_done != daily_date:
 			gain = COIN_DAILY
@@ -1762,18 +1783,23 @@ func _on_win() -> void:
 		text = tr("That's all there is to it.")
 		_tut_stop()
 		next_btn.text = "Back to menu"
+	elif _replay():
+		# an older level played again: just for fun, so no coins, hints or streak change, and progress stays put
+		_tut_stop()
+		text += "\n" + tr("Replay: free, no prizes")
+		next_btn.text = "Next level"
 	else:
-		if not tut.is_empty() or Save.level == 1:
+		if not tut.is_empty() or play_lv == 1:
 			Save.seen["tutorial"] = true
 			_tut_stop()
 		gain = COIN_LEVEL
 		# skill streak: -1 = this level doesn't count (too early, or the target isn't known yet)
 		var ok := -1   # -1 = doesn't count, 0 = missed, 1 = kept
 		var why := ""
-		if Puzzle.is_hard(Save.level) and move_limit > 0:
-			ok = 1 if move_limit - moves >= STREAK_SPARE and _heart_lost_at != Save.level else 0
-			why = "Streak lost: a heart was lost" if _heart_lost_at == Save.level else "Streak lost: win with 3 moves to spare"
-		elif not Puzzle.is_hard(Save.level) and target > 0:
+		if Puzzle.is_hard(play_lv) and move_limit > 0:
+			ok = 1 if move_limit - moves >= STREAK_SPARE and _heart_lost_at != play_lv else 0
+			why = "Streak lost: a heart was lost" if _heart_lost_at == play_lv else "Streak lost: win with 3 moves to spare"
+		elif not Puzzle.is_hard(play_lv) and target > 0:
 			ok = 1 if not _used_hint and moves <= target else 0
 			why = "Streak lost: a hint was used" if _used_hint else "Streak lost: over the target moves"
 		var streak_text := ""
@@ -1788,9 +1814,9 @@ func _on_win() -> void:
 		elif ok == 0 and Save.skill > 0:
 			Save.skill = 0
 			streak_text = "\n" + tr(why)
-		Analytics.log_event("skill_streak", {"level": Save.level, "ok": ["na", "no", "yes"][ok + 1], "streak": Save.skill})
-		if Puzzle.is_hard(Save.level):
-			var ext := Puzzle.is_extreme(Save.level)
+		Analytics.log_event("skill_streak", {"level": play_lv, "ok": ["na", "no", "yes"][ok + 1], "streak": Save.skill})
+		if Puzzle.is_hard(play_lv):
+			var ext := Puzzle.is_extreme(play_lv)
 			title = "Extreme level beaten!" if ext else "Hard level beaten!"
 			text += "\n" + tr("+1 hint")
 			gain = COIN_EXTREME if ext else COIN_HARD
@@ -1833,7 +1859,7 @@ func _on_win() -> void:
 
 func _tut_start() -> void:
 	_tut_stop()
-	if mode != "practice" and (mode != "level" or Save.level != 1 or Save.seen.has("tutorial")):
+	if mode != "practice" and (mode != "level" or play_lv != 1 or Save.seen.has("tutorial")):
 		return
 	tut = {"step": [], "pours": 0}
 	_tut_next()
@@ -1896,11 +1922,11 @@ static func _streak_bonus(n: int) -> int:
 	return 60 if n > 10 and n % 5 == 0 else 0
 
 func _start_limit_task() -> void:
-	if not Puzzle.is_hard(Save.level) and Save.level < STREAK_FROM:
+	if not Puzzle.is_hard(play_lv) and play_lv < STREAK_FROM:
 		return
 	if _limit_task != -1:
 		WorkerThreadPool.wait_for_task_completion(_limit_task)
-	var lv := Save.level
+	var lv := play_lv
 	var s := Puzzle.copy(start_state)
 	_limit_result = []
 	_limit_task = WorkerThreadPool.add_task(func():
@@ -1946,6 +1972,7 @@ func _show_out_of_moves() -> void:
 			_refresh())
 		box.add_child(moves_coin_btn)
 		var retry := Button.new()
+		_out_retry = retry
 		retry.text = "Try again (−1 heart)"
 		retry.custom_minimum_size = Vector2(0, 90)
 		retry.add_theme_font_size_override("font_size", 34)
@@ -1954,6 +1981,9 @@ func _show_out_of_moves() -> void:
 		retry.add_theme_color_override("font_color", Color.WHITE)
 		retry.pressed.connect(func():
 			out_layer.hide()
+			if _replay():   # replays are free: no heart lost
+				_load_state(Puzzle.copy(start_state), true)
+				return
 			_lose_life("fail")
 			if Save.lives_now() <= 0:
 				_show_menu()
@@ -1962,10 +1992,11 @@ func _show_out_of_moves() -> void:
 			_load_state(Puzzle.copy(start_state), true))
 		box.add_child(retry)
 	_set_coin_btn(moves_coin_btn, PRICE.moves, "+5 moves for {0}")
+	_out_retry.text = "Try again" if _replay() else "Try again (−1 heart)"
 	if not out_layer.visible:
 		Sound.play("nope")
 		out_layer.show()
-		Analytics.log_event("level_fail", {"level": Save.level, "mode": mode, "moves": moves})
+		Analytics.log_event("level_fail", {"level": play_lv, "mode": mode, "moves": moves})
 
 # ---------- settings ----------
 
@@ -2470,7 +2501,7 @@ func _shield_popup(layer: Control) -> void:
 
 func _reset_extra() -> void:
 	_extra_token += 1
-	board.extra_state = "cracked" if (mode == "level" and Save.level >= CRACK_FROM) or mode == "daily" else ""
+	board.extra_state = "cracked" if (mode == "level" and play_lv >= CRACK_FROM) or mode == "daily" else ""
 
 func _add_jar(s: Dictionary) -> void:
 	s.jars.append([])

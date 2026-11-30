@@ -279,6 +279,8 @@ const DATA := {
 		"Little antennae": "قرون صغيرة",
 		"Fairy wings": "أجنحة الجنية",
 		"Royal crown": "التاج الملكي",
+		"Replay: free, no prizes": "إعادة لعب: مجانًا، بلا جوائز",
+		"Try again": "أعد المحاولة",
 	},
 	"es": {
 		"Undo": "Deshacer",
@@ -554,6 +556,8 @@ const DATA := {
 		"Little antennae": "Antenitas",
 		"Fairy wings": "Alas de hada",
 		"Royal crown": "Corona real",
+		"Replay: free, no prizes": "Repetición: gratis, sin premios",
+		"Try again": "Reintentar",
 	},
 	"pt": {
 		"Undo": "Desfazer",
@@ -829,6 +833,8 @@ const DATA := {
 		"Little antennae": "Anteninhas",
 		"Fairy wings": "Asas de fada",
 		"Royal crown": "Coroa real",
+		"Replay: free, no prizes": "Repetição: grátis, sem prêmios",
+		"Try again": "Tentar de novo",
 	},
 	"fr": {
 		"Undo": "Annuler",
@@ -1104,6 +1110,8 @@ const DATA := {
 		"Little antennae": "Petites antennes",
 		"Fairy wings": "Ailes de fée",
 		"Royal crown": "Couronne royale",
+		"Replay: free, no prizes": "Rejouer : gratuit, sans prix",
+		"Try again": "Réessayer",
 	},
 	"de": {
 		"Undo": "Zurück",
@@ -1379,6 +1387,8 @@ const DATA := {
 		"Little antennae": "Kleine Fühler",
 		"Fairy wings": "Feenflügel",
 		"Royal crown": "Königskrone",
+		"Replay: free, no prizes": "Wiederholung: gratis, ohne Preise",
+		"Try again": "Nochmal",
 	},
 	"tr": {
 		"Undo": "Geri al",
@@ -1654,6 +1664,8 @@ const DATA := {
 		"Little antennae": "Küçük antenler",
 		"Fairy wings": "Peri kanatları",
 		"Royal crown": "Kraliyet tacı",
+		"Replay: free, no prizes": "Tekrar: ücretsiz, ödül yok",
+		"Try again": "Tekrar dene",
 	},
 	"ru": {
 		"Undo": "Отмена",
@@ -1929,6 +1941,8 @@ const DATA := {
 		"Little antennae": "Усики",
 		"Fairy wings": "Крылья феи",
 		"Royal crown": "Королевская корона",
+		"Replay: free, no prizes": "Повтор: бесплатно, без наград",
+		"Try again": "Ещё раз",
 	},
 	"ja": {
 		"Undo": "戻す",
@@ -2204,6 +2218,8 @@ const DATA := {
 		"Little antennae": "ちいさな触角",
 		"Fairy wings": "妖精の羽",
 		"Royal crown": "王冠",
+		"Replay: free, no prizes": "再プレイ：無料、ごほうびなし",
+		"Try again": "再挑戦",
 	},
 	"ko": {
 		"Undo": "되돌리기",
@@ -2479,6 +2495,8 @@ const DATA := {
 		"Little antennae": "작은 더듬이",
 		"Fairy wings": "요정 날개",
 		"Royal crown": "왕관",
+		"Replay: free, no prizes": "다시 하기: 무료, 보상 없음",
+		"Try again": "다시 하기",
 	},
 	"zh": {
 		"Undo": "撤销",
@@ -2754,5 +2772,7 @@ const DATA := {
 		"Little antennae": "小触角",
 		"Fairy wings": "仙子翅膀",
 		"Royal crown": "皇冠",
+		"Replay: free, no prizes": "重玩：免费，没有奖励",
+		"Try again": "再试一次",
 	},
 }

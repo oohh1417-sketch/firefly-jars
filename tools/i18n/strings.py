@@ -371,6 +371,9 @@ S = [
 ["Little antennae", "قرون صغيرة", "Antenitas", "Anteninhas", "Petites antennes", "Kleine Fühler", "Küçük antenler", "Усики", "ちいさな触角", "작은 더듬이", "小触角"],
 ["Fairy wings", "أجنحة الجنية", "Alas de hada", "Asas de fada", "Ailes de fée", "Feenflügel", "Peri kanatları", "Крылья феи", "妖精の羽", "요정 날개", "仙子翅膀"],
 ["Royal crown", "التاج الملكي", "Corona real", "Coroa real", "Couronne royale", "Königskrone", "Kraliyet tacı", "Королевская корона", "王冠", "왕관", "皇冠"],
+# replaying an older level from the map
+["Replay: free, no prizes", "إعادة لعب: مجانًا، بلا جوائز", "Repetición: gratis, sin premios", "Repetição: grátis, sem prêmios", "Rejouer : gratuit, sans prix", "Wiederholung: gratis, ohne Preise", "Tekrar: ücretsiz, ödül yok", "Повтор: бесплатно, без наград", "再プレイ：無料、ごほうびなし", "다시 하기: 무료, 보상 없음", "重玩：免费，没有奖励"],
+["Try again", "أعد المحاولة", "Reintentar", "Tentar de novo", "Réessayer", "Nochmal", "Tekrar dene", "Ещё раз", "再挑戦", "다시 하기", "再试一次"],
 ]
 
 # Month names for the daily puzzle date ("Nov 24"). {0} = month name, {1} = day.
