@@ -35,7 +35,7 @@ const FLAG_AT := Rect2(0.5204, 0.0041, 0.2681, 0.2442)
 static func img_lid(ci: CanvasItem, cx: float, yb: float, w: float, A: float) -> void:
 	var base: String = Regions.cur().img
 	var t := tex(base + "lid.png")
-	var lw := w * 0.92   # the bulb ring just covers the jar rim
+	var lw := w * 0.84   # the bulb ring just covers the jar rim
 	var lh := lw * t.get_size().y / t.get_size().x
 	var lr := Rect2(cx - lw * 0.5, yb - lh + lw * 0.08, lw, lh)
 	var mod := Color(1, 1, 1, A)
@@ -69,15 +69,14 @@ static func _cover(W: float, H: float) -> Array:
 	var s: float = max(W / 1024.0, H / 1536.0)
 	return [s, Vector2((W - 1024.0 * s) * 0.5, (H - 1536.0 * s) * 0.5)]
 
-static func img_sky(ci: CanvasItem, W: float, H: float) -> void:
+static func img_sky(ci: CanvasItem, base: String, W: float, H: float) -> void:
 	var c := _cover(W, H)
-	ci.draw_texture_rect(tex(Regions.cur().img + "bg.jpg"), Rect2(c[1], Vector2(1024, 1536) * c[0]), false)
+	ci.draw_texture_rect(tex(base + "bg.jpg"), Rect2(c[1], Vector2(1024, 1536) * c[0]), false)
 
-static func img_live(ci: CanvasItem, W: float, H: float, t: float) -> void:
+static func img_live(ci: CanvasItem, base: String, W: float, H: float, t: float) -> void:
 	var c := _cover(W, H)
 	var s: float = c[0]
 	var o: Vector2 = c[1]
-	var base: String = Regions.cur().img
 	for k in BG_BALLOONS.size():
 		var b: Array = BG_BALLOONS[k]
 		var off := Vector2(sin(t * 0.7 + k * 1.9) * 4.0, sin(t * 1.1 + k * 2.3) * 7.0)
@@ -88,7 +87,7 @@ static func img_live(ci: CanvasItem, W: float, H: float, t: float) -> void:
 		ci.draw_set_transform(p + Vector2(sz.x * 0.5, sz.y * 0.35), rot, Vector2.ONE)
 		ci.draw_texture_rect(tx, Rect2(-sz.x * 0.5, -sz.y * 0.35, sz.x, sz.y), false)
 	ci.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
-	_wheel(ci, o + Vector2(WHEEL.x, WHEEL.y) * s, WHEEL.z * s, (GROUND - WHEEL.y) * s, t)
+	_wheel(ci, base, o + Vector2(WHEEL.x, WHEEL.y) * s, WHEEL.z * s, (GROUND - WHEEL.y) * s, t)
 	var fr := tex(base + "front.png")
 	ci.draw_texture_rect(fr, Rect2(o + FRONT_AT * s, fr.get_size() * s), false)
 	for k in BG_LIGHTS.size():
@@ -99,8 +98,7 @@ static func img_live(ci: CanvasItem, W: float, H: float, t: float) -> void:
 		Art.glow(ci, p, l[2] * s * 1.6, Color("#fff0a0"), 0.25 + 0.25 * sin(t * (1.3 + (k % 5) * 0.37) + k * 2.1))
 
 ## The Ferris wheel: the stand, the turning ring, and gondolas that always hang straight down.
-static func _wheel(ci: CanvasItem, c: Vector2, R: float, drop: float, t: float) -> void:
-	var base: String = Regions.cur().img
+static func _wheel(ci: CanvasItem, base: String, c: Vector2, R: float, drop: float, t: float) -> void:
 	var st := tex(base + "stand.png")
 	var sh := drop / ((516.0 - 96.0) / 560.0)   # feet (row 516 of 560) on the ground
 	var sw := sh * 540.0 / 560.0 * 0.8           # a little narrower, like the painting's A-frame
@@ -568,7 +566,7 @@ static func _volcano(ci: CanvasItem, W: float, H: float) -> void:
 static func sky(ci: CanvasItem, T: Dictionary, W: float, H: float) -> void:
 	_seed()
 	if T.has("img"):
-		img_sky(ci, W, H)
+		img_sky(ci, T.img, W, H)
 		return
 	match T.name:
 		"carnival":
@@ -671,7 +669,7 @@ static func live(ci: CanvasItem, T: Dictionary, W: float, H: float, t: float, pa
 	_seed()
 	if T.has("img"):
 		if part == "sky":
-			img_live(ci, W, H, t)
+			img_live(ci, T.img, W, H, t)
 		return
 	match T.name:
 		"carnival":
