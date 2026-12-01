@@ -51,7 +51,7 @@ static func item(ci: CanvasItem, kind: String, p: Vector2, r: float, col: Color,
 			ci.draw_colored_polygon(_ell(Vector2(-r * 0.35, -r * 0.38 - open), r * 0.16, r * 0.06, -0.2), Color(1, 1, 1, 0.35 * A))
 		"beachball":
 			if RegionsMore.art_of("beach") != "":   # Hatem's painted beach ball, tinted
-				RegionsMore.img_thing(ci, RegionsMore.art_of("beach"), p, r, col, A, Vector2(1.6, 1.6 * 306.0 / 300.0), sin(flap * 0.1 + ph) * 0.15)
+				RegionsMore.img_thing(ci, RegionsMore.art_of("beach"), p, r, col, A, Vector2(1.75, 1.75 * 306.0 / 300.0), sin(flap * 0.1 + ph) * 0.15)
 				return true   # a striped beach ball that spins as it bobs
 			var rot := flap * 0.03 + ph
 			Regions._shape(ci, _ell(p, r * 0.72, r * 0.72), Color(1, 1, 1, A), ol, lw)
@@ -66,6 +66,9 @@ static func item(ci: CanvasItem, kind: String, p: Vector2, r: float, col: Color,
 			ci.draw_arc(p, r * 0.72, 0, TAU, 32, ol, lw, true)
 			ci.draw_colored_polygon(_ell(p + Vector2(-r * 0.3, -r * 0.32), r * 0.16, r * 0.09, -0.6), Color(1, 1, 1, 0.55 * A))
 		"carrot":   # a carrot (in every color) with a leafy green top that sways
+			if RegionsMore.art_of("farm") != "":   # Hatem's painted carrot, tinted, lying on its side with its leaves kept green
+				RegionsMore.img_thing(ci, RegionsMore.art_of("farm"), p, r, col, A, RegionsMore.ITEM_SZ.farm, -PI * 0.5 + 0.3 + sin(flap * 0.08 + ph) * 0.05)
+				return true
 			ci.draw_set_transform(p, 0.35 + sin(flap * 0.08 + ph) * 0.06, Vector2.ONE)
 			for k in 3:   # the leaves fan out from the top end
 				var a := PI + (k - 1) * 0.5 + sin(flap * 0.15 + k) * 0.08
@@ -240,7 +243,7 @@ static func shelf(ci: CanvasItem, name: String, x: float, y: float, w: float, h:
 static func cap_shape(ci: CanvasItem, kind: String, cx: float, yb: float, w: float, A: float) -> void:
 	var ol: float = maxf(1.0, w * 0.022)
 	var t := _t()
-	if kind in ["tricorn", "turret"] and Regions.cur().has("img"):   # the painted cork / sandcastle
+	if kind in ["tricorn", "turret", "hay"] and Regions.cur().has("img"):   # the painted cork / sandcastle
 		RegionsMore.img_lid(ci, cx, yb, w, A)
 		return
 	match kind:
@@ -531,19 +534,24 @@ static func helper(ci: CanvasItem, n: String, p: Vector2, r: float, flap: float,
 			ci.draw_circle(bc, r * 0.26, Color.WHITE)
 			ci.draw_colored_polygon(Regions._arc(bc, r * 0.26, r * 0.26, flap * 0.2, flap * 0.2 + 1.2, 8) + PackedVector2Array([bc]), Color("#ff5a6a"))
 			ci.draw_colored_polygon(Regions._arc(bc, r * 0.26, r * 0.26, flap * 0.2 + 2.1, flap * 0.2 + 3.3, 8) + PackedVector2Array([bc]), Color("#3aa8ff"))
-		"farm":   # a pink piglet with little wings
+		"farm":   # a fluffy baby lamb with little wings (Hatem: no pigs anywhere in the game)
 			Art.glow(ci, p, r * 3.0, Color("#ffd6e0"), 0.4)
 			for sx in [-1.0, 1.0]:
-				ci.draw_colored_polygon(_ell(p + Vector2(sx * r * 0.5, -r * 0.45), r * 0.35 * wy, r * 0.2, sx * 0.6), Color(1, 1, 1, 0.85))
-			ci.draw_colored_polygon(_ell(p, r * 0.68, r * 0.56), Color("#ffb0c4"))
+				ci.draw_colored_polygon(_ell(p + Vector2(sx * r * 0.5, -r * 0.5), r * 0.35 * wy, r * 0.2, sx * 0.6), Color(1, 1, 1, 0.85))
+				ci.draw_rect(Rect2(p.x + sx * r * 0.3 - r * 0.07, p.y + r * 0.35, r * 0.14, r * 0.3 + sin(flap + sx) * r * 0.04), Color("#4a3a36"))
+			for k in 7:   # the woolly cloud of a body
+				var a := TAU * k / 7.0
+				ci.draw_circle(p + Vector2(cos(a) * r * 0.42, sin(a) * r * 0.3), r * 0.3, Color("#fbf6ee"))
+			ci.draw_colored_polygon(_ell(p, r * 0.55, r * 0.42), Color("#fffaf2"))
+			var hc := p + Vector2(f * r * 0.42, -r * 0.18)
+			for sx in [-1.0, 1.0]:   # floppy ears
+				ci.draw_colored_polygon(_ell(hc + Vector2(sx * r * 0.26, -r * 0.02), r * 0.16, r * 0.07, sx * 0.4), Color("#5a4640"))
+			ci.draw_colored_polygon(_ell(hc, r * 0.24, r * 0.26), Color("#5a4640"))
+			ci.draw_circle(hc + Vector2(0, -r * 0.24), r * 0.13, Color("#fffaf2"))
 			for sx in [-1.0, 1.0]:
-				ci.draw_colored_polygon(PackedVector2Array([p + Vector2(sx * r * 0.25, -r * 0.45), p + Vector2(sx * r * 0.5, -r * 0.7), p + Vector2(sx * r * 0.55, -r * 0.35)]), Color("#ff94ae"))
-				ci.draw_rect(Rect2(p.x + sx * r * 0.3 - r * 0.08, p.y + r * 0.4, r * 0.16, r * 0.22 + sin(flap + sx) * r * 0.04), Color("#ff94ae"))
-			ci.draw_colored_polygon(_ell(p + Vector2(f * r * 0.1, r * 0.08), r * 0.22, r * 0.16), Color("#ff8fa8"))
-			for sx in [-1.0, 1.0]:
-				ci.draw_circle(p + Vector2(f * r * 0.1 + sx * r * 0.08, r * 0.08), r * 0.04, Color("#c8506a"))
-			Regions._eyes(ci, p + Vector2(f * r * 0.05, -r * 0.18), r * 0.08, f)
-			ci.draw_arc(p + Vector2(-f * r * 0.72, 0), r * 0.1, 0, TAU * 0.8, 8, Color("#ff94ae"), maxf(1.0, r * 0.05), true)
+				ci.draw_circle(hc + Vector2(sx * r * 0.09, -r * 0.03), r * 0.05, Color.WHITE)
+				ci.draw_circle(hc + Vector2(sx * r * 0.09 + f * r * 0.015, -r * 0.03), r * 0.028, Color("#1a1430"))
+			ci.draw_circle(hc + Vector2(0, r * 0.12), r * 0.03, Color("#ff9fb4"))
 		"tea":   # a hedgehog with a flower on its spines
 			Art.glow(ci, p, r * 3.0, Color("#fff0f6"), 0.4)
 			var sp := PackedVector2Array()

@@ -44,7 +44,7 @@ const THEMES := [
 	{"name": "sunpetal", "stone": "#7a3a22e6", "custom": true, "day": true, "item": "flower", "jar": "vase", "deco": "clay", "img": "res://art/sunpetal/",
 		"sky": ["#ff8f8f", "#ffb877", "#ffe3a3"], "hills": ["#a6d872", "#86c45c", "#62a843"], "glow": "#ffb347",
 		"cap": ["#8c3f22", "#d9744a", "#ffc7a6"], "shelf": ["#a86b3c", "#6e4223", "#c98a55"]},
-	{"name": "farm", "stone": "#5a3a1ae6", "custom": true, "day": true, "item": "carrot", "jar": "mason", "deco": "gingham",
+	{"name": "farm", "stone": "#5a3a1ae6", "custom": true, "day": true, "item": "carrot", "jar": "mason", "deco": "gingham", "img": "res://art/farm/",
 		"sky": ["#82ccff", "#c2eaff", "#fff4d0"], "hills": ["#a6d870", "#7cbf4e", "#5a9a34"], "glow": "#fff0a8",
 		"cap": ["#b07a1a", "#e8c45a", "#fff0a0"], "shelf": ["#e9c48a", "#b0834a", "#a87a42"]},
 	{"name": "tea", "stone": "#7a4a6ae6", "custom": true, "day": true, "item": "teacup", "jar": "vase", "deco": "willow",

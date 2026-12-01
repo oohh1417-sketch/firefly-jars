@@ -25,6 +25,8 @@ const PAINT := {
 		"ribbon": Rect2(0, 0, 320, 576), "fly": [1]},   # the seal swims in (pose 1) instead of stepping
 	"sunpetal": {"top": 0.3, "bot": 0.2, "rim": false, "lid_w": 0.9034, "seat": 0.2727, "closed": 150, "flag": false, "floor": 0.38, "ceil": 0.42, "deco": false, "glass": 1.6,
 		"ribbon": Rect2(0, 0, 320, 576), "fly": [1]},   # the bee flies in (pose 1) instead of stepping
+	"farm": {"top": 0.3, "bot": 0.2, "rim": false, "lid_w": 0.8628, "seat": 0.137, "closed": 150, "flag": false, "floor": 0.27, "ceil": 0.28, "deco": false, "glass": 1.6,
+		"ribbon": Rect2(0, 0, 320, 527), "fly": [1]},   # the lamb leaps in (pose 1) instead of stepping
 }
 static func paint() -> Dictionary:
 	return PAINT.get(Regions.cur().name, PAINT.carnival)
@@ -61,7 +63,7 @@ static func img_neck_front(ci: CanvasItem, cx: float, top: float, w: float, a: f
 	ci.draw_texture_rect_region(tex(Regions.cur().img + "jar_front.png"), Rect2(cx - w * 0.5, top + rows[0] * s, w, (rows[1] - rows[0]) * s), Rect2(0, rows[0], 320, rows[1] - rows[0]), Color(1, 1, 1, a))
 
 ## Painted items' size per item radius (picture width, height).
-const ITEM_SZ := {"sunpetal": Vector2(1.75, 1.75 * 287.0 / 300.0)}
+const ITEM_SZ := {"sunpetal": Vector2(2.0, 2.0 * 287.0 / 300.0), "farm": Vector2(1.4, 1.4 * 550.0 / 300.0)}
 
 static var _tex := {}
 ## The closed jar (jar_closed.png): the world's jar drawn with its lid on, cut off below the neck
@@ -202,6 +204,9 @@ static func img_live(ci: CanvasItem, base: String, W: float, H: float, t: float)
 		return
 	if base.ends_with("/sunpetal/"):
 		_live_sun(ci, base, W, H, t)
+		return
+	if base.ends_with("/farm/"):
+		_live_farm(ci, base, W, H, t)
 		return
 	var c := _cover(W, H)
 	var s: float = c[0]
@@ -572,6 +577,9 @@ static func img_shelf(ci: CanvasItem, x: float, y: float, w: float, h: float) ->
 		return
 	if Regions.cur().name == "sunpetal":
 		_shelf_sun(ci, base, x, y, w, h)
+		return
+	if Regions.cur().name == "farm":
+		_shelf_farm(ci, base, x, y, w, h)
 		return
 	var k := h * 1.8 / 158.0
 	var top := y - 14.0 * k   # the plank's top face is where the jars stand
@@ -1338,6 +1346,37 @@ static func _live_sun(ci: CanvasItem, base: String, W: float, H: float, t: float
 	ci.draw_texture_rect(lb, Rect2(-lw * 0.5, -lw * 0.3, lw, lw * lb.get_size().y / lb.get_size().x), false)
 	ci.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
+# ---------- Barnyard Farm painted art (res://art/farm/) ----------
+## The windmill's sails turn (its painted sails were cleaned out of bg.jpg), a little red tractor
+## putters along the far fields and back, and a white feather drifts down across the farm.
+static func _live_farm(ci: CanvasItem, base: String, W: float, H: float, t: float) -> void:
+	var c := _cover(W, H)
+	var s: float = c[0]
+	var o: Vector2 = c[1]
+	var sl := tex(base + "sails.png")
+	var d := 126.0 * s
+	ci.draw_set_transform(o + Vector2(910, 688) * s, t * 0.6, Vector2.ONE)
+	ci.draw_texture_rect(sl, Rect2(-d * 0.5, -d * 0.5, d, d), false)
+	# the tractor: right along the field, then back again facing the other way
+	var tr := tex(base + "tractor.png")
+	var u := fmod(t * 0.025, 2.0)
+	var back := u > 1.0
+	var e := u - 1.0 if back else u
+	e = smoothstep(0.0, 1.0, e)
+	var tx := 330.0 + (430.0 * (1.0 - e) if back else 430.0 * e)
+	var tw := 30.0 * s
+	var tp := o + Vector2(tx, 806.0 + e * 0.0) * s
+	ci.draw_set_transform(tp + Vector2(0, -absf(sin(t * 14.0)) * 0.8 * s), 0.0, Vector2(-1.0 if back else 1.0, 1.0))
+	ci.draw_texture_rect(tr, Rect2(-tw * 0.5, -tw * 222.0 / 300.0, tw, tw * 222.0 / 300.0), false)
+	# the feather: drifts down from the top, swinging side to side
+	var fe := tex(base + "feather.png")
+	var v := fmod(t * 0.035 + 0.3, 1.25)
+	var fw := 64.0 * s
+	var fp := Vector2(W * 0.55 + sin(t * 0.9) * W * 0.18, -fw + v * (H + fw * 2.0))
+	ci.draw_set_transform(fp, sin(t * 0.9 + 0.6) * 0.5, Vector2.ONE)
+	ci.draw_texture_rect(fe, Rect2(-fw * 0.5, -fw * 0.39, fw, fw * 124.0 / 160.0), false, Color(1, 1, 1, 0.95))
+	ci.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+
 ## The mossy plank on two flower pots (shelf.png, 1100 x 108): the plank's top face is rows 30..40,
 ## the pots and flowers at both ends keep their shape and the middle of the plank stretches.
 static func _shelf_sun(ci: CanvasItem, base: String, x: float, y: float, w: float, h: float) -> void:
@@ -1356,6 +1395,26 @@ static func _shelf_sun(ci: CanvasItem, base: String, x: float, y: float, w: floa
 	ci.draw_texture_rect_region(t, Rect2(x, top, E * k, hh), Rect2(0, 0, E, 108))
 	ci.draw_texture_rect_region(t, Rect2(x + E * k - 0.5, top, mid + 1.0, hh), Rect2(E, 0, 1100.0 - E * 2.0, 108))
 	ci.draw_texture_rect_region(t, Rect2(x + w - E * k, top, E * k, hh), Rect2(1100.0 - E, 0, E, 108))
+
+## Barnyard Farm: a wooden rail resting on two hay bales (shelf.png 1100 x 147). The ends with the bales
+## (and the checkered cloth on the right) keep their shape; the plank between them stretches.
+static func _shelf_farm(ci: CanvasItem, base: String, x: float, y: float, w: float, h: float) -> void:
+	var k := h * 1.3 / 72.0
+	var top := y - 10.0 * k
+	var sd := tex(base + "shadow.png")
+	var sw := w * 0.98
+	ci.draw_texture_rect(sd, Rect2(x + (w - sw) * 0.5, top + 118.0 * k, sw, sw * 69.0 / 1100.0), false, Color(1, 1, 1, 0.7))
+	var t := tex(base + "shelf.png")
+	var EL := 220.0
+	var ER := 389.0
+	var hh := 147.0 * k
+	var mid := w - (EL + ER) * k
+	if mid <= 0.0:
+		ci.draw_texture_rect(t, Rect2(x, top, w, hh), false)
+		return
+	ci.draw_texture_rect_region(t, Rect2(x, top, EL * k, hh), Rect2(0, 0, EL, 147))
+	ci.draw_texture_rect_region(t, Rect2(x + EL * k - 0.5, top, mid + 1.0, hh), Rect2(EL, 0, 1100.0 - EL - ER, 147))
+	ci.draw_texture_rect_region(t, Rect2(x + w - ER * k, top, ER * k, hh), Rect2(1100.0 - ER, 0, ER, 147))
 
 ## A soft shadow under a painted jar's foot, so it sits on its shelf instead of floating in front of it.
 static func img_contact_shadow(ci: CanvasItem, r: Rect2) -> void:
