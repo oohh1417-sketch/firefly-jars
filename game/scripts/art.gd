@@ -32,7 +32,7 @@ static func jar_line(skin := "") -> Color:
 ## Jar World: one region per chapter (every 10 levels), each with its own scene, things to sort and jar.
 ## The night region ("meadow") is drawn in scenes.gd; the others in regions.gd. Same as the web test page.
 const THEMES := [
-	{"name": "reef", "stone": "#0b5470e6", "custom": true, "day": true, "item": "fish", "jar": "tube", "deco": "bubbles",
+	{"name": "reef", "stone": "#0b5470e6", "custom": true, "day": true, "item": "fish", "jar": "tube", "deco": "bubbles", "img": "res://art/reef/",
 		"sky": ["#8af3ea", "#2ec7d7", "#0e86ae"], "hills": ["#f2d9a0", "#e0bf80", "#2e9e6a"], "glow": "#bff9ff",
 		"cap": ["#a8574c", "#f29b8a", "#ffe6df"], "shelf": ["#e9cf94", "#b98f55", "#fff1cc"]},
 	{"name": "sunpetal", "stone": "#7a3a22e6", "custom": true, "day": true, "item": "flower", "jar": "vase", "deco": "clay",
@@ -194,7 +194,8 @@ static func jar_back(ci: CanvasItem, r: Rect2, tint = null, skin := "") -> void:
 			ci.draw_colored_polygon(jar_points(r), g)
 		if tint != null:
 			ci.draw_colored_polygon(jar_points(r), tint)
-		Regions.back(ci, r)
+		if RegionsMore.paint().deco:
+			Regions.back(ci, r)
 		return
 	var pts := jar_points(r)
 	var cols := PackedColorArray()
@@ -215,9 +216,11 @@ static func jar_back(ci: CanvasItem, r: Rect2, tint = null, skin := "") -> void:
 ## Glass in front of the fireflies: outline, shine and screw threads.
 static func jar_front(ci: CanvasItem, r: Rect2, line: Color, width: float, skin := "") -> void:
 	if Regions.cur().has("img"):
-		Regions.deco(ci, r)
-		RegionsMore.img_jar(ci, r, "jar_front", Color(1, 1, 1, clampf(line.a * 1.4, 0.35, 1.0)))
-		RegionsMore.img_rim_front(ci, r, clampf(line.a * 1.4, 0.35, 1.0))
+		if RegionsMore.paint().deco:
+			Regions.deco(ci, r)
+		var ga := clampf(line.a * RegionsMore.paint().glass, 0.35, 1.0)
+		RegionsMore.img_jar(ci, r, "jar_front", Color(1, 1, 1, ga))
+		RegionsMore.img_rim_front(ci, r, ga)
 		if not line.is_equal_approx(jar_line(skin)):   # selected, finished or hinted: the glass outline takes that color
 			RegionsMore.img_jar(ci, r, "jar_edge", line)
 		_jar_deco(ci, r, skin if skin != "" else jar_skin)
