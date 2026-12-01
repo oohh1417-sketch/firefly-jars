@@ -295,6 +295,8 @@ const DATA := {
 		"+1 jar for {0}": "جرة إضافية مقابل {0}",
 		"Restart": "ابدأ من جديد",
 		"Your helpers brought a jar!": "أحضر لك المساعدان جرة!",
+		"Replay: free, no prizes": "إعادة لعب: مجانًا، بلا جوائز",
+		"Try again": "أعد المحاولة",
 	},
 	"es": {
 		"Undo": "Deshacer",
@@ -586,6 +588,8 @@ const DATA := {
 		"+1 jar for {0}": "+1 frasco por {0}",
 		"Restart": "Reiniciar",
 		"Your helpers brought a jar!": "¡Tus ayudantes trajeron un frasco!",
+		"Replay: free, no prizes": "Repetición: gratis, sin premios",
+		"Try again": "Reintentar",
 	},
 	"pt": {
 		"Undo": "Desfazer",
@@ -877,6 +881,8 @@ const DATA := {
 		"+1 jar for {0}": "+1 pote por {0}",
 		"Restart": "Recomeçar",
 		"Your helpers brought a jar!": "Seus ajudantes trouxeram um pote!",
+		"Replay: free, no prizes": "Repetição: grátis, sem prêmios",
+		"Try again": "Tentar de novo",
 	},
 	"fr": {
 		"Undo": "Annuler",
@@ -1168,6 +1174,8 @@ const DATA := {
 		"+1 jar for {0}": "+1 bocal pour {0}",
 		"Restart": "Recommencer",
 		"Your helpers brought a jar!": "Tes petits aides t'ont apporté un bocal !",
+		"Replay: free, no prizes": "Rejouer : gratuit, sans prix",
+		"Try again": "Réessayer",
 	},
 	"de": {
 		"Undo": "Zurück",
@@ -1459,6 +1467,8 @@ const DATA := {
 		"+1 jar for {0}": "+1 Glas für {0}",
 		"Restart": "Neu starten",
 		"Your helpers brought a jar!": "Deine Helfer haben ein Glas gebracht!",
+		"Replay: free, no prizes": "Wiederholung: gratis, ohne Preise",
+		"Try again": "Nochmal",
 	},
 	"tr": {
 		"Undo": "Geri al",
@@ -1750,6 +1760,8 @@ const DATA := {
 		"+1 jar for {0}": "{0} karşılığında +1 kavanoz",
 		"Restart": "Baştan başla",
 		"Your helpers brought a jar!": "Yardımcıların bir kavanoz getirdi!",
+		"Replay: free, no prizes": "Tekrar: ücretsiz, ödül yok",
+		"Try again": "Tekrar dene",
 	},
 	"ru": {
 		"Undo": "Отмена",
@@ -2041,6 +2053,8 @@ const DATA := {
 		"+1 jar for {0}": "+1 банка за {0}",
 		"Restart": "Заново",
 		"Your helpers brought a jar!": "Помощники принесли банку!",
+		"Replay: free, no prizes": "Повтор: бесплатно, без наград",
+		"Try again": "Ещё раз",
 	},
 	"ja": {
 		"Undo": "戻す",
@@ -2332,6 +2346,8 @@ const DATA := {
 		"+1 jar for {0}": "{0}でびん+1",
 		"Restart": "やり直す",
 		"Your helpers brought a jar!": "お手伝いがびんを運んできた！",
+		"Replay: free, no prizes": "再プレイ：無料、ごほうびなし",
+		"Try again": "再挑戦",
 	},
 	"ko": {
 		"Undo": "되돌리기",
@@ -2623,6 +2639,8 @@ const DATA := {
 		"+1 jar for {0}": "{0}로 병 +1",
 		"Restart": "다시 시작",
 		"Your helpers brought a jar!": "도우미들이 병을 가져왔어요!",
+		"Replay: free, no prizes": "다시 하기: 무료, 보상 없음",
+		"Try again": "다시 하기",
 	},
 	"zh": {
 		"Undo": "撤销",
@@ -2914,5 +2932,7 @@ const DATA := {
 		"+1 jar for {0}": "{0}换+1罐子",
 		"Restart": "重新开始",
 		"Your helpers brought a jar!": "小帮手送来了一个罐子！",
+		"Replay: free, no prizes": "重玩：免费，没有奖励",
+		"Try again": "再试一次",
 	},
 }
