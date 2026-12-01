@@ -6,10 +6,20 @@ import sys, json
 sys.path.insert(0, "tools")
 import asc_signing as a
 
+PRIVATE = ("contact", "phone", "email", "demoAccount", "Name")
+
+def redact(o):
+    # the repo is public, so its Actions logs are too: never print contact details
+    if isinstance(o, dict):
+        return {k: (("<set>" if v else "<empty>") if any(p in k for p in PRIVATE) else redact(v)) for k, v in o.items()}
+    if isinstance(o, list):
+        return [redact(x) for x in o]
+    return o
+
 def show(label, res):
     code, js = res
     print(f"\n== {label} (HTTP {code})")
-    print(json.dumps(js, indent=1)[:4000])
+    print(json.dumps(redact(js), indent=1)[:4000])
     return js
 
 js = a.must(a.api("GET", "/apps?filter[bundleId]=com.hatem.fireflyjars"), "finding the app")
