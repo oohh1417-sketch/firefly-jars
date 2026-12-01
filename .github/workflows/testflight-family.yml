@@ -1,0 +1,53 @@
+# Sends each new iPhone build to the family TestFlight link
+# (https://testflight.apple.com/join/rRrAZF7M, group "Family").
+#
+# Runs by itself after "iPhone build" uploads a build from main. It waits for Apple
+# to process the build, adds it to the Family group, fills in "What to Test" and
+# submits it for Beta App Review. The family can install it once Apple approves it
+# (the first review takes about a day, later builds are usually quick).
+# Hatem can also open Actions > "Family TestFlight" > Run workflow to send any build.
+name: Family TestFlight
+
+on:
+  workflow_run:
+    workflows: ["iPhone build"]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      build:
+        description: "Build number (empty = newest)"
+        default: ""
+      what_to_test:
+        description: "What to Test (empty = the usual text)"
+        default: ""
+
+concurrency:
+  group: testflight-family
+  cancel-in-progress: false
+
+jobs:
+  share:
+    if: github.event_name == 'workflow_dispatch' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push')
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - name: Send the build to the family link
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+          RUN_NUMBER: ${{ github.event.workflow_run.run_number }}
+          COMMIT_MSG: ${{ github.event.workflow_run.head_commit.message }}
+          IN_BUILD: ${{ github.event.inputs.build }}
+          IN_WHAT: ${{ github.event.inputs.what_to_test }}
+        run: |
+          export ASC_KEY_FILE="$RUNNER_TEMP/k.p8"; printf '%s\n' "$KEY_P8" > "$ASC_KEY_FILE"
+          if [ -n "$RUN_NUMBER" ]; then BUILD=$((RUN_NUMBER + 100)); else BUILD="$IN_BUILD"; fi
+          NEW=$(printf '%s\n' "$COMMIT_MSG" | head -1 | sed -E 's/ *\(#[0-9]+\)$//')
+          if [ -n "$IN_WHAT" ]; then export WHAT_TO_TEST="$IN_WHAT"
+          elif [ -n "$NEW" ]; then export WHAT_TO_TEST="New in this build: $NEW. Thanks for testing Jar World! Play a few levels and send feedback (take a screenshot in TestFlight) if something looks wrong."
+          fi
+          python3 tools/asc_testflight.py share "$BUILD"; rc=$?
+          rm -f "$ASC_KEY_FILE"; exit $rc
