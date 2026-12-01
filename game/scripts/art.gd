@@ -38,7 +38,7 @@ const THEMES := [
 	{"name": "pirate", "stone": "#3a2410e6", "custom": true, "day": true, "item": "chest", "jar": "mason", "deco": "rope", "img": "res://art/pirate/",
 		"sky": ["#6cc6f0", "#a6e2ff", "#fff0c8"], "hills": ["#f2d6a0", "#d9b77a", "#2a9ccf"], "glow": "#ffe08a",
 		"cap": ["#2a2438", "#5a4a6a", "#e8c25a"], "shelf": ["#b07a44", "#6a4222", "#c89a5a"]},
-	{"name": "beach", "stone": "#1a6a8ae6", "custom": true, "day": true, "item": "beachball", "jar": "tube", "deco": "pail",
+	{"name": "beach", "stone": "#1a6a8ae6", "custom": true, "day": true, "item": "beachball", "jar": "tube", "deco": "pail", "img": "res://art/beach/",
 		"sky": ["#4fc2ff", "#96dcff", "#e8faff"], "hills": ["#ffe2a8", "#f2c886", "#33b8dc"], "glow": "#fff3b0",
 		"cap": ["#b98a4a", "#e6bf74", "#ffe2a0"], "shelf": ["#ffe6ac", "#e0b56a", "#ff8a5a"]},
 	{"name": "sunpetal", "stone": "#7a3a22e6", "custom": true, "day": true, "item": "flower", "jar": "vase", "deco": "clay",

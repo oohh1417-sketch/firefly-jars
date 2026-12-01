@@ -21,6 +21,8 @@ const PAINT := {
 		"ribbon": Rect2(57.1, 65.0, 224.2, 74.4), "pearl": true},
 	"pirate": {"top": 0.45, "bot": 0.16, "rim": false, "lid_w": 0.3625, "seat": 0.98, "plug": [36, 150], "closed": 150, "flag": false, "floor": 0.22, "ceil": 0.45, "deco": false, "glass": 1.8,
 		"ribbon": Rect2(0, 0, 320, 581), "fly": [1]},   # the "ribbon" is the bottle's own rope from Hatem's white-rope picture; the lid is the full cork, mostly hidden in the neck
+	"beach": {"top": 0.3, "bot": 0.18, "rim": false, "lid_w": 0.7127, "seat": 0.075, "closed": 150, "flag": false, "floor": 0.27, "ceil": 0.4, "deco": false, "glass": 1.6,
+		"ribbon": Rect2(0, 0, 320, 576), "fly": [1]},   # the seal swims in (pose 1) instead of stepping
 }
 static func paint() -> Dictionary:
 	return PAINT.get(Regions.cur().name, PAINT.carnival)
@@ -189,6 +191,9 @@ static func img_live(ci: CanvasItem, base: String, W: float, H: float, t: float)
 		return
 	if base.ends_with("/pirate/"):
 		_live_pirate(ci, base, W, H, t)
+		return
+	if base.ends_with("/beach/"):
+		_live_beach(ci, base, W, H, t)
 		return
 	var c := _cover(W, H)
 	var s: float = c[0]
@@ -553,6 +558,9 @@ static func img_shelf(ci: CanvasItem, x: float, y: float, w: float, h: float) ->
 		return
 	if Regions.cur().name == "pirate":
 		_shelf_pirate(ci, base, x, y, w, h)
+		return
+	if Regions.cur().name == "beach":
+		_shelf_beach(ci, base, x, y, w, h)
 		return
 	var k := h * 1.8 / 158.0
 	var top := y - 14.0 * k   # the plank's top face is where the jars stand
@@ -1237,6 +1245,57 @@ static func _shelf_pirate(ci: CanvasItem, base: String, x: float, y: float, w: f
 	ci.draw_texture_rect_region(t, Rect2(x, top, E * k, hh), Rect2(0, 0, E, 186))
 	ci.draw_texture_rect_region(t, Rect2(x + E * k - 0.5, top, mid + 1.0, hh), Rect2(E, 0, 1100.0 - E * 2.0, 186))
 	ci.draw_texture_rect_region(t, Rect2(x + w - E * k, top, E * k, hh), Rect2(1100.0 - E, 0, E, 186))
+
+# ---------- Sandcastle Beach painted art (res://art/beach/) ----------
+## Clouds drift across the sky, a little sailboat bobs along the horizon and the striped umbrella on
+## the far beach (about 847, 727 in the picture) flaps in the breeze.
+static func _live_beach(ci: CanvasItem, base: String, W: float, H: float, t: float) -> void:
+	var c := _cover(W, H)
+	var s: float = c[0]
+	var o: Vector2 = c[1]
+	var cl := tex(base + "cloud.png")
+	for i in 2:   # wrap round the whole screen width, the far one slower and fainter
+		var cw := (300.0 - i * 110.0) * s
+		var u := fmod(t * (0.012 - i * 0.004) + i * 0.6, 1.0)
+		var p := Vector2(-cw + u * (W + cw * 2.0), o.y + (210.0 + i * 170.0) * s + sin(t * 0.3 + i) * 6.0 * s)
+		ci.draw_texture_rect(cl, Rect2(p.x - cw * 0.5, p.y - cw * 0.25, cw, cw * 199.0 / 400.0), false, Color(1, 1, 1, 0.9 - i * 0.25))
+	# the sailboat: across the open sea and back (picture x 40..720), bobbing on the horizon (y 800)
+	var bt := tex(base + "boat.png")
+	var bw := 44.0 * s
+	var ph := fmod(t * 0.018, 2.0)
+	var dir := 1.0 if ph < 1.0 else -1.0
+	var bx: float = lerpf(40.0, 720.0, smoothstep(0.0, 1.0, ph if ph < 1.0 else 2.0 - ph))
+	var bp := o + Vector2(bx, 802.0) * s + Vector2(0, sin(t * 1.6) * 1.5 * s)
+	ci.draw_set_transform(bp, sin(t * 1.6 + 0.8) * 0.06, Vector2(dir, 1.0))
+	ci.draw_texture_rect(bt, Rect2(-bw * 0.5, -bw * 191.0 / 160.0, bw, bw * 191.0 / 160.0), false)
+	ci.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+	# the umbrella top over the one painted on the far beach, lifting and settling with the wind
+	var um := tex(base + "umbrella.png")
+	var uw := 112.0 * s
+	var gust := 0.5 + 0.5 * sin(t * 2.2) * sin(t * 0.7)
+	var top := o + Vector2(847, 724) * s
+	ci.draw_set_transform(top, sin(t * 2.2) * 0.04 * gust, Vector2(1.0 + 0.03 * gust, 1.0 - 0.06 * gust))
+	ci.draw_texture_rect(um, Rect2(-uw * 0.45, 0, uw, uw * 95.0 / 260.0), false)
+	ci.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+
+## The sand shelf (shelf.png, 1100 x 145): its top face is rows 0..30, the front with its battlements
+## below. The ends keep their shape; the middle stretches.
+static func _shelf_beach(ci: CanvasItem, base: String, x: float, y: float, w: float, h: float) -> void:
+	var k := h * 1.3 / 72.0
+	var top := y - 20.0 * k   # the jars stand on the top face
+	var sd := tex(base + "shadow.png")
+	var sw := w * 0.98
+	ci.draw_texture_rect(sd, Rect2(x + (w - sw) * 0.5, top + 70.0 * k, sw, sw * 71.0 / 1100.0), false, Color(1, 1, 1, 0.7))
+	var t := tex(base + "shelf.png")
+	var E := 240.0
+	var hh := 145.0 * k
+	var mid := w - E * 2.0 * k
+	if mid <= 0.0:
+		ci.draw_texture_rect(t, Rect2(x, top, w, hh), false)
+		return
+	ci.draw_texture_rect_region(t, Rect2(x, top, E * k, hh), Rect2(0, 0, E, 145))
+	ci.draw_texture_rect_region(t, Rect2(x + E * k - 0.5, top, mid + 1.0, hh), Rect2(E, 0, 1100.0 - E * 2.0, 145))
+	ci.draw_texture_rect_region(t, Rect2(x + w - E * k, top, E * k, hh), Rect2(1100.0 - E, 0, E, 145))
 
 ## A soft shadow under a painted jar's foot, so it sits on its shelf instead of floating in front of it.
 static func img_contact_shadow(ci: CanvasItem, r: Rect2) -> void:
