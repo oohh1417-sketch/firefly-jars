@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://d1gxeh8y3dfs8"
-path="res://.godot/imported/ribbon.png-88e480771e90b8415ab30bbc1580c35c.ctex"
+uid="uid://c40u6sng4x25u"
+path="res://.godot/imported/ribbon_front.png-5d352e5348500fae8254d2d4b35595e1.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://art/carnival/ribbon.png"
-dest_files=["res://.godot/imported/ribbon.png-88e480771e90b8415ab30bbc1580c35c.ctex"]
+source_file="res://art/carnival/ribbon_front.png"
+dest_files=["res://.godot/imported/ribbon_front.png-5d352e5348500fae8254d2d4b35595e1.ctex"]
 
 [params]
 
