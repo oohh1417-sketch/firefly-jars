@@ -12,5 +12,10 @@ func _ready():
 	main._start_level()
 	await get_tree().create_timer(float(OS.get_environment("HOLD")) if OS.get_environment("HOLD") != "" else 3.0).timeout
 	await RenderingServer.frame_post_draw
+	if OS.get_environment("ONLY") != "":   # force a color jar to check its ribbon
+		main.state.only[1] = 2
+		main.board.queue_redraw()
+		await get_tree().create_timer(0.5).timeout
+		await RenderingServer.frame_post_draw
 	get_viewport().get_texture().get_image().save_png(OS.get_environment("OUT"))
 	get_tree().quit()
