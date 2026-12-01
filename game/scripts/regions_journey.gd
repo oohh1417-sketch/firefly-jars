@@ -49,7 +49,10 @@ static func item(ci: CanvasItem, kind: String, p: Vector2, r: float, col: Color,
 			ci.draw_colored_polygon(Regions._rr(Rect2(-r * 0.12, -r * 0.16, r * 0.24, r * 0.28), r * 0.05), Color(1, 0.84, 0.3, A))
 			ci.draw_circle(Vector2(0, -r * 0.03), r * 0.045, Color(0.35, 0.2, 0.05, A))
 			ci.draw_colored_polygon(_ell(Vector2(-r * 0.35, -r * 0.38 - open), r * 0.16, r * 0.06, -0.2), Color(1, 1, 1, 0.35 * A))
-		"beachball":   # a striped beach ball that spins as it bobs
+		"beachball":
+			if RegionsMore.art_of("beach") != "":   # Hatem's painted beach ball, tinted
+				RegionsMore.img_thing(ci, RegionsMore.art_of("beach"), p, r, col, A, Vector2(1.6, 1.6 * 306.0 / 300.0), sin(flap * 0.1 + ph) * 0.15)
+				return true   # a striped beach ball that spins as it bobs
 			var rot := flap * 0.03 + ph
 			Regions._shape(ci, _ell(p, r * 0.72, r * 0.72), Color(1, 1, 1, A), ol, lw)
 			for k in 3:
@@ -237,7 +240,7 @@ static func shelf(ci: CanvasItem, name: String, x: float, y: float, w: float, h:
 static func cap_shape(ci: CanvasItem, kind: String, cx: float, yb: float, w: float, A: float) -> void:
 	var ol: float = maxf(1.0, w * 0.022)
 	var t := _t()
-	if kind == "tricorn" and Regions.cur().has("img"):   # the painted cork
+	if kind in ["tricorn", "turret"] and Regions.cur().has("img"):   # the painted cork / sandcastle
 		RegionsMore.img_lid(ci, cx, yb, w, A)
 		return
 	match kind:

@@ -21,6 +21,8 @@ const PAINT := {
 		"ribbon": Rect2(57.1, 65.0, 224.2, 74.4), "pearl": true},
 	"pirate": {"top": 0.45, "bot": 0.16, "rim": false, "lid_w": 0.3625, "seat": 0.98, "plug": [36, 150], "closed": 150, "flag": false, "floor": 0.22, "ceil": 0.45, "deco": false, "glass": 1.8,
 		"ribbon": Rect2(0, 0, 320, 581), "fly": [1]},   # the "ribbon" is the bottle's own rope from Hatem's white-rope picture; the lid is the full cork, mostly hidden in the neck
+	"beach": {"top": 0.3, "bot": 0.18, "rim": false, "lid_w": 0.7127, "seat": 0.075, "closed": 150, "flag": false, "floor": 0.27, "ceil": 0.4, "deco": false, "glass": 1.6,
+		"ribbon": Rect2(0, 0, 320, 576), "fly": [1]},   # the seal swims in (pose 1) instead of stepping
 }
 static func paint() -> Dictionary:
 	return PAINT.get(Regions.cur().name, PAINT.carnival)
@@ -189,6 +191,9 @@ static func img_live(ci: CanvasItem, base: String, W: float, H: float, t: float)
 		return
 	if base.ends_with("/pirate/"):
 		_live_pirate(ci, base, W, H, t)
+		return
+	if base.ends_with("/beach/"):
+		_live_beach(ci, base, W, H, t)
 		return
 	var c := _cover(W, H)
 	var s: float = c[0]
@@ -553,6 +558,9 @@ static func img_shelf(ci: CanvasItem, x: float, y: float, w: float, h: float) ->
 		return
 	if Regions.cur().name == "pirate":
 		_shelf_pirate(ci, base, x, y, w, h)
+		return
+	if Regions.cur().name == "beach":
+		_shelf_beach(ci, base, x, y, w, h)
 		return
 	var k := h * 1.8 / 158.0
 	var top := y - 14.0 * k   # the plank's top face is where the jars stand
@@ -1237,6 +1245,30 @@ static func _shelf_pirate(ci: CanvasItem, base: String, x: float, y: float, w: f
 	ci.draw_texture_rect_region(t, Rect2(x, top, E * k, hh), Rect2(0, 0, E, 186))
 	ci.draw_texture_rect_region(t, Rect2(x + E * k - 0.5, top, mid + 1.0, hh), Rect2(E, 0, 1100.0 - E * 2.0, 186))
 	ci.draw_texture_rect_region(t, Rect2(x + w - E * k, top, E * k, hh), Rect2(1100.0 - E, 0, E, 186))
+
+# ---------- Sandcastle Beach painted art (res://art/beach/) ----------
+## The moving parts (waves, gulls, the beach umbrella) come with Hatem's next pictures.
+static func _live_beach(_ci: CanvasItem, _base: String, _W: float, _H: float, _t: float) -> void:
+	pass
+
+## The sand shelf (shelf.png, 1100 x 145): its top face is rows 0..30, the front with its battlements
+## below. The ends keep their shape; the middle stretches.
+static func _shelf_beach(ci: CanvasItem, base: String, x: float, y: float, w: float, h: float) -> void:
+	var k := h * 1.3 / 72.0
+	var top := y - 20.0 * k   # the jars stand on the top face
+	var sd := tex(base + "shadow.png")
+	var sw := w * 0.98
+	ci.draw_texture_rect(sd, Rect2(x + (w - sw) * 0.5, top + 70.0 * k, sw, sw * 71.0 / 1100.0), false, Color(1, 1, 1, 0.7))
+	var t := tex(base + "shelf.png")
+	var E := 240.0
+	var hh := 145.0 * k
+	var mid := w - E * 2.0 * k
+	if mid <= 0.0:
+		ci.draw_texture_rect(t, Rect2(x, top, w, hh), false)
+		return
+	ci.draw_texture_rect_region(t, Rect2(x, top, E * k, hh), Rect2(0, 0, E, 145))
+	ci.draw_texture_rect_region(t, Rect2(x + E * k - 0.5, top, mid + 1.0, hh), Rect2(E, 0, 1100.0 - E * 2.0, 145))
+	ci.draw_texture_rect_region(t, Rect2(x + w - E * k, top, E * k, hh), Rect2(1100.0 - E, 0, E, 145))
 
 ## A soft shadow under a painted jar's foot, so it sits on its shelf instead of floating in front of it.
 static func img_contact_shadow(ci: CanvasItem, r: Rect2) -> void:
