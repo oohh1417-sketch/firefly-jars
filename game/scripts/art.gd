@@ -41,7 +41,7 @@ const THEMES := [
 	{"name": "beach", "stone": "#1a6a8ae6", "custom": true, "day": true, "item": "beachball", "jar": "tube", "deco": "pail", "img": "res://art/beach/",
 		"sky": ["#4fc2ff", "#96dcff", "#e8faff"], "hills": ["#ffe2a8", "#f2c886", "#33b8dc"], "glow": "#fff3b0",
 		"cap": ["#b98a4a", "#e6bf74", "#ffe2a0"], "shelf": ["#ffe6ac", "#e0b56a", "#ff8a5a"]},
-	{"name": "sunpetal", "stone": "#7a3a22e6", "custom": true, "day": true, "item": "flower", "jar": "vase", "deco": "clay",
+	{"name": "sunpetal", "stone": "#7a3a22e6", "custom": true, "day": true, "item": "flower", "jar": "vase", "deco": "clay", "img": "res://art/sunpetal/",
 		"sky": ["#ff8f8f", "#ffb877", "#ffe3a3"], "hills": ["#a6d872", "#86c45c", "#62a843"], "glow": "#ffb347",
 		"cap": ["#8c3f22", "#d9744a", "#ffc7a6"], "shelf": ["#a86b3c", "#6e4223", "#c98a55"]},
 	{"name": "farm", "stone": "#5a3a1ae6", "custom": true, "day": true, "item": "carrot", "jar": "mason", "deco": "gingham",

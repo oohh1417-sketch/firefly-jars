@@ -55,7 +55,11 @@ static func item(ci: CanvasItem, pos: Vector2, r: float, col: Color, flap: float
 				RegionsMore.img_fish(ci, pos, r, c, flap, A, phase)
 			else:
 				_fish(ci, pos, r, c, flap, A, phase)
-		"flower": _flower(ci, pos, r, c, flap, A, phase)
+		"flower":
+			if RegionsMore.art_of("sunpetal") != "":   # Hatem's painted flower, tinted
+				RegionsMore.img_thing(ci, RegionsMore.art_of("sunpetal"), pos, r, c, A, RegionsMore.ITEM_SZ.sunpetal, sin(flap * 0.1 + phase) * 0.08)
+			else:
+				_flower(ci, pos, r, c, flap, A, phase)
 		"gem": _gem(ci, pos, r, c, A, phase, now, awake)
 		"candy": _candy(ci, pos, r, c, flap, A, phase)
 		"planet": _planet(ci, pos, r, c, A, phase, awake)
@@ -985,14 +989,14 @@ static func cap(ci: CanvasItem, r: Rect2, age: float) -> bool:
 	var w := r.size.x
 	var cx := r.get_center().x
 	var seat := w * 0.1
-	if kind == "cork":
+	if kind == "cork" and not cur().has("img"):
 		seat = w * 0.075   # pushed down into the neck: the clay rim's front edge covers its bottom
 	var yb: float = r.position.y + seat - T.lift * w
 	var sq: float = T.squash
 	ci.draw_set_transform(Vector2(cx, yb), 0.0, Vector2(1.0 + (1.0 - sq) * 0.5, sq))
 	cap_shape(ci, kind, 0.0, 0.0, w, T.spin, T.alpha)
 	ci.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
-	if kind == "cork":
+	if kind == "cork" and not cur().has("img"):
 		_clay_lip(ci, cx, r.position.y, w)
 	if RegionsMore.plugged():   # a cork that slides into the neck: the glass lip goes back in front of it
 		RegionsMore.img_neck_front(ci, cx, r.position.y, w, 1.0)
@@ -1008,7 +1012,7 @@ static func lock_art(ci: CanvasItem, w: float, a: float) -> bool:
 	var kind := cap_kind()
 	if kind == "":
 		return false
-	if kind == "cork":
+	if kind == "cork" and not cur().has("img"):
 		# same seat as the finished cork: in the neck, behind the rim's front edge (the board's origin is 0.02 w below the jar top)
 		cap_shape(ci, kind, 0.0, w * 0.055, w, 0.0, a)
 		if a >= 1.0:
@@ -1030,7 +1034,7 @@ static func _poly_pts(pts: PackedVector2Array, off: Vector2) -> PackedVector2Arr
 static func cap_shape(ci: CanvasItem, kind: String, cx: float, yb: float, w: float, turn: float, A := 1.0) -> void:
 	var ol: float = max(1.0, w * 0.022)
 	var t := _t()
-	if kind == "shell" and cur().has("img"):
+	if kind in ["shell", "cork"] and cur().has("img"):   # a painted world's own lid (reef shell, sunflower)
 		RegionsMore.img_lid(ci, cx, yb, w, A)
 		return
 	match kind:

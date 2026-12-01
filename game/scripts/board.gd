@@ -311,8 +311,21 @@ func _hover_pos(i: int, k: int, n: int) -> Vector2:
 	var cy := r.position.y - r.size.x * 0.75 - (rad * 0.4 if n > 1 else 0.0)
 	return Vector2(r.get_center().x + cos(ang) * rad * spread, cy + sin(ang * 1.3) * rad * (0.7 if n > 1 else 0.25))
 
-func _radius() -> float:
+## Unshrunk size, so helpers look the same in every world.
+func _base_radius() -> float:
 	return _rects[0].size.x * 0.29 if not _rects.is_empty() else 10.0
+
+func _radius() -> float:
+	if _rects.is_empty():
+		return 10.0
+	var r := _rects[0]
+	var rad := r.size.x * 0.29
+	if Regions.cur().has("img"):
+		# painted jars: a full stack of four must sit inside the glass (Hatem: the bottom fish poked out),
+		# so the things are no taller than one slot
+		var step := (r.size.y - r.size.x * (RegionsMore.slot_ceil() + RegionsMore.slot_floor())) / Puzzle.CAPACITY
+		rad = minf(rad, step * 0.44)
+	return rad
 
 func _new_fly(color: int) -> Dictionary:
 	_next_id += 1
@@ -596,7 +609,7 @@ func _helper_pos(k: int, t: float, r: Rect2) -> Vector2:
 	var away := Vector2(-60.0 if k == 1 else size.x + 60.0, -90.0)
 	# every world's helpers share one story (Hatem, 2026-12-01): they come down and land on the shelf
 	# beside the jar (with a puff of sand or dust there), then rise and circle the cracked jar while they mend it, then leave
-	var hr := _radius() * Regions.helper_size()
+	var hr := _base_radius() * Regions.helper_size()   # helpers keep their size when painted things shrink to fit
 	var ground := Vector2(r.get_center().x + (1.0 if k == 1 else -1.0) * r.size.x * 0.78, r.end.y - hr * 1.1)
 	if t < FLY_IN:
 		var e := smoothstep(0.0, 1.0, t / FLY_IN)
@@ -631,7 +644,7 @@ func _draw_helpers(rad: float) -> void:
 		var p := _helper_pos(k, t, r)
 		var prev := _helper_pos(k, t - 0.03, r)
 		if puff and not Regions.cur().has("img"):   # drawn helpers kick up a little puff where they land (painted ones have it in their landing picture)
-			var foot := p + Vector2(0, rad * Regions.helper_size() * 1.1)
+			var foot := p + Vector2(0, _base_radius() * Regions.helper_size() * 1.1)
 			for j in 10:
 				var a := PI + PI * j / 9.0
 				_particles.append({"p": foot, "v": Vector2(cos(a) * 70.0, sin(a) * 30.0 - 10.0), "life": 0.0, "max": 0.55, "c": Color(1, 0.97, 0.9, 0.8), "s": 3.5})
@@ -640,7 +653,7 @@ func _draw_helpers(rad: float) -> void:
 		if t > FLY_IN and t < FLY_IN + MEND and randf() < 0.12:
 			var c: Array = CRACKS[randi() % CRACKS.size()]
 			sparkle(r.position + c[randi() % c.size()] * r.size, Regions.helper_col(), 3, 0.5)
-		_draw_helper(p, rad * Regions.helper_size(), t / 0.03 + k * 2.0, p.x < prev.x)
+		_draw_helper(p, _base_radius() * Regions.helper_size(), t / 0.03 + k * 2.0, p.x < prev.x)
 
 ## The two helpers hold the rescue jar by its rim on the way down, then fly off.
 func _draw_rescue(rad: float) -> void:
@@ -667,7 +680,7 @@ func _draw_rescue(rad: float) -> void:
 			draw_line(p, Vector2(r.get_center().x + side * r.size.x * 0.42, r.position.y + r.size.x * 0.1), Color(1, 0.94, 0.67, 0.55), 3.0, true)
 		if _particles.size() < 260 and randf() < Regions.helper_trail():
 			_particles.append({"p": p, "v": Vector2(randf() - 0.5, randf() - 0.5 + 0.5) * 30.0, "life": 0.0, "max": 0.6, "c": Regions.helper_col(), "s": 2.0})
-		_draw_helper(p, rad * Regions.helper_size(), t / 0.03 + k * 2.0, left)
+		_draw_helper(p, _base_radius() * Regions.helper_size(), t / 0.03 + k * 2.0, left)
 
 func _draw_helper(p: Vector2, r: float, flap: float, left: bool) -> void:
 	if Regions.helper(self, p, r, flap, left):
