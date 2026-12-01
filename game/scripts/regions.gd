@@ -6,7 +6,7 @@ extends RefCounted
 ## Which region's jars and things are drawn right now (set by main.gd from the chapter being played).
 static func cur() -> Dictionary:
 	if hub:
-		return Art.THEMES[3]
+		return Art.THEMES[Art.theme_of("meadow")]
 	return Art.THEMES[Art.region % Art.THEMES.size()]
 
 # ---------- small drawing helpers ----------
@@ -895,7 +895,7 @@ static var ui_glass: Array = []
 static var force_kind := ""
 const MIX := ["fish", "flower", "gem", "fly", "candy", "planet", "balloon", "umbrella", "gear", "egg"]
 ## The color of the thing shown in each world's bubble on the menu and loading screen.
-const ORB_COL := [0, 6, 4, 0, 2, 5, 2, 0, 5, 3]
+const ORB_COL := {"reef": 0, "sunpetal": 6, "grove": 4, "meadow": 0, "candy": 2, "space": 5, "carnival": 2, "rainy": 0, "clockwork": 5, "volcano": 3}
 const HUB_STARS := 90
 
 static func mix_fly(ci: CanvasItem, kind: String, pos: Vector2, r: float, col: Color, flap: float, moving: bool, phase: float, now: float) -> void:
@@ -936,7 +936,7 @@ static func world_orb(ci: CanvasItem, c: Vector2, R: float, i: int, t: float) ->
 	_grad_poly(ci, circle, [[0.0, Color(Wd.sky[0])], [0.6, Color(Wd.sky[1])], [1.0, Color(Wd.sky[2])]], c.y - R, c.y + R)
 	for p in _orb_hill(R):
 		ci.draw_colored_polygon(_poly_pts(p, c), Color(Wd.hills[0]))
-	mix_fly(ci, Wd.item, c - Vector2(0, R * 0.04), R * 0.5, Art.COLORS[ORB_COL[i]], t * 8.0 + i, true, i * 3.0, t)
+	mix_fly(ci, Wd.item, c - Vector2(0, R * 0.04), R * 0.5, Art.COLORS[ORB_COL.get(Wd.name, i % 7)], t * 8.0 + i, true, i * 3.0, t)
 	ci.draw_arc(c, R, 0, TAU, 40, Color(1, 1, 1, 0.8), max(1.5, R * 0.08), true)
 	ci.draw_arc(c, R * 0.74, PI * 1.1, PI * 1.4, 10, Color(1, 1, 1, 0.7), max(1.5, R * 0.1), true)
 

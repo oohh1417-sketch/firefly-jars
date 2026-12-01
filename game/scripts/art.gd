@@ -41,29 +41,35 @@ const THEMES := [
 	{"name": "grove", "stone": "#1e4a2ce6", "custom": true, "item": "gem", "jar": "mason", "deco": "lantern",
 		"sky": ["#2f7a4f", "#1e5b3c", "#123826"], "hills": ["#1b5233", "#2c5e2a", "#16391f"], "glow": "#7dffd0",
 		"cap": ["#5a3c1c", "#c9a45a", "#f5e0a0"], "shelf": ["#5a3d22", "#3a2614", "#6fae4b"]},
-	{"name": "meadow", "item": "fly", "jar": "mason", "deco": "twine", "sky": ["#040a18", "#0d2140", "#1b3d55"], "hills": ["#0f2a3a", "#0a1f2c", "#06131d"], "glow": "#ffd93b"},
-	{"name": "candy", "stone": "#a33a78e6", "custom": true, "day": true, "item": "candy", "jar": "tube", "deco": "stripes", "line": "#ffffffe6",
-		"sky": ["#ff8fc8", "#ffaed6", "#ffd0e8"], "hills": ["#ff7fbd", "#ffa3cf", "#fff2f8"], "glow": "#ff8fc8",
-		"cap": ["#c2407a", "#ff7fb5", "#ffe0ee"], "shelf": ["#f7c9a0", "#d99a6a", "#fff0e0"]},
-	{"name": "space", "stone": "#2e1a66e6", "custom": true, "item": "planet", "jar": "tube", "deco": "metal",
-		"sky": ["#0c0626", "#2a1258", "#5a2a8a"], "hills": ["#3b2370", "#2a1756", "#1a0d3a"], "glow": "#c58bff",
-		"cap": ["#4a5570", "#aab6d0", "#f2f6ff"], "shelf": ["#59607a", "#363b52", "#9aa4c4"]},
-	# chapters 7 to 10 (drawn in regions_more.gd)
-	{"name": "carnival", "stone": "#1d4f9ae6", "custom": true, "day": true, "item": "balloon", "jar": "mason", "deco": "bulbs", "img": "res://art/carnival/",
-		"sky": ["#3f9cff", "#86c9ff", "#d6efff"], "hills": ["#7fd36b", "#5fbf55", "#3f9a45"], "glow": "#ffe066",
-		"cap": ["#b3242e", "#ff4d5a", "#ffe3e3"], "shelf": ["#e0a868", "#9a6434", "#d92b3a"]},
-	{"name": "rainy", "stone": "#2c3a4ee6", "custom": true, "item": "umbrella", "jar": "mason", "deco": "rain",
-		"sky": ["#4d5d73", "#7a8ba1", "#a9b7c7"], "hills": ["#4b5a6e", "#3c4859", "#2c3644"], "glow": "#ffd98a",
-		"cap": ["#8a3a26", "#e0704e", "#ffd6c4"], "shelf": ["#5e7088", "#38465a", "#9fb0c4"]},
 	{"name": "clockwork", "stone": "#5a2e14e6", "custom": true, "item": "gear", "jar": "tube", "deco": "copper",
 		"sky": ["#0f3b3f", "#24706e", "#e8a86e"], "hills": ["#24484a", "#1a3638", "#102426"], "glow": "#ffb46b",
 		"cap": ["#6a3014", "#c06a34", "#f6b27a"], "shelf": ["#f6b27a", "#c06a34", "#6a3014"]},
+	{"name": "rainy", "stone": "#2c3a4ee6", "custom": true, "item": "umbrella", "jar": "mason", "deco": "rain",
+		"sky": ["#4d5d73", "#7a8ba1", "#a9b7c7"], "hills": ["#4b5a6e", "#3c4859", "#2c3644"], "glow": "#ffd98a",
+		"cap": ["#8a3a26", "#e0704e", "#ffd6c4"], "shelf": ["#5e7088", "#38465a", "#9fb0c4"]},
 	{"name": "volcano", "stone": "#4a1210e6", "custom": true, "item": "egg", "jar": "mason", "deco": "lava",
 		"sky": ["#14070d", "#4a1420", "#b0401e"], "hills": ["#3a1a1e", "#2a1216", "#1a0a0e"], "glow": "#ff7a3a",
 		"cap": ["#241618", "#5a4044", "#ff8a3a"], "shelf": ["#5a3c40", "#1e1214", "#ff6a1a"]},
+	{"name": "carnival", "stone": "#1d4f9ae6", "custom": true, "day": true, "item": "balloon", "jar": "mason", "deco": "bulbs", "img": "res://art/carnival/",
+		"sky": ["#3f9cff", "#86c9ff", "#d6efff"], "hills": ["#7fd36b", "#5fbf55", "#3f9a45"], "glow": "#ffe066",
+		"cap": ["#b3242e", "#ff4d5a", "#ffe3e3"], "shelf": ["#e0a868", "#9a6434", "#d92b3a"]},
+	{"name": "candy", "stone": "#a33a78e6", "custom": true, "day": true, "item": "candy", "jar": "tube", "deco": "stripes", "line": "#ffffffe6",
+		"sky": ["#ff8fc8", "#ffaed6", "#ffd0e8"], "hills": ["#ff7fbd", "#ffa3cf", "#fff2f8"], "glow": "#ff8fc8",
+		"cap": ["#c2407a", "#ff7fb5", "#ffe0ee"], "shelf": ["#f7c9a0", "#d99a6a", "#fff0e0"]},
+	{"name": "meadow", "item": "fly", "jar": "mason", "deco": "twine", "sky": ["#040a18", "#0d2140", "#1b3d55"], "hills": ["#0f2a3a", "#0a1f2c", "#06131d"], "glow": "#ffd93b"},
+	{"name": "space", "stone": "#2e1a66e6", "custom": true, "item": "planet", "jar": "tube", "deco": "metal",
+		"sky": ["#0c0626", "#2a1258", "#5a2a8a"], "hills": ["#3b2370", "#2a1756", "#1a0d3a"], "glow": "#c58bff",
+		"cap": ["#4a5570", "#aab6d0", "#f2f6ff"], "shelf": ["#59607a", "#363b52", "#9aa4c4"]},
 ]
-const CHAPTERS := ["Bubble Reef", "Sunpetal Meadow", "Lantern Grove", "Firefly Night", "Candy Clouds", "Starlight Space",
-	"Balloon Carnival", "Rainy Rooftops", "Clockwork Town", "Ember Volcano"]
+const CHAPTERS := ["Bubble Reef", "Sunpetal Meadow", "Lantern Grove", "Clockwork Town", "Rainy Rooftops", "Ember Volcano",
+	"Balloon Carnival", "Candy Clouds", "Firefly Night", "Starlight Space"]
+
+## The index in THEMES of the world with this name (worlds are in journey order, so never use fixed numbers).
+static func theme_of(name: String) -> int:
+	for i in THEMES.size():
+		if THEMES[i].name == name:
+			return i
+	return 0
 ## The region being drawn right now (index into THEMES), set by main.gd.
 static var region := 0
 

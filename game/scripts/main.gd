@@ -1460,7 +1460,7 @@ func _refresh() -> void:
 	var ch := Art.chapter_of(Save.level)
 	# after a win the level number has already moved on: keep the world of the level just solved until the next one starts
 	var world: int = Art.chapter_of(Save.level - 1).theme if (won and mode == "level" and Save.level > 1) else ch.theme
-	backdrop.theme_index = 4 if mode == "daily" else world
+	backdrop.theme_index = Art.theme_of("candy") if mode == "daily" else world
 	Art.region = backdrop.theme_index if (mode == "daily" and not menu_layer.visible and not map_layer.visible) else world
 	if mode == "daily":
 		chapter_label.text = I18n.up(tr("Daily puzzle"))
