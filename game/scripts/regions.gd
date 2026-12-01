@@ -977,6 +977,8 @@ static func cap(ci: CanvasItem, r: Rect2, age: float) -> bool:
 	var kind := cap_kind()
 	if kind == "":
 		return false
+	if age >= Art.CAP_TOTAL and RegionsMore.img_closed(ci, r):   # the lid has landed: show the closed jar picture
+		return true
 	var T := Art.cap_timeline(age)
 	var w := r.size.x
 	var cx := r.get_center().x
