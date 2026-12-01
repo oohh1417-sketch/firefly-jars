@@ -17,8 +17,10 @@ const NAMES := ["carnival", "rainy", "clockwork", "volcano"]
 const PAINT := {
 	"carnival": {"top": 0.24, "bot": 0.15, "rim": true, "lid_w": 0.78, "seat": 0.08, "flag": true, "floor": 0.16, "deco": true, "glass": 1.4,
 		"ribbon": Rect2(101.0 * 320.0 / 705.0, 113.0 * 320.0 / 705.0, 537.0 * 320.0 / 705.0, 187.0 * 320.0 / 705.0)},
-	"reef": {"top": 0.24, "bot": 0.29, "rim": false, "lid_w": 0.84, "seat": 0.1, "flag": false, "floor": 0.3, "deco": false, "glass": 1.8,
-		"ribbon": Rect2(72.3, 58.1, 198.35, 76.7)},
+	"reef": {"top": 0.24, "bot": 0.29, "rim": false, "lid_w": 0.8313, "seat": 0.1072, "closed": 150, "flag": false, "floor": 0.3, "deco": false, "glass": 1.8,
+		"ribbon": Rect2(57.1, 65.0, 224.2, 74.4), "pearl": true},
+	"pirate": {"top": 0.45, "bot": 0.16, "rim": false, "lid_w": 0.8, "seat": 0.08, "plug": [18, 64], "flag": false, "floor": 0.2, "ceil": 0.42, "deco": false, "glass": 1.8,
+		"ribbon": Rect2(0, 0, 320, 468), "fly": [1]},   # the "ribbon" is the jar's own rope, whitened to take the jar color
 }
 static func paint() -> Dictionary:
 	return PAINT.get(Regions.cur().name, PAINT.carnival)
@@ -29,6 +31,12 @@ static func slot_floor() -> float:
 		return paint().floor
 	return 0.16
 
+## How much room is kept free above the top item, per jar width (a tall neck needs more).
+static func slot_ceil() -> float:
+	if Regions.cur().has("img"):
+		return paint().get("ceil", 0.26)
+	return 0.26
+
 ## The painted picture folder of a world, by name ("" when it is drawn in code). Items use this, not
 ## the current world, because the menu and loading screen show every world's item together.
 static func art_of(world: String) -> String:
@@ -37,7 +45,35 @@ static func art_of(world: String) -> String:
 			return T.get("img", "")
 	return ""
 
+## True when this painted world's lid is a cork that goes INTO the neck (Pirate Cove).
+static func plugged() -> bool:
+	return Regions.cur().has("img") and paint().has("plug")
+
+## The front of the glass lip and neck (jar art rows plug[0]..plug[1]), drawn again over a cork lid so the
+## cork sits inside the bottle's neck with only the cloth top above the rim.
+static func img_neck_front(ci: CanvasItem, cx: float, top: float, w: float, a: float) -> void:
+	var rows: Array = paint().plug
+	var s := w / 320.0
+	ci.draw_texture_rect_region(tex(Regions.cur().img + "jar_front.png"), Rect2(cx - w * 0.5, top + rows[0] * s, w, (rows[1] - rows[0]) * s), Rect2(0, rows[0], 320, rows[1] - rows[0]), Color(1, 1, 1, 0.92 * a))
+
 static var _tex := {}
+## The closed jar (jar_closed.png): the world's jar drawn with its lid on, cut off below the neck
+## (its last "closed" rows line up with the open jar's top rows). Once a dropping lid lands, this
+## picture replaces the loose lid so lid and rim always fit exactly. Every chapter can have one.
+static func img_closed(ci: CanvasItem, r: Rect2, a := 1.0) -> bool:
+	if not Regions.cur().has("img"):
+		return false
+	var path: String = Regions.cur().img + "jar_closed.png"
+	if not _tex.has(path):
+		_tex[path] = load(path) if ResourceLoader.exists(path) else null
+	var t: Texture2D = _tex[path]
+	if t == null:
+		return false
+	var s := r.size.x / t.get_size().x
+	var above: float = t.get_size().y - paint().get("closed", 150)
+	ci.draw_texture_rect(t, Rect2(r.position.x, r.position.y - above * s, r.size.x, t.get_size().y * s), false, Color(1, 1, 1, a))
+	return true
+
 static func tex(path: String) -> Texture2D:
 	if not _tex.has(path):
 		_tex[path] = load(path)
@@ -105,10 +141,11 @@ static func img_lid(ci: CanvasItem, cx: float, yb: float, w: float, A: float) ->
 	var lh := lw * t.get_size().y / t.get_size().x
 	var lr := Rect2(cx - lw * 0.5, yb - lh + lw * P.seat, lw, lh)
 	var mod := Color(1, 1, 1, A)
-	# a soft contact shadow where the lid sits on the rim
-	ci.draw_colored_polygon(_ell(Vector2(cx, yb + lw * 0.05), lw * 0.5, lw * 0.08), Color(0.05, 0.1, 0.25, 0.22 * A))
+	# no shadow under the lid: Hatem asked for it gone (2026-12-01)
 	ci.draw_texture_rect(t, lr, false, mod)
 	if not P.flag:
+		if not P.get("pearl", false):
+			return
 		# the pearl (at the top middle of the shell picture) catches the light now and then
 		var gl := maxf(0.0, sin(_t() * 1.3 + cx * 0.01))
 		Art.glow(ci, lr.position + Vector2(0.5, 0.17) * lr.size, lw * 0.16, Color.WHITE, 0.45 * gl * gl * A)
@@ -149,6 +186,9 @@ static func img_sky(ci: CanvasItem, base: String, W: float, H: float) -> void:
 static func img_live(ci: CanvasItem, base: String, W: float, H: float, t: float) -> void:
 	if base.ends_with("/reef/"):   # by the picture folder: the map draws other worlds than the current one
 		_live_reef(ci, base, W, H, t)
+		return
+	if base.ends_with("/pirate/"):
+		_live_pirate(ci, base, W, H, t)
 		return
 	var c := _cover(W, H)
 	var s: float = c[0]
@@ -244,7 +284,7 @@ static func item(ci: CanvasItem, kind: String, p: Vector2, r: float, col: Color,
 		"umbrella": _umbrella(ci, p, r, col, flap, A, ph)
 		"gear": _gear_item(ci, p, r, col, A, ph, now, awake)
 		"egg": _egg(ci, p, r, col, A, ph, now, awake)
-		_: return false
+		_: return RegionsJourney.item(ci, kind, p, r, col, flap, A, ph)
 	return true
 
 static func _balloon(ci: CanvasItem, p: Vector2, r: float, col: Color, flap: float, A: float, ph: float) -> void:
@@ -396,6 +436,9 @@ const STONE := [[0.0, Color("#2a1a1c")], [0.5, Color("#5a4044")], [1.0, Color("#
 
 ## Behind the things inside.
 static func back(ci: CanvasItem, r: Rect2, deco: String, jar: PackedVector2Array) -> void:
+	if RegionsJourney.DECOS.has(deco):
+		RegionsJourney.back(ci, r, deco, jar)
+		return
 	var x := r.position.x
 	var w := r.size.x
 	var top := r.position.y
@@ -420,6 +463,9 @@ static func back(ci: CanvasItem, r: Rect2, deco: String, jar: PackedVector2Array
 
 ## In front of the things inside.
 static func deco(ci: CanvasItem, r: Rect2, deco: String, corked: bool) -> void:
+	if RegionsJourney.DECOS.has(deco):
+		RegionsJourney.deco(ci, r, deco, corked)
+		return
 	var x := r.position.x
 	var w := r.size.x
 	var top := r.position.y
@@ -505,6 +551,9 @@ static func img_shelf(ci: CanvasItem, x: float, y: float, w: float, h: float) ->
 	if Regions.cur().name == "reef":
 		_shelf_reef(ci, base, x, y, w, h)
 		return
+	if Regions.cur().name == "pirate":
+		_shelf_pirate(ci, base, x, y, w, h)
+		return
 	var k := h * 1.8 / 158.0
 	var top := y - 14.0 * k   # the plank's top face is where the jars stand
 	var sd := tex(base + "shadow.png")
@@ -530,6 +579,9 @@ static func img_shelf(ci: CanvasItem, x: float, y: float, w: float, h: float) ->
 	ci.draw_texture_rect_region(t, Rect2(x + L * k + mid, top, (1100.0 - R0) * k, hh), Rect2(R0, 0, 1100.0 - R0, 158))
 
 static func shelf(ci: CanvasItem, name: String, x: float, y: float, w: float, h: float, rng: RandomNumberGenerator) -> void:
+	if RegionsJourney.NAMES.has(name):
+		RegionsJourney.shelf(ci, name, x, y, w, h, rng)
+		return
 	match name:
 		"carnival":   # a wooden stage with a scalloped red skirt and little bulbs
 			var top := Regions._rr(Rect2(x, y + 1, w, h * 0.45), 2)
@@ -590,6 +642,9 @@ static func shelf(ci: CanvasItem, name: String, x: float, y: float, w: float, h:
 
 # ---------- lids ----------
 static func cap_shape(ci: CanvasItem, kind: String, cx: float, yb: float, w: float, turn: float, A: float) -> void:
+	if RegionsJourney.CAPS.has(kind):
+		RegionsJourney.cap_shape(ci, kind, cx, yb, w, A)
+		return
 	var ol: float = max(1.0, w * 0.022)
 	var t := _t()
 	if kind == "tent" and Regions.cur().has("img"):
@@ -677,6 +732,9 @@ static func cap_shape(ci: CanvasItem, kind: String, cx: float, yb: float, w: flo
 
 # ---------- sparks ----------
 static func particle(ci: CanvasItem, kind: String, p: Vector2, col: Color, s: float, a: float, rot: float) -> void:
+	if RegionsJourney.CAPS.has(kind):
+		RegionsJourney.particle(ci, kind, p, col, s, a, rot)
+		return
 	match kind:
 		"tent":
 			ci.draw_colored_polygon(_move(PackedVector2Array([Vector2(-s, -s * 0.45), Vector2(s, -s * 0.45), Vector2(s, s * 0.45), Vector2(-s, s * 0.45)]), p, rot), Color(col, a))
@@ -745,6 +803,9 @@ static func _volcano(ci: CanvasItem, W: float, H: float) -> void:
 		ci.draw_polyline(lv, Color("#ffd27a"), maxf(1.0, W * 0.004), true)
 
 static func sky(ci: CanvasItem, T: Dictionary, W: float, H: float) -> void:
+	if RegionsJourney.NAMES.has(T.name) and not T.has("img"):
+		RegionsJourney.sky(ci, T, W, H)
+		return
 	_seed()
 	if T.has("img"):
 		img_sky(ci, T.img, W, H)
@@ -792,6 +853,9 @@ static func sky(ci: CanvasItem, T: Dictionary, W: float, H: float) -> void:
 			_volcano(ci, W, H)
 
 static func land(ci: CanvasItem, T: Dictionary, W: float, H: float) -> void:
+	if RegionsJourney.NAMES.has(T.name) and not T.has("img"):
+		RegionsJourney.land(ci, T, W, H)
+		return
 	var k: float = min(1.5, W / 360.0)
 	if T.has("img"):
 		return
@@ -847,6 +911,9 @@ static func land(ci: CanvasItem, T: Dictionary, W: float, H: float) -> void:
 				ci.draw_colored_polygon(PackedVector2Array([c + Vector2(-s, 0), c + Vector2(-s * 0.5, -s * 0.8), c + Vector2(s * 0.4, -s * 0.9), c + Vector2(s, 0)]), Color("#120808"))
 
 static func live(ci: CanvasItem, T: Dictionary, W: float, H: float, t: float, part: String) -> void:
+	if RegionsJourney.NAMES.has(T.name) and not T.has("img"):
+		RegionsJourney.live(ci, T, W, H, t, part)
+		return
 	_seed()
 	if T.has("img"):
 		if part == "sky":
@@ -905,6 +972,9 @@ static func live(ci: CanvasItem, T: Dictionary, W: float, H: float, t: float, pa
 
 # ---------- helpers that mend a cracked jar ----------
 static func helper(ci: CanvasItem, n: String, p: Vector2, r: float, flap: float, left: bool) -> void:
+	if RegionsJourney.NAMES.has(n):
+		RegionsJourney.helper(ci, n, p, r, flap, left)
+		return
 	var f := -1.0 if left else 1.0
 	var wy := 0.35 + 0.65 * absf(sin(flap))
 	var x := p.x
@@ -986,28 +1056,36 @@ const REEF_BUBBLES := [[0.08, 0.05, 0.0, 9], [0.2, 0.035, 0.4, 6], [0.33, 0.045,
 static func _live_reef(ci: CanvasItem, base: String, W: float, H: float, t: float) -> void:
 	var k: float = minf(W, H) / 400.0
 	var ff := tex(base + "fish_far.png")
-	for i in 3:
+	for i in 3:   # far fish swim in from one edge, head first, cross the scene and leave by the other
 		var dir := 1.0 if i % 2 == 0 else -1.0
-		var u := fmod(t * (0.022 + i * 0.007) + i * 0.41, 1.4) - 0.2
+		var u := fmod(t * (0.03 + i * 0.008) + i * 0.47, 1.5) - 0.25
 		var fx := u * W if dir > 0 else W - u * W
 		var fy := H * (0.2 + i * 0.13) + sin(t * 0.9 + i * 2.0) * 8.0 * k
 		var fw := (46.0 - i * 8.0) * k
 		var fs := Vector2(fw, fw * 115.0 / 200.0)
-		ci.draw_set_transform(Vector2(fx, fy), sin(t * 2.0 + i) * 0.05, Vector2(dir, 1.0))
+		# fish_far.png faces left: mirror it when it swims right
+		ci.draw_set_transform(Vector2(fx, fy), sin(t * 2.0 + i) * 0.05, Vector2(-dir, 1.0))
 		ci.draw_texture_rect(ff, Rect2(-fs * 0.5, fs), false, Color(1, 1, 1, 0.55 - i * 0.08))
 	ci.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 	var sw := tex(base + "seaweed.png")
-	for side in [0, 1]:
+	for side in [0, 1]:   # one smooth bending strip, so the sway never looks cut into pieces
 		var sh := H * 0.24
 		var swd := sh * 121.0 / 500.0
 		var x0: float = W * (0.035 if side == 0 else 0.965) - swd * 0.5
-		var n := 10
-		for j in n:   # slices from the root up: the higher, the further it sways
+		var n := 24
+		var offs: Array = []
+		for j in n + 1:
+			var up := 1.0 - float(j) / n
+			offs.append(sin(t * 1.1 + side * 2.0 + up * 2.2) * swd * 0.32 * up * up)
+		for j in n:
 			var v0 := float(j) / n
 			var v1 := float(j + 1) / n
-			var up := 1.0 - (v0 + v1) * 0.5
-			var off := sin(t * 1.1 + side * 2.0 + up * 2.2) * swd * 0.32 * up * up
-			ci.draw_texture_rect_region(sw, Rect2(x0 + off, H - sh * (1.0 - v0) - 0.5, swd, sh * (v1 - v0) + 1.0), Rect2(0, 500.0 * v0, 121, 500.0 * (v1 - v0)))
+			var y0 := H - sh * (1.0 - v0)
+			var y1 := H - sh * (1.0 - v1)
+			var o0: float = offs[j]
+			var o1: float = offs[j + 1]
+			ci.draw_polygon(PackedVector2Array([Vector2(x0 + o0, y0), Vector2(x0 + o0 + swd, y0), Vector2(x0 + o1 + swd, y1 + 0.5), Vector2(x0 + o1, y1 + 0.5)]),
+				PackedColorArray([Color.WHITE]), PackedVector2Array([Vector2(0, v0), Vector2(1, v0), Vector2(1, v1), Vector2(0, v1)]), sw)
 	var bt := tex(base + "bubble.png")
 	for b in REEF_BUBBLES:
 		var u: float = fmod(b[2] + t * b[1], 1.0)
@@ -1020,7 +1098,7 @@ static func _live_reef(ci: CanvasItem, base: String, W: float, H: float, t: floa
 ## their shape and the middle stretches, with the soft shadow below.
 static func _shelf_reef(ci: CanvasItem, base: String, x: float, y: float, w: float, h: float) -> void:
 	var k := h * 1.5 / 90.0
-	var top := y - 20.0 * k   # the jars stand on the sand
+	var top := y - 30.0 * k   # the jars stand in the sand, not on its back edge
 	var sd := tex(base + "shadow.png")
 	var sw := w * 0.98
 	ci.draw_texture_rect(sd, Rect2(x + (w - sw) * 0.5, top + 70.0 * k, sw, sw * 139.0 / 1100.0 * 0.6), false, Color(1, 1, 1, 0.8))
@@ -1037,6 +1115,16 @@ static func _shelf_reef(ci: CanvasItem, base: String, x: float, y: float, w: flo
 
 ## The painted white fish (item.png, 300 x 241, facing right), tinted to the item color; its eye
 ## and smile (item_eye.png) go back on top untinted. It sways and its body flexes as it swims.
+## A painted white thing tinted to the item color, with its untinted details (item_eye.png) on top.
+## Used for the pirate chest; sz is its size per item radius.
+static func img_thing(ci: CanvasItem, base: String, p: Vector2, r: float, col: Color, A: float, sz: Vector2, rot: float) -> void:
+	var s := sz * r
+	ci.draw_set_transform(p, rot, Vector2.ONE)
+	var rc := Rect2(-s * 0.5, s)
+	ci.draw_texture_rect(tex(base + "item.png"), rc, false, Color(col.r, col.g, col.b, A))
+	ci.draw_texture_rect(tex(base + "item_eye.png"), rc, false, Color(1, 1, 1, A))
+	ci.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+
 static func img_fish(ci: CanvasItem, p: Vector2, r: float, col: Color, flap: float, A: float, ph: float) -> void:
 	var base := art_of("reef")
 	var d := 1.0 if posmod(int(round(ph)), 2) == 1 else -1.0
@@ -1073,10 +1161,93 @@ static func img_crab(ci: CanvasItem, p: Vector2, r: float, flap: float, left: bo
 		lift = absf(sin((t - m1 + 0.45) / 0.45 * PI * 2.0)) * r * 0.25
 	else:
 		pose = 2
-	var k := r * 2.2 / 330.0
+	var fly: Array = paint().get("fly", [1, 2])
+	if fly.size() == 1 and pose == 2 and (helper_t < 0.0 or t < m0 or (t >= m0 + 0.35 and t < m1 - 0.45)):
+		pose = 1   # a flyer (the parrot) keeps its wings out and flaps instead of stepping
+		sq = 1.0 + sin(flap * 0.5) * 0.08
+	var tx := tex(base + "pose_%d.png" % pose)
+	var ts := tx.get_size()
+	var k := r * 2.2 / ts.y
 	var bob := sin(flap * 0.1) * r * 0.06 - lift
-	Art.glow(ci, p, r * 3.0, Color("#bff9ff"), 0.35)
-	var feet := p + Vector2(0, 165.0 * k + bob)
+	Art.glow(ci, p, r * 3.0, Regions.helper_col(), 0.35)
+	var feet := p + Vector2(0, ts.y * 0.5 * k + bob)
 	ci.draw_set_transform(feet, sin(flap * 0.08) * 0.05, Vector2((-1.0 if left else 1.0) / sq, sq))
-	ci.draw_texture_rect(tex(base + "pose_%d.png" % pose), Rect2(Vector2(-223.5, -330.0) * k, Vector2(447, 330) * k), false)
+	ci.draw_texture_rect(tx, Rect2(Vector2(-ts.x * 0.5, -ts.y) * k, ts * k), false)
 	ci.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+
+# ---------- Pirate Cove painted art (res://art/pirate/) ----------
+## Gulls glide over the sea, waves splash on the rocks and the pirate flag flies from the dock post.
+static func _live_pirate(ci: CanvasItem, base: String, W: float, H: float, t: float) -> void:
+	var c := _cover(W, H)
+	var s: float = c[0]
+	var o: Vector2 = c[1]
+	var wv := tex(base + "wave.png")
+	for w in [[40.0, 960.0, 0.0, 1.0], [800.0, 1020.0, 1.9, -1.0]]:   # picture x, y, phase, facing
+		var u: float = 0.5 + 0.5 * sin(t * 1.3 + w[2])
+		var sz := Vector2(240, 123) * s * (0.75 + 0.25 * u)
+		var p: Vector2 = o + Vector2(w[0] + 120.0, w[1] + 123.0) * s
+		ci.draw_set_transform(p, 0.0, Vector2(w[3], 1.0))
+		ci.draw_texture_rect(wv, Rect2(-sz.x * 0.5, -sz.y, sz.x, sz.y), false, Color(1, 1, 1, 0.35 + 0.55 * u))
+	ci.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+	var gl := tex(base + "gull.png")
+	for i in 2:
+		var u := fmod(t * (0.035 + i * 0.012) + i * 0.55, 1.4) - 0.2
+		var dir := 1.0 if i == 0 else -1.0
+		var p := Vector2(u * W if dir > 0 else W - u * W, H * (0.16 + i * 0.07) + sin(t * 1.4 + i) * 10.0 * s)
+		var gw := (90.0 - i * 25.0) * s
+		ci.draw_set_transform(p, sin(t * 1.4 + i) * 0.08, Vector2(dir, 1.0 + sin(t * 5.0 + i) * 0.12))
+		ci.draw_texture_rect(gl, Rect2(-gw * 0.5, -gw * 0.235, gw, gw * 0.47), false)
+	ci.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+	# the pirate flag flies from the top of the ship's mast (about 858, 470 in the picture): the cloth ripples
+	var f := tex(base + "flag.png")
+	var fh := 95.0 * s
+	var fw := fh * 220.0 / 300.0
+	var pole := o + Vector2(858, 520) * s
+	var r0 := Rect2(pole.x - fw * 0.15, pole.y - fh, fw, fh)
+	var pole_u := 0.3   # the part of the picture left of this is the pole and stays still
+	ci.draw_texture_rect_region(f, Rect2(r0.position, Vector2(fw * pole_u, fh)), Rect2(0, 0, 220 * pole_u, 300))
+	var n := 7
+	for k in n:
+		var u0: float = pole_u + (1.0 - pole_u) * k / n
+		var u1: float = pole_u + (1.0 - pole_u) * (k + 1) / n
+		var dy := sin(t * 4.0 - u0 * 7.0) * fh * 0.025 * (u0 - pole_u) / (1.0 - pole_u)
+		ci.draw_texture_rect_region(f, Rect2(r0.position.x + fw * u0, r0.position.y + dy, fw * (u1 - u0) + 0.6, fh * 0.62), Rect2(220 * u0, 0, 220 * (u1 - u0), 300 * 0.62))
+	ci.draw_texture_rect_region(f, Rect2(r0.position.x + fw * pole_u, r0.position.y + fh * 0.62, fw * (1.0 - pole_u), fh * 0.38), Rect2(220 * pole_u, 300 * 0.62, 220 * (1.0 - pole_u), 300 * 0.38))
+	# sun glints on the water
+	for i in 8:
+		var gp := o + Vector2(140.0 + i * 100.0, 760.0 + (i % 3) * 90.0) * s
+		var a := maxf(0.0, sin(t * 2.0 + i * 1.7))
+		Art.glow(ci, gp, 14.0 * s, Color.WHITE, 0.6 * a * a)
+
+## The painted ship's plank (shelf.png, 1100 x 186, plank top at y 14): the rope end and the anchor
+## end keep their shape and the middle stretches.
+static func _shelf_pirate(ci: CanvasItem, base: String, x: float, y: float, w: float, h: float) -> void:
+	var k := h * 1.3 / 72.0
+	var top := y - 24.0 * k   # the jars stand on the deck, not on its back edge
+	var sd := tex(base + "shadow.png")
+	var sw := w * 0.98
+	ci.draw_texture_rect(sd, Rect2(x + (w - sw) * 0.5, top + 40.0 * k, sw, sw * 269.0 / 1100.0 * 0.5), false, Color(1, 1, 1, 0.7))
+	var t := tex(base + "shelf.png")
+	var E := 240.0
+	var hh := 186.0 * k
+	var mid := w - E * 2.0 * k
+	if mid <= 0.0:
+		ci.draw_texture_rect(t, Rect2(x, top, w, hh), false)
+		return
+	ci.draw_texture_rect_region(t, Rect2(x, top, E * k, hh), Rect2(0, 0, E, 186))
+	ci.draw_texture_rect_region(t, Rect2(x + E * k - 0.5, top, mid + 1.0, hh), Rect2(E, 0, 1100.0 - E * 2.0, 186))
+	ci.draw_texture_rect_region(t, Rect2(x + w - E * k, top, E * k, hh), Rect2(1100.0 - E, 0, E, 186))
+
+## A soft shadow under a painted jar's foot, so it sits on its shelf instead of floating in front of it.
+static func img_contact_shadow(ci: CanvasItem, r: Rect2) -> void:
+	var c := Vector2(r.get_center().x, r.end.y - r.size.x * 0.02)
+	var n := 7
+	for k in n:
+		var f := 1.0 - float(k) / n
+		var rx := r.size.x * (0.36 + 0.16 * f)
+		var ry := r.size.x * (0.05 + 0.05 * f)
+		var pts := PackedVector2Array()
+		for a in 28:
+			var t := TAU * a / 28.0
+			pts.append(c + Vector2(cos(t) * rx, sin(t) * ry))
+		ci.draw_colored_polygon(pts, Color(0.04, 0.09, 0.14, 0.075))

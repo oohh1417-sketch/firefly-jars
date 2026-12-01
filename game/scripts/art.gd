@@ -35,35 +35,53 @@ const THEMES := [
 	{"name": "reef", "stone": "#0b5470e6", "custom": true, "day": true, "item": "fish", "jar": "tube", "deco": "bubbles", "img": "res://art/reef/",
 		"sky": ["#8af3ea", "#2ec7d7", "#0e86ae"], "hills": ["#f2d9a0", "#e0bf80", "#2e9e6a"], "glow": "#bff9ff",
 		"cap": ["#a8574c", "#f29b8a", "#ffe6df"], "shelf": ["#e9cf94", "#b98f55", "#fff1cc"]},
+	{"name": "pirate", "stone": "#3a2410e6", "custom": true, "day": true, "item": "chest", "jar": "mason", "deco": "rope", "img": "res://art/pirate/",
+		"sky": ["#6cc6f0", "#a6e2ff", "#fff0c8"], "hills": ["#f2d6a0", "#d9b77a", "#2a9ccf"], "glow": "#ffe08a",
+		"cap": ["#2a2438", "#5a4a6a", "#e8c25a"], "shelf": ["#b07a44", "#6a4222", "#c89a5a"]},
+	{"name": "beach", "stone": "#1a6a8ae6", "custom": true, "day": true, "item": "beachball", "jar": "tube", "deco": "pail",
+		"sky": ["#4fc2ff", "#96dcff", "#e8faff"], "hills": ["#ffe2a8", "#f2c886", "#33b8dc"], "glow": "#fff3b0",
+		"cap": ["#b98a4a", "#e6bf74", "#ffe2a0"], "shelf": ["#ffe6ac", "#e0b56a", "#ff8a5a"]},
 	{"name": "sunpetal", "stone": "#7a3a22e6", "custom": true, "day": true, "item": "flower", "jar": "vase", "deco": "clay",
 		"sky": ["#ff8f8f", "#ffb877", "#ffe3a3"], "hills": ["#a6d872", "#86c45c", "#62a843"], "glow": "#ffb347",
 		"cap": ["#8c3f22", "#d9744a", "#ffc7a6"], "shelf": ["#a86b3c", "#6e4223", "#c98a55"]},
+	{"name": "farm", "stone": "#5a3a1ae6", "custom": true, "day": true, "item": "carrot", "jar": "mason", "deco": "gingham",
+		"sky": ["#82ccff", "#c2eaff", "#fff4d0"], "hills": ["#a6d870", "#7cbf4e", "#5a9a34"], "glow": "#fff0a8",
+		"cap": ["#b07a1a", "#e8c45a", "#fff0a0"], "shelf": ["#e9c48a", "#b0834a", "#a87a42"]},
+	{"name": "tea", "stone": "#7a4a6ae6", "custom": true, "day": true, "item": "teacup", "jar": "vase", "deco": "willow",
+		"sky": ["#ffcfe0", "#fff0f4", "#e6f4ff"], "hills": ["#b4dca8", "#8cc484", "#5e9a58"], "glow": "#ffe6f0",
+		"cap": ["#2a5ab8", "#d6def2", "#ffffff"], "shelf": ["#ffffff", "#e6e2f0", "#ffd2e0"]},
 	{"name": "grove", "stone": "#1e4a2ce6", "custom": true, "item": "gem", "jar": "mason", "deco": "lantern",
 		"sky": ["#2f7a4f", "#1e5b3c", "#123826"], "hills": ["#1b5233", "#2c5e2a", "#16391f"], "glow": "#7dffd0",
 		"cap": ["#5a3c1c", "#c9a45a", "#f5e0a0"], "shelf": ["#5a3d22", "#3a2614", "#6fae4b"]},
-	{"name": "meadow", "item": "fly", "jar": "mason", "deco": "twine", "sky": ["#040a18", "#0d2140", "#1b3d55"], "hills": ["#0f2a3a", "#0a1f2c", "#06131d"], "glow": "#ffd93b"},
-	{"name": "candy", "stone": "#a33a78e6", "custom": true, "day": true, "item": "candy", "jar": "tube", "deco": "stripes", "line": "#ffffffe6",
-		"sky": ["#ff8fc8", "#ffaed6", "#ffd0e8"], "hills": ["#ff7fbd", "#ffa3cf", "#fff2f8"], "glow": "#ff8fc8",
-		"cap": ["#c2407a", "#ff7fb5", "#ffe0ee"], "shelf": ["#f7c9a0", "#d99a6a", "#fff0e0"]},
-	{"name": "space", "stone": "#2e1a66e6", "custom": true, "item": "planet", "jar": "tube", "deco": "metal",
-		"sky": ["#0c0626", "#2a1258", "#5a2a8a"], "hills": ["#3b2370", "#2a1756", "#1a0d3a"], "glow": "#c58bff",
-		"cap": ["#4a5570", "#aab6d0", "#f2f6ff"], "shelf": ["#59607a", "#363b52", "#9aa4c4"]},
-	# chapters 7 to 10 (drawn in regions_more.gd)
-	{"name": "carnival", "stone": "#1d4f9ae6", "custom": true, "day": true, "item": "balloon", "jar": "mason", "deco": "bulbs", "img": "res://art/carnival/",
-		"sky": ["#3f9cff", "#86c9ff", "#d6efff"], "hills": ["#7fd36b", "#5fbf55", "#3f9a45"], "glow": "#ffe066",
-		"cap": ["#b3242e", "#ff4d5a", "#ffe3e3"], "shelf": ["#e0a868", "#9a6434", "#d92b3a"]},
-	{"name": "rainy", "stone": "#2c3a4ee6", "custom": true, "item": "umbrella", "jar": "mason", "deco": "rain",
-		"sky": ["#4d5d73", "#7a8ba1", "#a9b7c7"], "hills": ["#4b5a6e", "#3c4859", "#2c3644"], "glow": "#ffd98a",
-		"cap": ["#8a3a26", "#e0704e", "#ffd6c4"], "shelf": ["#5e7088", "#38465a", "#9fb0c4"]},
 	{"name": "clockwork", "stone": "#5a2e14e6", "custom": true, "item": "gear", "jar": "tube", "deco": "copper",
 		"sky": ["#0f3b3f", "#24706e", "#e8a86e"], "hills": ["#24484a", "#1a3638", "#102426"], "glow": "#ffb46b",
 		"cap": ["#6a3014", "#c06a34", "#f6b27a"], "shelf": ["#f6b27a", "#c06a34", "#6a3014"]},
+	{"name": "rainy", "stone": "#2c3a4ee6", "custom": true, "item": "umbrella", "jar": "mason", "deco": "rain",
+		"sky": ["#4d5d73", "#7a8ba1", "#a9b7c7"], "hills": ["#4b5a6e", "#3c4859", "#2c3644"], "glow": "#ffd98a",
+		"cap": ["#8a3a26", "#e0704e", "#ffd6c4"], "shelf": ["#5e7088", "#38465a", "#9fb0c4"]},
 	{"name": "volcano", "stone": "#4a1210e6", "custom": true, "item": "egg", "jar": "mason", "deco": "lava",
 		"sky": ["#14070d", "#4a1420", "#b0401e"], "hills": ["#3a1a1e", "#2a1216", "#1a0a0e"], "glow": "#ff7a3a",
 		"cap": ["#241618", "#5a4044", "#ff8a3a"], "shelf": ["#5a3c40", "#1e1214", "#ff6a1a"]},
+	{"name": "carnival", "stone": "#1d4f9ae6", "custom": true, "day": true, "item": "balloon", "jar": "mason", "deco": "bulbs", "img": "res://art/carnival/",
+		"sky": ["#3f9cff", "#86c9ff", "#d6efff"], "hills": ["#7fd36b", "#5fbf55", "#3f9a45"], "glow": "#ffe066",
+		"cap": ["#b3242e", "#ff4d5a", "#ffe3e3"], "shelf": ["#e0a868", "#9a6434", "#d92b3a"]},
+	{"name": "candy", "stone": "#a33a78e6", "custom": true, "day": true, "item": "candy", "jar": "tube", "deco": "stripes", "line": "#ffffffe6",
+		"sky": ["#ff8fc8", "#ffaed6", "#ffd0e8"], "hills": ["#ff7fbd", "#ffa3cf", "#fff2f8"], "glow": "#ff8fc8",
+		"cap": ["#c2407a", "#ff7fb5", "#ffe0ee"], "shelf": ["#f7c9a0", "#d99a6a", "#fff0e0"]},
+	{"name": "meadow", "item": "fly", "jar": "mason", "deco": "twine", "sky": ["#040a18", "#0d2140", "#1b3d55"], "hills": ["#0f2a3a", "#0a1f2c", "#06131d"], "glow": "#ffd93b"},
+	{"name": "space", "stone": "#2e1a66e6", "custom": true, "item": "planet", "jar": "tube", "deco": "metal",
+		"sky": ["#0c0626", "#2a1258", "#5a2a8a"], "hills": ["#3b2370", "#2a1756", "#1a0d3a"], "glow": "#c58bff",
+		"cap": ["#4a5570", "#aab6d0", "#f2f6ff"], "shelf": ["#59607a", "#363b52", "#9aa4c4"]},
 ]
-const CHAPTERS := ["Bubble Reef", "Sunpetal Meadow", "Lantern Grove", "Firefly Night", "Candy Clouds", "Starlight Space",
-	"Balloon Carnival", "Rainy Rooftops", "Clockwork Town", "Ember Volcano"]
+const CHAPTERS := ["Bubble Reef", "Pirate Cove", "Sandcastle Beach", "Sunpetal Meadow", "Barnyard Farm", "Tea Garden", "Lantern Grove", "Clockwork Town", "Rainy Rooftops", "Ember Volcano",
+	"Balloon Carnival", "Candy Clouds", "Firefly Night", "Starlight Space"]
+
+## The index in THEMES of the world with this name (worlds are in journey order, so never use fixed numbers).
+static func theme_of(name: String) -> int:
+	for i in THEMES.size():
+		if THEMES[i].name == name:
+			return i
+	return 0
 ## The region being drawn right now (index into THEMES), set by main.gd.
 static var region := 0
 
@@ -190,10 +208,11 @@ static func jar_back(ci: CanvasItem, r: Rect2, tint = null, skin := "") -> void:
 		RegionsMore.img_jar(ci, r, "jar_back", Color.WHITE)
 		RegionsMore.img_rim_back(ci, r, 1.0)
 		var g = {"frost": Color(0.92, 0.96, 1.0, 0.13), "honey": Color(1.0, 0.7, 0.28, 0.14), "moon": Color(0.5, 0.42, 1.0, 0.14), "rose": Color(1.0, 0.45, 0.7, 0.13)}.get(skin if skin != "" else jar_skin)
+		# skin glass and the finished-jar tint follow the painted jar's own outline (jar_fill.png), not a drawn shape
 		if g != null:
-			ci.draw_colored_polygon(jar_points(r), g)
+			RegionsMore.img_jar(ci, r, "jar_fill", g)
 		if tint != null:
-			ci.draw_colored_polygon(jar_points(r), tint)
+			RegionsMore.img_jar(ci, r, "jar_fill", tint)
 		if RegionsMore.paint().deco:
 			Regions.back(ci, r)
 		return

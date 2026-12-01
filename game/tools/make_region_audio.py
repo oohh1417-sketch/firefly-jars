@@ -527,8 +527,118 @@ def volcano():
     return buf, sfx
 
 
+def _sfx_set(inst, notes, sel=(700, 1200)):
+    """select / drop / twinkle / pour / jar_done / win built from one instrument, for the journey worlds"""
+    sfx = {
+        "select": inst(hz(notes[2] + 12), 0.25) * 0.8,
+        "drop": inst(hz(notes[0] + 12), 0.25) * 0.8,
+        "twinkle": inst(hz(notes[4] + 24), 0.2) * 0.5,
+    }
+    pour = np.zeros(int(0.5 * SR))
+    for k in range(5):
+        add(pour, inst(hz(notes[k % len(notes)] + 12), 0.2), k * 0.07, 0.5)
+    sfx["pour"] = pour
+    done = np.zeros(int(1.2 * SR))
+    for k, m in enumerate(notes[:4] + [notes[0] + 12]):
+        add(done, inst(hz(m + 12), 0.6), k * 0.09, 0.5)
+    sfx["jar_done"] = echo(done, 0.12, 0.25, 0.25, False)
+    win = np.zeros(int(2.4 * SR))
+    for k, m in enumerate(notes + [notes[0] + 12, notes[2] + 12, notes[4] + 12]):
+        add(win, inst(hz(m + 12), 0.9), k * 0.12, 0.5)
+    sfx["win"] = echo(win, 0.18, 0.3, 0.3, False)
+    return sfx
+
+
+def pirate():
+    """a jolly sea shanty in 6/8: plucked bass, a squeeze-box melody and the waves"""
+    buf, B = music(100, 8)
+    chords = [[50, 57, 62, 65], [48, 55, 60, 64], [46, 53, 58, 62], [45, 52, 57, 61]]
+    for c, ch in enumerate(chords):
+        for bar in range(2):
+            b0 = (c * 8 + bar * 4) * B
+            for k in range(6):
+                add(buf, pluck(hz(ch[0] - 12 if k % 3 == 0 else ch[1]), 0.6, 0.2, 4.0), b0 + k * B * 2 / 3, 0.3 if k % 3 == 0 else 0.15)
+            add(buf, organ(hz(ch[2]), 2.6) + organ(hz(ch[3]), 2.6), b0, 0.06)
+    mel = [62, 62, 64, 65, 64, 62, 60, 60, 62, 64, 62, 60, 58, 60, 62, 57, 62, 65, 69, 67, 65, 64, 62, 64, 65, 64, 62, 61, 62, None, 57, None]
+    for k, m in enumerate(mel * 1):
+        if m:
+            add(buf, organ(hz(m + 12), B * 0.6), k * B, 0.12)
+    sea = fft_filter(noise(len(buf) / SR), 80, 900)
+    t = np.arange(len(buf)) / SR
+    sea *= 0.3 + 0.7 * np.sin(np.pi * t / 4.0) ** 2
+    buf += sea * 0.05
+    buf = echo(buf, B / 2, 0.2, 0.2)
+    return buf, _sfx_set(lambda f, d: pluck(f, d, 0.3, 5.0), [62, 65, 69, 72, 74])
+
+
+def beach():
+    """sunny ukulele strums, a steel-drum tune and gentle surf"""
+    buf, B = music(104, 8)
+    chords = [[60, 64, 67, 72], [57, 60, 64, 69], [53, 57, 60, 65], [55, 59, 62, 67]]
+    for c, ch in enumerate(chords):
+        for bar in range(2):
+            b0 = (c * 8 + bar * 4) * B
+            for k, st in enumerate([0, 1, 1.5, 2.5, 3]):
+                for j, m in enumerate(ch):
+                    add(buf, pluck(hz(m), 0.8, 0.45, 5.0), b0 + st * B + j * 0.012, 0.07)
+            add(buf, pluck(hz(ch[0] - 12), 1.5, 0.1, 2.5), b0, 0.3)
+    pent = [72, 74, 76, 79, 81, 84]
+    mel = [0, 2, 3, 2, 4, 3, 2, 0, 1, 2, 4, 5, 4, 2, 3, 1]
+    for k in range(32):
+        if k % 4 != 3:
+            add(buf, marimba(hz(pent[mel[k % 16]]), 0.7), k * B, 0.16)
+    surf = fft_filter(noise(len(buf) / SR), 300, 4000)
+    t = np.arange(len(buf)) / SR
+    surf *= np.clip(np.sin(2 * np.pi * t / 6.0), 0, 1) ** 3
+    buf += surf * 0.06
+    buf = echo(buf, 3 * B / 4, 0.25, 0.25)
+    return buf, _sfx_set(lambda f, d: marimba(f, d), [60, 64, 67, 72, 76])
+
+
+def farm():
+    """a bouncy banjo hoedown with a whistle and a clucking hen"""
+    buf, B = music(118, 8)
+    chords = [[55, 59, 62], [60, 64, 67], [55, 59, 62], [62, 66, 69]]
+    for c, ch in enumerate(chords):
+        for bar in range(2):
+            b0 = (c * 8 + bar * 4) * B
+            for k in range(8):
+                m = ch[[0, 2, 1, 2, 0, 2, 1, 2][k]] + (12 if k % 2 else 0)
+                add(buf, pluck(hz(m), 0.4, 0.55, 8.0), b0 + k * B * 0.5, 0.14)
+            for k in range(4):
+                add(buf, pluck(hz(ch[0] - 12 if k % 2 == 0 else ch[2] - 12), 0.6, 0.1, 4.0), b0 + k * B, 0.28)
+    mel = [67, 71, 74, 71, 72, 71, 69, 67, 69, 72, 76, 74, 72, 71, 69, None, 67, 71, 74, 79, 78, 76, 74, 72, 71, 69, 67, 66, 67, None, None, None]
+    for k, m in enumerate(mel):
+        if m:
+            add(buf, flute(hz(m + 12), B * 0.8), k * B, 0.1)
+    cluck = lambda: fft_filter(noise(0.06), 700, 2500) * np.exp(-T(0.06) * 50)
+    for k in range(6):
+        at = rng.random() * len(buf) / SR
+        for j in range(3):
+            add(buf, cluck(), at + j * 0.09, 0.08)
+    return buf, _sfx_set(lambda f, d: pluck(f, d, 0.55, 7.0), [67, 71, 74, 79, 83])
+
+
+def tea():
+    """a dainty music-box waltz with soft piano"""
+    buf, B = music(90, 8)
+    chords = [[60, 64, 67], [65, 69, 72], [62, 65, 69], [67, 71, 74]]
+    for c, ch in enumerate(chords):
+        for bar in range(8 // 3 * 0 + 2):
+            b0 = (c * 8 + bar * 4) * B
+            for k in range(4):
+                add(buf, piano(hz(ch[0] - 12), 1.2) if k == 0 else piano(hz(ch[1 + k % 2]), 0.8), b0 + k * B, 0.2 if k == 0 else 0.1)
+    mel = [76, 79, 84, 83, 81, 79, 77, 76, 77, 81, 84, 83, 79, 77, 76, 74, 76, 79, 84, 88, 86, 84, 83, 81, 79, 83, 86, 84, None, 79, 76, None]
+    for k, m in enumerate(mel):
+        if m:
+            add(buf, bell(hz(m), 1.2, 4.0), k * B, 0.16)
+    buf = echo(buf, B / 2, 0.3, 0.3)
+    return buf, _sfx_set(lambda f, d: bell(f, max(d, 0.5), 5.0), [72, 76, 79, 84, 88])
+
+
 REGIONS = {"reef": reef, "sunpetal": sunpetal, "grove": grove, "candy": candy, "space": space,
-           "carnival": carnival, "rainy": rainy, "clockwork": clockwork, "volcano": volcano}
+           "carnival": carnival, "rainy": rainy, "clockwork": clockwork, "volcano": volcano,
+           "pirate": pirate, "beach": beach, "farm": farm, "tea": tea}
 
 if __name__ == "__main__":
     web = sys.argv[sys.argv.index("--web") + 1] if "--web" in sys.argv else None

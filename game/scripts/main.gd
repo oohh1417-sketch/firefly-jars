@@ -257,7 +257,8 @@ func _process(delta: float) -> void:
 ## Jar World: buttons and panels take the colors of the world being played (the menu and map keep the night look).
 const WORLD_GLASS := {"reef": ["#06405899", "#aaf5ff73"], "sunpetal": ["#78341e99", "#ffd7aa8c"], "grove": ["#12382299", "#e9cd7d80"],
 	"candy": ["#96266099", "#ffd2eba6"], "space": ["#22104e99", "#c8afff80"],
-	"carnival": ["#1b4a9499", "#ffe9a8a6"], "rainy": ["#2a384c99", "#bfe3ff80"], "clockwork": ["#14403f99", "#f6b27a8c"], "volcano": ["#3a0f1499", "#ff9a6a80"]}
+	"carnival": ["#1b4a9499", "#ffe9a8a6"], "rainy": ["#2a384c99", "#bfe3ff80"], "clockwork": ["#14403f99", "#f6b27a8c"], "volcano": ["#3a0f1499", "#ff9a6a80"],
+	"pirate": ["#3a241099", "#ffe08a8c"], "beach": ["#1a6a8a99", "#e0f4ff80"], "farm": ["#5a3a1a99", "#fff0a88c"], "tea": ["#7a4a6a99", "#ffe6f08c"]}
 var _glass_boxes: Array = []
 var _glass_world := "hub"
 
@@ -1481,7 +1482,7 @@ func _refresh() -> void:
 	var pch := Art.chapter_of(Save.level)   # the menu shows the player's progress, not a replayed level
 	# the board keeps the world of the level being played (or just solved); the menu shows the newest level's world
 	var world: int = pch.theme if (menu_layer.visible or map_layer.visible) else ch.theme
-	backdrop.theme_index = 4 if mode == "daily" else world
+	backdrop.theme_index = Art.theme_of("candy") if mode == "daily" else world
 	Art.region = backdrop.theme_index if (mode == "daily" and not menu_layer.visible and not map_layer.visible) else world
 	if mode == "daily":
 		chapter_label.text = I18n.up(tr("Daily puzzle"))

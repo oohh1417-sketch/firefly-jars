@@ -51,6 +51,7 @@ var _flash_t := -100.0
 var _twinkle_t := -100.0
 var _drag_dist := 0.0
 var _helper_tw := -1
+var _helper_puffed := false
 const FLY_IN := 0.8
 const MEND := 1.3
 const FLY_OUT := 0.8
@@ -215,6 +216,7 @@ func _jar_count() -> int:
 func start_repair() -> void:
 	extra_state = "repairing"
 	_repair_t0 = _now
+	_helper_puffed = false
 	_repair_rect = _rects[extra_index()] if extra_index() < _rects.size() else Rect2()
 	_helper_tw = -1
 	Sound.play("whoosh", 1.3, -6.0)
@@ -297,7 +299,7 @@ func _slot_pos(i: int, slot: int) -> Vector2:
 		return size * 0.5
 	var r := _rects[i]
 	var fl := RegionsMore.slot_floor()   # the painted reef jar stands on a tall coral base
-	var step := (r.size.y - r.size.x * (0.26 + fl)) / Puzzle.CAPACITY
+	var step := (r.size.y - r.size.x * (RegionsMore.slot_ceil() + fl)) / Puzzle.CAPACITY
 	return Vector2(r.get_center().x, r.end.y - r.size.x * fl - step * (slot + 0.5))
 
 ## Lifted fireflies hover above their jar and circle around each other.
@@ -592,9 +594,17 @@ func _helper_pos(k: int, t: float, r: Rect2) -> Vector2:
 	var orbit := Vector2(r.get_center().x + cos(a) * r.size.x * 0.85, r.position.y + r.size.y * 0.48 + sin(a * 1.4) * r.size.y * 0.36)
 	var from := Vector2(size.x + 50.0 if k == 1 else -50.0, -70.0 + k * 40.0)
 	var away := Vector2(-60.0 if k == 1 else size.x + 60.0, -90.0)
+	# every world's helpers share one story (Hatem, 2026-12-01): they come down and land on the shelf
+	# beside the jar (with a puff of sand or dust there), then rise and circle the cracked jar while they mend it, then leave
+	var hr := _radius() * Regions.helper_size()
+	var ground := Vector2(r.get_center().x + (1.0 if k == 1 else -1.0) * r.size.x * 0.78, r.end.y - hr * 1.1)
 	if t < FLY_IN:
 		var e := smoothstep(0.0, 1.0, t / FLY_IN)
-		return from.lerp(orbit, e) - Vector2(0, sin(e * PI) * 40.0)
+		return from.lerp(ground, e) - Vector2(0, sin(e * PI) * 40.0)
+	if t < FLY_IN + 0.35:
+		return ground
+	if t < FLY_IN + 0.65:
+		return ground.lerp(orbit, smoothstep(0.0, 1.0, (t - FLY_IN - 0.35) / 0.3))
 	var tt := t - FLY_IN - MEND
 	if tt <= 0.0:
 		return orbit
@@ -614,9 +624,17 @@ func _draw_helpers(rad: float) -> void:
 		_helper_tw = int(t / 0.26)
 		if Regions.helper_trail() > 0.9:
 			twinkle(-4.0)
+	var puff := t >= FLY_IN and not _helper_puffed
+	if puff:
+		_helper_puffed = true
 	for k in 2:
 		var p := _helper_pos(k, t, r)
 		var prev := _helper_pos(k, t - 0.03, r)
+		if puff and not Regions.cur().has("img"):   # drawn helpers kick up a little puff where they land (painted ones have it in their landing picture)
+			var foot := p + Vector2(0, rad * Regions.helper_size() * 1.1)
+			for j in 10:
+				var a := PI + PI * j / 9.0
+				_particles.append({"p": foot, "v": Vector2(cos(a) * 70.0, sin(a) * 30.0 - 10.0), "life": 0.0, "max": 0.55, "c": Color(1, 0.97, 0.9, 0.8), "s": 3.5})
 		if _particles.size() < 260 and randf() < Regions.helper_trail():
 			_particles.append({"p": p, "v": Vector2(randf() - 0.5, randf() - 0.5 + 0.5) * 30.0, "life": 0.0, "max": 0.6, "c": Regions.helper_col(), "s": 2.0})
 		if t > FLY_IN and t < FLY_IN + MEND and randf() < 0.12:
@@ -738,6 +756,8 @@ func _draw_jar_back(i: int, r: Rect2) -> void:
 	var jar: Array = jars[i]
 	var only: int = state.only[i]
 	var done := corks.has(i) and not jar.is_empty()
+	if Regions.cur().has("img"):
+		RegionsMore.img_contact_shadow(self, r)
 	if done:
 		Art.glow(self, Vector2(r.get_center().x, r.position.y + r.size.y * 0.55), r.size.y * 0.8, COLORS[jar[0]], 0.22 + 0.06 * sin(_now / 0.3 + i))
 	var tint = null
