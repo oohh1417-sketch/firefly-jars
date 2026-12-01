@@ -14,4 +14,4 @@ jobs:
           KEY_P8: ${{ secrets.ASC_KEY_P8 }}
         run: |
           export ASC_KEY_FILE="$RUNNER_TEMP/k.p8"; printf '%s\n' "$KEY_P8" > "$ASC_KEY_FILE"
-          python3 tools/asc_testflight.py check; rm -f "$ASC_KEY_FILE"
+          python3 tools/asc_testflight.py share 185; python3 tools/asc_testflight.py check; rm -f "$ASC_KEY_FILE"
