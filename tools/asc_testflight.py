@@ -109,7 +109,11 @@ def share(number=None):
     what = (os.environ.get("WHAT_TO_TEST") or DEFAULT_WHAT).strip()[:3900]
     c, d = a.api("GET", f"/builds/{bid}/betaBuildLocalizations")
     locs = d.get("data", [])
-    if locs:
+    if not os.environ.get("WHAT_TO_TEST") and any(l["attributes"].get("whatsNew") for l in locs):
+        what = locs[0]["attributes"]["whatsNew"]   # keep the note written when the build was made
+        locs = []
+        print("What to Test (kept):", what)
+    elif locs:
         for loc in locs:
             a.must(a.api("PATCH", f"/betaBuildLocalizations/{loc['id']}", {"data": {"type": "betaBuildLocalizations",
                    "id": loc["id"], "attributes": {"whatsNew": what}}}), "setting What to Test")
@@ -125,8 +129,8 @@ def share(number=None):
     print("Added build", num, "to", grp["attributes"]["name"])
 
     # 5. Beta App Review (the first one takes about a day; later builds are usually quick)
-    if detail.get("externalBuildState") in ("WAITING_FOR_BETA_REVIEW", "IN_BETA_REVIEW", "BETA_APPROVED", "IN_BETA_TESTING"):
-        print("Already submitted:", detail["externalBuildState"])
+    if detail.get("externalBuildState") in ("WAITING_FOR_BETA_REVIEW", "IN_BETA_REVIEW", "BETA_APPROVED", "IN_BETA_TESTING", "BETA_REJECTED"):
+        print("Already submitted (or rejected):", detail["externalBuildState"])
     else:
         c, d = a.api("POST", "/betaAppReviewSubmissions", {"data": {"type": "betaAppReviewSubmissions",
                      "relationships": {"build": {"data": {"type": "builds", "id": bid}}}}})
