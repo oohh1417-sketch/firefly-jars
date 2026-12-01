@@ -553,8 +553,16 @@ func _draw() -> void:
 
 ## A jar with cracks running through the glass, a broken-off shard at its foot and a "play" badge above.
 func _draw_cracked(r: Rect2, mend: float, rad: float, badge: bool) -> void:
-	Art.jar_back(self, r, Color(0.6, 0.7, 0.9, 0.04 * (1.0 - mend)))
-	Art.jar_front(self, r, Color(0.84, 0.92, 1.0, 0.32 + 0.28 * mend), max(2.0, rad * 0.11))
+	if Regions.cur().has("img"):   # a painted world: its cracked jar picture fades into the whole one
+		Art.jar_back(self, r)
+		RegionsMore.img_jar(self, r, "jar_cracked", Color(1, 1, 1, 1.0 - mend))
+		RegionsMore.img_jar(self, r, "jar_front", Color(1, 1, 1, mend))
+		if mend > 0.0 and mend < 1.0:
+			Art.glow(self, r.get_center(), r.size.x * 1.2, Regions.helper_col(), 0.5 * sin(mend * PI))
+		mend = 1.0   # the picture has its own cracks and chipped rim
+	else:
+		Art.jar_back(self, r, Color(0.6, 0.7, 0.9, 0.04 * (1.0 - mend)))
+		Art.jar_front(self, r, Color(0.84, 0.92, 1.0, 0.32 + 0.28 * mend), max(2.0, rad * 0.11))
 	for c in CRACKS:
 		var pts := PackedVector2Array()
 		for q in c:
@@ -597,8 +605,10 @@ func _draw_helpers(rad: float) -> void:
 		Art.glow(self, fr.get_center(), fr.size.y * 0.9, Regions.helper_col(), 0.6 * (1.0 - (_now - _flash_t) / 0.7))
 	var t := _now - _repair_t0
 	if t < 0.0 or t > FLY_IN + MEND + FLY_OUT or _repair_rect.size == Vector2.ZERO:
+		RegionsMore.helper_t = -1.0
 		return
 	var r := _repair_rect
+	RegionsMore.helper_t = t
 	if int(t / 0.26) != _helper_tw:
 		_helper_tw = int(t / 0.26)
 		if Regions.helper_trail() > 0.9:
@@ -758,13 +768,16 @@ func _draw_jar_front(i: int, r: Rect2, rad: float) -> void:
 		# a ribbon in the jar's color tied around the neck, with a bow
 		var c: Color = COLORS[only]
 		var ny := r.position.y + w * 0.1
-		draw_rect(Rect2(r.position.x + w * 0.08, ny, w * 0.84, w * 0.09), c)
 		var b := Vector2(r.position.x + w * 0.78, ny + w * 0.045)
-		draw_colored_polygon(PackedVector2Array([b, b + Vector2(w * 0.2, -w * 0.12), b + Vector2(w * 0.22, w * 0.06)]), c)
-		draw_colored_polygon(PackedVector2Array([b, b + Vector2(-w * 0.14, -w * 0.13), b + Vector2(-w * 0.16, w * 0.05)]), c)
-		draw_colored_polygon(PackedVector2Array([b, b + Vector2(w * 0.06, w * 0.3), b + Vector2(w * 0.12, w * 0.26)]), c)
-		Art.glow(self, b, w * 0.35, c, 0.35)
-		draw_circle(b, w * 0.05, c.darkened(0.3))
+		if Regions.cur().has("img"):   # painted satin ribbon
+			RegionsMore.img_ribbon(self, r, c)
+		else:
+			draw_rect(Rect2(r.position.x + w * 0.08, ny, w * 0.84, w * 0.09), c)
+			draw_colored_polygon(PackedVector2Array([b, b + Vector2(w * 0.2, -w * 0.12), b + Vector2(w * 0.22, w * 0.06)]), c)
+			draw_colored_polygon(PackedVector2Array([b, b + Vector2(-w * 0.14, -w * 0.13), b + Vector2(-w * 0.16, w * 0.05)]), c)
+			draw_colored_polygon(PackedVector2Array([b, b + Vector2(w * 0.06, w * 0.3), b + Vector2(w * 0.12, w * 0.26)]), c)
+			Art.glow(self, b, w * 0.35, c, 0.35)
+			draw_circle(b, w * 0.05, c.darkened(0.3))
 		if Save.color_blind:
 			var tp := Vector2(r.position.x + w * 0.36, b.y)
 			draw_circle(tp, w * 0.17, c)
@@ -785,7 +798,16 @@ func _draw_jar_front(i: int, r: Rect2, rad: float) -> void:
 			Art.vgradient(self, Rect2(-w * 0.5, -w * 0.2, w, w * 0.34), Color(Color("#8a6239"), a), Color(Color("#71502e"), a), Color(Color("#5a3c22"), a), 0.5)
 			for k in range(-2, 3):
 				draw_line(Vector2(k * w * 0.18, -w * 0.18), Vector2(k * w * 0.18, w * 0.12), Color(0.16, 0.09, 0.04, 0.35 * a), 1.5)
-		if lock > 0:
+		if lock > 0 and Regions.cur().has("img"):
+			# painted lid: the number floats just above it, with only an outline (no badge over the art)
+			var fs2 := int(w * 0.34)
+			var txt2 := str(lock)
+			var sz2: Vector2 = NUMBER_FONT.get_string_size(txt2, HORIZONTAL_ALIGNMENT_LEFT, -1, fs2)
+			var base_y := w * 0.14 - RegionsMore.img_lid_height(w) - fs2 * 0.12
+			var pos := Vector2(-sz2.x * 0.5, base_y)
+			draw_string_outline(NUMBER_FONT, pos, txt2, HORIZONTAL_ALIGNMENT_LEFT, -1, fs2, maxi(3, int(fs2 * 0.22)), Color(0.23, 0.1, 0.2, a))
+			draw_string(NUMBER_FONT, pos, txt2, HORIZONTAL_ALIGNMENT_LEFT, -1, fs2, Color(1, 1, 1, a))
+		elif lock > 0:
 			var by := -w * (0.1 if Regions.cap_kind() == "cork" else 0.03)   # the middle of the lid
 			draw_circle(Vector2(0, by), w * 0.22, Color("#fff6d6"))
 			var font: Font = NUMBER_FONT

@@ -48,8 +48,22 @@ const THEMES := [
 	{"name": "space", "stone": "#2e1a66e6", "custom": true, "item": "planet", "jar": "tube", "deco": "metal",
 		"sky": ["#0c0626", "#2a1258", "#5a2a8a"], "hills": ["#3b2370", "#2a1756", "#1a0d3a"], "glow": "#c58bff",
 		"cap": ["#4a5570", "#aab6d0", "#f2f6ff"], "shelf": ["#59607a", "#363b52", "#9aa4c4"]},
+	# chapters 7 to 10 (drawn in regions_more.gd)
+	{"name": "carnival", "stone": "#1d4f9ae6", "custom": true, "day": true, "item": "balloon", "jar": "mason", "deco": "bulbs", "img": "res://art/carnival/",
+		"sky": ["#3f9cff", "#86c9ff", "#d6efff"], "hills": ["#7fd36b", "#5fbf55", "#3f9a45"], "glow": "#ffe066",
+		"cap": ["#b3242e", "#ff4d5a", "#ffe3e3"], "shelf": ["#e0a868", "#9a6434", "#d92b3a"]},
+	{"name": "rainy", "stone": "#2c3a4ee6", "custom": true, "item": "umbrella", "jar": "mason", "deco": "rain",
+		"sky": ["#4d5d73", "#7a8ba1", "#a9b7c7"], "hills": ["#4b5a6e", "#3c4859", "#2c3644"], "glow": "#ffd98a",
+		"cap": ["#8a3a26", "#e0704e", "#ffd6c4"], "shelf": ["#5e7088", "#38465a", "#9fb0c4"]},
+	{"name": "clockwork", "stone": "#5a2e14e6", "custom": true, "item": "gear", "jar": "tube", "deco": "copper",
+		"sky": ["#0f3b3f", "#24706e", "#e8a86e"], "hills": ["#24484a", "#1a3638", "#102426"], "glow": "#ffb46b",
+		"cap": ["#6a3014", "#c06a34", "#f6b27a"], "shelf": ["#f6b27a", "#c06a34", "#6a3014"]},
+	{"name": "volcano", "stone": "#4a1210e6", "custom": true, "item": "egg", "jar": "mason", "deco": "lava",
+		"sky": ["#14070d", "#4a1420", "#b0401e"], "hills": ["#3a1a1e", "#2a1216", "#1a0a0e"], "glow": "#ff7a3a",
+		"cap": ["#241618", "#5a4044", "#ff8a3a"], "shelf": ["#5a3c40", "#1e1214", "#ff6a1a"]},
 ]
-const CHAPTERS := ["Bubble Reef", "Sunpetal Meadow", "Lantern Grove", "Firefly Night", "Candy Clouds", "Starlight Space"]
+const CHAPTERS := ["Bubble Reef", "Sunpetal Meadow", "Lantern Grove", "Firefly Night", "Candy Clouds", "Starlight Space",
+	"Balloon Carnival", "Rainy Rooftops", "Clockwork Town", "Ember Volcano"]
 ## The region being drawn right now (index into THEMES), set by main.gd.
 static var region := 0
 
@@ -172,6 +186,16 @@ static func jar_points(r: Rect2, mouth := 0.0) -> PackedVector2Array:
 
 ## Glass behind the fireflies: light at the edges, clearer in the middle.
 static func jar_back(ci: CanvasItem, r: Rect2, tint = null, skin := "") -> void:
+	if Regions.cur().has("img"):   # a world with painted jar art (Balloon Carnival)
+		RegionsMore.img_jar(ci, r, "jar_back", Color.WHITE)
+		RegionsMore.img_rim_back(ci, r, 1.0)
+		var g = {"frost": Color(0.92, 0.96, 1.0, 0.13), "honey": Color(1.0, 0.7, 0.28, 0.14), "moon": Color(0.5, 0.42, 1.0, 0.14), "rose": Color(1.0, 0.45, 0.7, 0.13)}.get(skin if skin != "" else jar_skin)
+		if g != null:
+			ci.draw_colored_polygon(jar_points(r), g)
+		if tint != null:
+			ci.draw_colored_polygon(jar_points(r), tint)
+		Regions.back(ci, r)
+		return
 	var pts := jar_points(r)
 	var cols := PackedColorArray()
 	for p in pts:
@@ -190,6 +214,14 @@ static func jar_back(ci: CanvasItem, r: Rect2, tint = null, skin := "") -> void:
 
 ## Glass in front of the fireflies: outline, shine and screw threads.
 static func jar_front(ci: CanvasItem, r: Rect2, line: Color, width: float, skin := "") -> void:
+	if Regions.cur().has("img"):
+		Regions.deco(ci, r)
+		RegionsMore.img_jar(ci, r, "jar_front", Color(1, 1, 1, clampf(line.a * 1.4, 0.35, 1.0)))
+		RegionsMore.img_rim_front(ci, r, clampf(line.a * 1.4, 0.35, 1.0))
+		if not line.is_equal_approx(jar_line(skin)):   # selected, finished or hinted: the glass outline takes that color
+			RegionsMore.img_jar(ci, r, "jar_edge", line)
+		_jar_deco(ci, r, skin if skin != "" else jar_skin)
+		return
 	Regions.deco(ci, r)
 	var pts := jar_points(r)
 	pts.append(pts[0])
