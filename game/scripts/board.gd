@@ -592,7 +592,19 @@ func _helper_pos(k: int, t: float, r: Rect2) -> Vector2:
 	var orbit := Vector2(r.get_center().x + cos(a) * r.size.x * 0.85, r.position.y + r.size.y * 0.48 + sin(a * 1.4) * r.size.y * 0.36)
 	var from := Vector2(size.x + 50.0 if k == 1 else -50.0, -70.0 + k * 40.0)
 	var away := Vector2(-60.0 if k == 1 else size.x + 60.0, -90.0)
-	if t < FLY_IN:
+	if Regions.cur().has("img"):
+		# painted helpers swim down and land on the shelf beside the jar (their sand puff lands there),
+		# then rise and circle the cracked jar while they mend it
+		var hr := _radius() * Regions.helper_size()
+		var ground := Vector2(r.get_center().x + (1.0 if k == 1 else -1.0) * r.size.x * 0.78, r.end.y - hr * 1.1)
+		if t < FLY_IN:
+			var e := smoothstep(0.0, 1.0, t / FLY_IN)
+			return from.lerp(ground, e) - Vector2(0, sin(e * PI) * 40.0)
+		if t < FLY_IN + 0.35:
+			return ground
+		if t < FLY_IN + 0.65:
+			return ground.lerp(orbit, smoothstep(0.0, 1.0, (t - FLY_IN - 0.35) / 0.3))
+	elif t < FLY_IN:
 		var e := smoothstep(0.0, 1.0, t / FLY_IN)
 		return from.lerp(orbit, e) - Vector2(0, sin(e * PI) * 40.0)
 	var tt := t - FLY_IN - MEND
