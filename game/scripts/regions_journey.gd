@@ -32,6 +32,9 @@ static func item(ci: CanvasItem, kind: String, p: Vector2, r: float, col: Color,
 	var lw: float = maxf(1.0, r * 0.07)
 	match kind:
 		"chest":   # a little treasure chest, its lid lifting now and then to show the gold
+			if RegionsMore.art_of("pirate") != "":   # Hatem's painted chest, tinted
+				RegionsMore.img_thing(ci, RegionsMore.art_of("pirate"), p, r, col, A, Vector2(1.75, 1.75 * 246.0 / 300.0), sin(flap * 0.1 + ph) * 0.05)
+				return true
 			ci.draw_set_transform(p, sin(flap * 0.1 + ph) * 0.05, Vector2.ONE)
 			var body := Regions._rr(Rect2(-r * 0.72, -r * 0.1, r * 1.44, r * 0.72), r * 0.08)
 			Regions._shape(ci, body, _a(col, A), ol, lw)
@@ -234,6 +237,9 @@ static func shelf(ci: CanvasItem, name: String, x: float, y: float, w: float, h:
 static func cap_shape(ci: CanvasItem, kind: String, cx: float, yb: float, w: float, A: float) -> void:
 	var ol: float = maxf(1.0, w * 0.022)
 	var t := _t()
+	if kind == "tricorn" and Regions.cur().has("img"):   # the painted cork-and-cloth lid
+		RegionsMore.img_lid(ci, cx, yb, w, A)
+		return
 	match kind:
 		"tricorn":   # a captain's three-cornered hat with gold trim and a feather
 			var brim := PackedVector2Array([Vector2(cx - w * 0.56, yb - w * 0.12)])
@@ -488,6 +494,9 @@ const HELPER_COL := {"pirate": "#ffe08a", "beach": "#e0f4ff", "farm": "#ffd6e0",
 static func helper(ci: CanvasItem, n: String, p: Vector2, r: float, flap: float, left: bool) -> void:
 	var f := -1.0 if left else 1.0
 	var wy := 0.35 + 0.65 * absf(sin(flap))
+	if Regions.cur().has("img"):   # the painted parrot, in its four poses
+		RegionsMore.img_crab(ci, p, r, flap, left)
+		return
 	match n:
 		"pirate":   # a parrot in a red bandana
 			Art.glow(ci, p, r * 3.0, Color("#ffe08a"), 0.4)
