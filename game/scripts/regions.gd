@@ -51,7 +51,7 @@ static func item(ci: CanvasItem, pos: Vector2, r: float, col: Color, flap: float
 	var c := Color(col, 1.0)
 	match kind:
 		"fish":
-			if cur().has("img"):
+			if RegionsMore.art_of("reef") != "":
 				RegionsMore.img_fish(ci, pos, r, c, flap, A, phase)
 			else:
 				_fish(ci, pos, r, c, flap, A, phase)

@@ -29,6 +29,14 @@ static func slot_floor() -> float:
 		return paint().floor
 	return 0.16
 
+## The painted picture folder of a world, by name ("" when it is drawn in code). Items use this, not
+## the current world, because the menu and loading screen show every world's item together.
+static func art_of(world: String) -> String:
+	for T in Art.THEMES:
+		if T.name == world:
+			return T.get("img", "")
+	return ""
+
 static var _tex := {}
 static func tex(path: String) -> Texture2D:
 	if not _tex.has(path):
@@ -139,7 +147,7 @@ static func img_sky(ci: CanvasItem, base: String, W: float, H: float) -> void:
 	ci.draw_texture_rect(tex(base + "bg.jpg"), Rect2(c[1], Vector2(1024, 1536) * c[0]), false)
 
 static func img_live(ci: CanvasItem, base: String, W: float, H: float, t: float) -> void:
-	if Regions.cur().name == "reef":
+	if base.ends_with("/reef/"):   # by the picture folder: the map draws other worlds than the current one
 		_live_reef(ci, base, W, H, t)
 		return
 	var c := _cover(W, H)
@@ -240,7 +248,7 @@ static func item(ci: CanvasItem, kind: String, p: Vector2, r: float, col: Color,
 	return true
 
 static func _balloon(ci: CanvasItem, p: Vector2, r: float, col: Color, flap: float, A: float, ph: float) -> void:
-	if Regions.cur().has("img"):
+	if art_of("carnival") != "":
 		_img_balloon(ci, p, r, col, sin(flap * 0.12 + ph) * 0.12, A)
 		return
 	ci.draw_set_transform(p, sin(flap * 0.12 + ph) * 0.12, Vector2.ONE)
@@ -265,7 +273,7 @@ static func _balloon(ci: CanvasItem, p: Vector2, r: float, col: Color, flap: flo
 static func _img_balloon(ci: CanvasItem, p: Vector2, r: float, col: Color, rot: float, A: float, string := 250.0) -> void:
 	var k := r * 1.3 / 160.0
 	ci.draw_set_transform(p + Vector2(0, -r * 0.12), rot, Vector2.ONE)
-	ci.draw_texture_rect_region(tex(Regions.cur().img + "item.png"), Rect2(Vector2(-80, -88) * k, Vector2(160, string) * k), Rect2(0, 0, 160, string), Color(col.r, col.g, col.b, A))
+	ci.draw_texture_rect_region(tex(art_of("carnival") + "item.png"), Rect2(Vector2(-80, -88) * k, Vector2(160, string) * k), Rect2(0, 0, 160, string), Color(col.r, col.g, col.b, A))
 	# a little of the white shine back on top of the tint
 	ci.draw_colored_polygon(_ell(Vector2(-r * 0.24, -r * 0.36), r * 0.09, r * 0.17, 0.45, 12), Color(1, 1, 1, 0.5 * A))
 	ci.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
@@ -1030,7 +1038,7 @@ static func _shelf_reef(ci: CanvasItem, base: String, x: float, y: float, w: flo
 ## The painted white fish (item.png, 300 x 241, facing right), tinted to the item color; its eye
 ## and smile (item_eye.png) go back on top untinted. It sways and its body flexes as it swims.
 static func img_fish(ci: CanvasItem, p: Vector2, r: float, col: Color, flap: float, A: float, ph: float) -> void:
-	var base: String = Regions.cur().img
+	var base := art_of("reef")
 	var d := 1.0 if posmod(int(round(ph)), 2) == 1 else -1.0
 	var sz := Vector2(2.3, 2.3 * 241.0 / 300.0) * r
 	var wob := sin(flap) * 0.05
