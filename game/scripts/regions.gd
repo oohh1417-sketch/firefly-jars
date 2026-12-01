@@ -50,7 +50,11 @@ static func item(ci: CanvasItem, pos: Vector2, r: float, col: Color, flap: float
 	var A: float = col.a * (1.0 if awake else 0.5)
 	var c := Color(col, 1.0)
 	match kind:
-		"fish": _fish(ci, pos, r, c, flap, A, phase)
+		"fish":
+			if RegionsMore.art_of("reef") != "":
+				RegionsMore.img_fish(ci, pos, r, c, flap, A, phase)
+			else:
+				_fish(ci, pos, r, c, flap, A, phase)
 		"flower": _flower(ci, pos, r, c, flap, A, phase)
 		"gem": _gem(ci, pos, r, c, A, phase, now, awake)
 		"candy": _candy(ci, pos, r, c, flap, A, phase)
@@ -698,6 +702,9 @@ static func _hill(ci: CanvasItem, W: float, H: float, y: float, amp: float, freq
 
 static func sky(ci: CanvasItem, T: Dictionary, W: float, H: float) -> void:
 	_seed()
+	if T.has("img"):
+		RegionsMore.sky(ci, T, W, H)
+		return
 	match T.name:
 		"reef":
 			Art.vgradient(ci, Rect2(0, 0, W, H), Color(T.sky[0]), Color(T.sky[1]), Color(T.sky[2]), 0.5)
@@ -744,6 +751,8 @@ static func sky(ci: CanvasItem, T: Dictionary, W: float, H: float) -> void:
 
 static func land(ci: CanvasItem, T: Dictionary, W: float, H: float) -> void:
 	var k: float = min(1.5, W / 360.0)
+	if T.has("img"):
+		return
 	match T.name:
 		"reef":
 			_hill(ci, W, H, H * 0.84, H * 0.018, 3.0, 0.5, T.hills[1])
@@ -796,6 +805,9 @@ static func land(ci: CanvasItem, T: Dictionary, W: float, H: float) -> void:
 
 static func live(ci: CanvasItem, T: Dictionary, W: float, H: float, t: float, part: String) -> void:
 	_seed()
+	if T.has("img"):
+		RegionsMore.live(ci, T, W, H, t, part)
+		return
 	match T.name:
 		"reef":
 			if part == "sky":
@@ -1005,6 +1017,9 @@ static func _poly_pts(pts: PackedVector2Array, off: Vector2) -> PackedVector2Arr
 static func cap_shape(ci: CanvasItem, kind: String, cx: float, yb: float, w: float, turn: float, A := 1.0) -> void:
 	var ol: float = max(1.0, w * 0.022)
 	var t := _t()
+	if kind == "shell" and cur().has("img"):
+		RegionsMore.img_lid(ci, cx, yb, w, A)
+		return
 	match kind:
 		"shell":
 			var R := w * 0.5
@@ -1186,6 +1201,9 @@ static func helper(ci: CanvasItem, p: Vector2, r: float, flap: float, left: bool
 	var y := p.y
 	match n:
 		"reef":   # a little crab
+			if cur().has("img"):
+				RegionsMore.img_crab(ci, p, r, flap, left)
+				return true
 			Art.glow(ci, p, r * 3.0, Color("#bff9ff"), 0.45)
 			var lc := Color("#c8402c")
 			var lw: float = max(1.2, r * 0.12)

@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://d1gxeh8y3dfs8"
-path="res://.godot/imported/ribbon.png-88e480771e90b8415ab30bbc1580c35c.ctex"
+uid="uid://cxex2f5ii0kt4"
+path="res://.godot/imported/seaweed.png-5744e6573a5bf976880fb9559619ac11.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://art/carnival/ribbon.png"
-dest_files=["res://.godot/imported/ribbon.png-88e480771e90b8415ab30bbc1580c35c.ctex"]
+source_file="res://art/reef/seaweed.png"
+dest_files=["res://.godot/imported/seaweed.png-5744e6573a5bf976880fb9559619ac11.ctex"]
 
 [params]
 

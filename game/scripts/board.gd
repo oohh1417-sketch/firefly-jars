@@ -296,8 +296,9 @@ func _slot_pos(i: int, slot: int) -> Vector2:
 	if i >= _rects.size():
 		return size * 0.5
 	var r := _rects[i]
-	var step := (r.size.y - r.size.x * 0.42) / Puzzle.CAPACITY
-	return Vector2(r.get_center().x, r.end.y - r.size.x * 0.16 - step * (slot + 0.5))
+	var fl := RegionsMore.slot_floor()   # the painted reef jar stands on a tall coral base
+	var step := (r.size.y - r.size.x * (0.26 + fl)) / Puzzle.CAPACITY
+	return Vector2(r.get_center().x, r.end.y - r.size.x * fl - step * (slot + 0.5))
 
 ## Lifted fireflies hover above their jar and circle around each other.
 func _hover_pos(i: int, k: int, n: int) -> Vector2:
