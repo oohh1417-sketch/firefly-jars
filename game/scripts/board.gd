@@ -324,7 +324,7 @@ func _radius() -> float:
 		# painted jars: a full stack of four must sit inside the glass (Hatem: the bottom fish poked out),
 		# so the things are no taller than one slot
 		var step := (r.size.y - r.size.x * (RegionsMore.slot_ceil() + RegionsMore.slot_floor())) / Puzzle.CAPACITY
-		rad = minf(rad, step * 0.44)
+		rad = minf(rad, step * 0.5)
 	return rad
 
 func _new_fly(color: int) -> Dictionary:
@@ -544,6 +544,8 @@ func _draw() -> void:
 				Art.symbol(self, f.pos + wob + Vector2(rad * 0.08, rad * 0.12), rad * 0.3, f.c)
 	for i in jars.size():
 		_draw_jar_front(i, _jar_rect(i), rad)
+	if Regions.cur().has("img"):
+		_draw_items_through_glass(rad)
 	var xi := extra_index()
 	if xi >= 0 and xi < _rects.size():
 		_draw_cracked(_rects[xi], mend_amount(), rad, extra_state == "cracked")
@@ -779,6 +781,23 @@ func _draw_jar_back(i: int, r: Rect2) -> void:
 	elif only >= 0:
 		tint = Color(COLORS[only], 0.11)
 	Art.jar_back(self, r, tint)
+
+## Painted jars have frosted glass at the shoulder and the foot, which washed out the top and bottom
+## things (Hatem). Draw the resting things once more over the glass, part see-through, so all four
+## are equally bright while the glass shine still shows on them.
+func _draw_items_through_glass(rad: float) -> void:
+	for i in mini(flies.size(), _rects.size()):
+		var r := _jar_rect(i)
+		for k in flies[i].size():
+			var f = flies[i][k]
+			if not f.arc.is_empty() or not r.has_point(f.pos):
+				continue
+			var awake: bool = state.locks[i] == 0
+			var wob := Vector2(_cap_wobble(i) * _rects[i].size.x, 0)
+			var c: Color = COLORS[f.c]
+			Art.fly(self, f.pos + wob, rad, Color(c, 0.6), f.flap, awake, false, float(f.id), _now)
+			if Save.color_blind and awake:
+				Art.symbol(self, f.pos + wob + Vector2(rad * 0.08, rad * 0.12), rad * 0.3, f.c)
 
 func _draw_jar_front(i: int, r: Rect2, rad: float) -> void:
 	var jar: Array = jars[i]
