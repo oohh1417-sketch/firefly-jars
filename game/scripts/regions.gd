@@ -977,8 +977,10 @@ static func cap(ci: CanvasItem, r: Rect2, age: float) -> bool:
 	var kind := cap_kind()
 	if kind == "":
 		return false
-	if age >= Art.CAP_TOTAL and RegionsMore.img_closed(ci, r):   # the lid has landed: show the closed jar picture
+	const FADE := 0.22   # the closed jar picture fades in over the landing shake, so the swap can't be seen
+	if age >= Art.CAP_TOTAL + FADE and RegionsMore.img_closed(ci, r):   # the lid has landed: show the closed jar picture
 		return true
+	var fade_in := (age - Art.CAP_TOTAL) / FADE
 	var T := Art.cap_timeline(age)
 	var w := r.size.x
 	var cx := r.get_center().x
@@ -994,6 +996,8 @@ static func cap(ci: CanvasItem, r: Rect2, age: float) -> bool:
 		_clay_lip(ci, cx, r.position.y, w)
 	if RegionsMore.plugged():   # a cork that slides into the neck: the glass lip goes back in front of it
 		RegionsMore.img_neck_front(ci, cx, r.position.y, w, 1.0)
+	if fade_in > 0.0:
+		RegionsMore.img_closed(ci, r, smoothstep(0.0, 1.0, fade_in))
 	var gt := (age - Art.CAP_TOTAL - 0.12) / 0.42
 	if gt > 0.0 and gt < 1.0:
 		Art.glow(ci, Vector2(cx - w * 0.5 + gt * w, yb - w * 0.12), w * 0.35, Color.WHITE, 0.55 * sin(gt * PI))

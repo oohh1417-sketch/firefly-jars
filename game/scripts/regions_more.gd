@@ -60,7 +60,7 @@ static var _tex := {}
 ## The closed jar (jar_closed.png): the world's jar drawn with its lid on, cut off below the neck
 ## (its last "closed" rows line up with the open jar's top rows). Once a dropping lid lands, this
 ## picture replaces the loose lid so lid and rim always fit exactly. Every chapter can have one.
-static func img_closed(ci: CanvasItem, r: Rect2) -> bool:
+static func img_closed(ci: CanvasItem, r: Rect2, a := 1.0) -> bool:
 	if not Regions.cur().has("img"):
 		return false
 	var path: String = Regions.cur().img + "jar_closed.png"
@@ -71,7 +71,7 @@ static func img_closed(ci: CanvasItem, r: Rect2) -> bool:
 		return false
 	var s := r.size.x / t.get_size().x
 	var above: float = t.get_size().y - paint().get("closed", 150)
-	ci.draw_texture_rect(t, Rect2(r.position.x, r.position.y - above * s, r.size.x, t.get_size().y * s), false)
+	ci.draw_texture_rect(t, Rect2(r.position.x, r.position.y - above * s, r.size.x, t.get_size().y * s), false, Color(1, 1, 1, a))
 	return true
 
 static func tex(path: String) -> Texture2D:
