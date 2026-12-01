@@ -35,9 +35,21 @@ const THEMES := [
 	{"name": "reef", "stone": "#0b5470e6", "custom": true, "day": true, "item": "fish", "jar": "tube", "deco": "bubbles", "img": "res://art/reef/",
 		"sky": ["#8af3ea", "#2ec7d7", "#0e86ae"], "hills": ["#f2d9a0", "#e0bf80", "#2e9e6a"], "glow": "#bff9ff",
 		"cap": ["#a8574c", "#f29b8a", "#ffe6df"], "shelf": ["#e9cf94", "#b98f55", "#fff1cc"]},
+	{"name": "pirate", "stone": "#3a2410e6", "custom": true, "day": true, "item": "chest", "jar": "mason", "deco": "rope",
+		"sky": ["#6cc6f0", "#a6e2ff", "#fff0c8"], "hills": ["#f2d6a0", "#d9b77a", "#2a9ccf"], "glow": "#ffe08a",
+		"cap": ["#2a2438", "#5a4a6a", "#e8c25a"], "shelf": ["#b07a44", "#6a4222", "#c89a5a"]},
+	{"name": "beach", "stone": "#1a6a8ae6", "custom": true, "day": true, "item": "beachball", "jar": "tube", "deco": "pail",
+		"sky": ["#4fc2ff", "#96dcff", "#e8faff"], "hills": ["#ffe2a8", "#f2c886", "#33b8dc"], "glow": "#fff3b0",
+		"cap": ["#b98a4a", "#e6bf74", "#ffe2a0"], "shelf": ["#ffe6ac", "#e0b56a", "#ff8a5a"]},
 	{"name": "sunpetal", "stone": "#7a3a22e6", "custom": true, "day": true, "item": "flower", "jar": "vase", "deco": "clay",
 		"sky": ["#ff8f8f", "#ffb877", "#ffe3a3"], "hills": ["#a6d872", "#86c45c", "#62a843"], "glow": "#ffb347",
 		"cap": ["#8c3f22", "#d9744a", "#ffc7a6"], "shelf": ["#a86b3c", "#6e4223", "#c98a55"]},
+	{"name": "farm", "stone": "#5a3a1ae6", "custom": true, "day": true, "item": "carrot", "jar": "mason", "deco": "gingham",
+		"sky": ["#82ccff", "#c2eaff", "#fff4d0"], "hills": ["#a6d870", "#7cbf4e", "#5a9a34"], "glow": "#fff0a8",
+		"cap": ["#b07a1a", "#e8c45a", "#fff0a0"], "shelf": ["#e9c48a", "#b0834a", "#a87a42"]},
+	{"name": "tea", "stone": "#7a4a6ae6", "custom": true, "day": true, "item": "teacup", "jar": "vase", "deco": "willow",
+		"sky": ["#ffcfe0", "#fff0f4", "#e6f4ff"], "hills": ["#b4dca8", "#8cc484", "#5e9a58"], "glow": "#ffe6f0",
+		"cap": ["#2a5ab8", "#d6def2", "#ffffff"], "shelf": ["#ffffff", "#e6e2f0", "#ffd2e0"]},
 	{"name": "grove", "stone": "#1e4a2ce6", "custom": true, "item": "gem", "jar": "mason", "deco": "lantern",
 		"sky": ["#2f7a4f", "#1e5b3c", "#123826"], "hills": ["#1b5233", "#2c5e2a", "#16391f"], "glow": "#7dffd0",
 		"cap": ["#5a3c1c", "#c9a45a", "#f5e0a0"], "shelf": ["#5a3d22", "#3a2614", "#6fae4b"]},
@@ -61,7 +73,7 @@ const THEMES := [
 		"sky": ["#0c0626", "#2a1258", "#5a2a8a"], "hills": ["#3b2370", "#2a1756", "#1a0d3a"], "glow": "#c58bff",
 		"cap": ["#4a5570", "#aab6d0", "#f2f6ff"], "shelf": ["#59607a", "#363b52", "#9aa4c4"]},
 ]
-const CHAPTERS := ["Bubble Reef", "Sunpetal Meadow", "Lantern Grove", "Clockwork Town", "Rainy Rooftops", "Ember Volcano",
+const CHAPTERS := ["Bubble Reef", "Pirate Cove", "Sandcastle Beach", "Sunpetal Meadow", "Barnyard Farm", "Tea Garden", "Lantern Grove", "Clockwork Town", "Rainy Rooftops", "Ember Volcano",
 	"Balloon Carnival", "Candy Clouds", "Firefly Night", "Starlight Space"]
 
 ## The index in THEMES of the world with this name (worlds are in journey order, so never use fixed numbers).

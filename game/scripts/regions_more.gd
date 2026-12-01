@@ -244,7 +244,7 @@ static func item(ci: CanvasItem, kind: String, p: Vector2, r: float, col: Color,
 		"umbrella": _umbrella(ci, p, r, col, flap, A, ph)
 		"gear": _gear_item(ci, p, r, col, A, ph, now, awake)
 		"egg": _egg(ci, p, r, col, A, ph, now, awake)
-		_: return false
+		_: return RegionsJourney.item(ci, kind, p, r, col, flap, A, ph)
 	return true
 
 static func _balloon(ci: CanvasItem, p: Vector2, r: float, col: Color, flap: float, A: float, ph: float) -> void:
@@ -396,6 +396,9 @@ const STONE := [[0.0, Color("#2a1a1c")], [0.5, Color("#5a4044")], [1.0, Color("#
 
 ## Behind the things inside.
 static func back(ci: CanvasItem, r: Rect2, deco: String, jar: PackedVector2Array) -> void:
+	if RegionsJourney.DECOS.has(deco):
+		RegionsJourney.back(ci, r, deco, jar)
+		return
 	var x := r.position.x
 	var w := r.size.x
 	var top := r.position.y
@@ -420,6 +423,9 @@ static func back(ci: CanvasItem, r: Rect2, deco: String, jar: PackedVector2Array
 
 ## In front of the things inside.
 static func deco(ci: CanvasItem, r: Rect2, deco: String, corked: bool) -> void:
+	if RegionsJourney.DECOS.has(deco):
+		RegionsJourney.deco(ci, r, deco, corked)
+		return
 	var x := r.position.x
 	var w := r.size.x
 	var top := r.position.y
@@ -530,6 +536,9 @@ static func img_shelf(ci: CanvasItem, x: float, y: float, w: float, h: float) ->
 	ci.draw_texture_rect_region(t, Rect2(x + L * k + mid, top, (1100.0 - R0) * k, hh), Rect2(R0, 0, 1100.0 - R0, 158))
 
 static func shelf(ci: CanvasItem, name: String, x: float, y: float, w: float, h: float, rng: RandomNumberGenerator) -> void:
+	if RegionsJourney.NAMES.has(name):
+		RegionsJourney.shelf(ci, name, x, y, w, h, rng)
+		return
 	match name:
 		"carnival":   # a wooden stage with a scalloped red skirt and little bulbs
 			var top := Regions._rr(Rect2(x, y + 1, w, h * 0.45), 2)
@@ -590,6 +599,9 @@ static func shelf(ci: CanvasItem, name: String, x: float, y: float, w: float, h:
 
 # ---------- lids ----------
 static func cap_shape(ci: CanvasItem, kind: String, cx: float, yb: float, w: float, turn: float, A: float) -> void:
+	if RegionsJourney.CAPS.has(kind):
+		RegionsJourney.cap_shape(ci, kind, cx, yb, w, A)
+		return
 	var ol: float = max(1.0, w * 0.022)
 	var t := _t()
 	if kind == "tent" and Regions.cur().has("img"):
@@ -677,6 +689,9 @@ static func cap_shape(ci: CanvasItem, kind: String, cx: float, yb: float, w: flo
 
 # ---------- sparks ----------
 static func particle(ci: CanvasItem, kind: String, p: Vector2, col: Color, s: float, a: float, rot: float) -> void:
+	if RegionsJourney.CAPS.has(kind):
+		RegionsJourney.particle(ci, kind, p, col, s, a, rot)
+		return
 	match kind:
 		"tent":
 			ci.draw_colored_polygon(_move(PackedVector2Array([Vector2(-s, -s * 0.45), Vector2(s, -s * 0.45), Vector2(s, s * 0.45), Vector2(-s, s * 0.45)]), p, rot), Color(col, a))
@@ -745,6 +760,9 @@ static func _volcano(ci: CanvasItem, W: float, H: float) -> void:
 		ci.draw_polyline(lv, Color("#ffd27a"), maxf(1.0, W * 0.004), true)
 
 static func sky(ci: CanvasItem, T: Dictionary, W: float, H: float) -> void:
+	if RegionsJourney.NAMES.has(T.name):
+		RegionsJourney.sky(ci, T, W, H)
+		return
 	_seed()
 	if T.has("img"):
 		img_sky(ci, T.img, W, H)
@@ -792,6 +810,9 @@ static func sky(ci: CanvasItem, T: Dictionary, W: float, H: float) -> void:
 			_volcano(ci, W, H)
 
 static func land(ci: CanvasItem, T: Dictionary, W: float, H: float) -> void:
+	if RegionsJourney.NAMES.has(T.name):
+		RegionsJourney.land(ci, T, W, H)
+		return
 	var k: float = min(1.5, W / 360.0)
 	if T.has("img"):
 		return
@@ -847,6 +868,9 @@ static func land(ci: CanvasItem, T: Dictionary, W: float, H: float) -> void:
 				ci.draw_colored_polygon(PackedVector2Array([c + Vector2(-s, 0), c + Vector2(-s * 0.5, -s * 0.8), c + Vector2(s * 0.4, -s * 0.9), c + Vector2(s, 0)]), Color("#120808"))
 
 static func live(ci: CanvasItem, T: Dictionary, W: float, H: float, t: float, part: String) -> void:
+	if RegionsJourney.NAMES.has(T.name):
+		RegionsJourney.live(ci, T, W, H, t, part)
+		return
 	_seed()
 	if T.has("img"):
 		if part == "sky":
@@ -905,6 +929,9 @@ static func live(ci: CanvasItem, T: Dictionary, W: float, H: float, t: float, pa
 
 # ---------- helpers that mend a cracked jar ----------
 static func helper(ci: CanvasItem, n: String, p: Vector2, r: float, flap: float, left: bool) -> void:
+	if RegionsJourney.NAMES.has(n):
+		RegionsJourney.helper(ci, n, p, r, flap, left)
+		return
 	var f := -1.0 if left else 1.0
 	var wy := 0.35 + 0.65 * absf(sin(flap))
 	var x := p.x
