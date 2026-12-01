@@ -1247,9 +1247,36 @@ static func _shelf_pirate(ci: CanvasItem, base: String, x: float, y: float, w: f
 	ci.draw_texture_rect_region(t, Rect2(x + w - E * k, top, E * k, hh), Rect2(1100.0 - E, 0, E, 186))
 
 # ---------- Sandcastle Beach painted art (res://art/beach/) ----------
-## The moving parts (waves, gulls, the beach umbrella) come with Hatem's next pictures.
-static func _live_beach(_ci: CanvasItem, _base: String, _W: float, _H: float, _t: float) -> void:
-	pass
+## Clouds drift across the sky, a little sailboat bobs along the horizon and the striped umbrella on
+## the far beach (about 847, 727 in the picture) flaps in the breeze.
+static func _live_beach(ci: CanvasItem, base: String, W: float, H: float, t: float) -> void:
+	var c := _cover(W, H)
+	var s: float = c[0]
+	var o: Vector2 = c[1]
+	var cl := tex(base + "cloud.png")
+	for i in 2:   # wrap round the whole screen width, the far one slower and fainter
+		var cw := (300.0 - i * 110.0) * s
+		var u := fmod(t * (0.012 - i * 0.004) + i * 0.6, 1.0)
+		var p := Vector2(-cw + u * (W + cw * 2.0), o.y + (210.0 + i * 170.0) * s + sin(t * 0.3 + i) * 6.0 * s)
+		ci.draw_texture_rect(cl, Rect2(p.x - cw * 0.5, p.y - cw * 0.25, cw, cw * 199.0 / 400.0), false, Color(1, 1, 1, 0.9 - i * 0.25))
+	# the sailboat: across the open sea and back (picture x 40..720), bobbing on the horizon (y 800)
+	var bt := tex(base + "boat.png")
+	var bw := 44.0 * s
+	var ph := fmod(t * 0.018, 2.0)
+	var dir := 1.0 if ph < 1.0 else -1.0
+	var bx: float = lerpf(40.0, 720.0, smoothstep(0.0, 1.0, ph if ph < 1.0 else 2.0 - ph))
+	var bp := o + Vector2(bx, 802.0) * s + Vector2(0, sin(t * 1.6) * 1.5 * s)
+	ci.draw_set_transform(bp, sin(t * 1.6 + 0.8) * 0.06, Vector2(dir, 1.0))
+	ci.draw_texture_rect(bt, Rect2(-bw * 0.5, -bw * 191.0 / 160.0, bw, bw * 191.0 / 160.0), false)
+	ci.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+	# the umbrella top over the one painted on the far beach, lifting and settling with the wind
+	var um := tex(base + "umbrella.png")
+	var uw := 112.0 * s
+	var gust := 0.5 + 0.5 * sin(t * 2.2) * sin(t * 0.7)
+	var top := o + Vector2(847, 724) * s
+	ci.draw_set_transform(top, sin(t * 2.2) * 0.04 * gust, Vector2(1.0 + 0.03 * gust, 1.0 - 0.06 * gust))
+	ci.draw_texture_rect(um, Rect2(-uw * 0.45, 0, uw, uw * 95.0 / 260.0), false)
+	ci.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
 ## The sand shelf (shelf.png, 1100 x 145): its top face is rows 0..30, the front with its battlements
 ## below. The ends keep their shape; the middle stretches.
