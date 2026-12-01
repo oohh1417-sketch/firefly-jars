@@ -124,8 +124,7 @@ static func img_lid(ci: CanvasItem, cx: float, yb: float, w: float, A: float) ->
 	var lh := lw * t.get_size().y / t.get_size().x
 	var lr := Rect2(cx - lw * 0.5, yb - lh + lw * P.seat, lw, lh)
 	var mod := Color(1, 1, 1, A)
-	# a soft contact shadow where the lid sits on the rim
-	ci.draw_colored_polygon(_ell(Vector2(cx, yb + lw * 0.05), lw * 0.5, lw * 0.08), Color(0.05, 0.1, 0.25, 0.22 * A))
+	# no shadow under the lid: Hatem asked for it gone (2026-12-01)
 	ci.draw_texture_rect(t, lr, false, mod)
 	if not P.flag:
 		if not P.get("pearl", false):
