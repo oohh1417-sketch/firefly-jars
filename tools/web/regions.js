@@ -506,8 +506,8 @@ const MIX = ["fish", "flower", "gem", "fly", "candy", "planet"];
 const _themeNow = themeNow;
 themeNow = function () {
   if (HUB) return THEMES[3];
-  // after a win the level number has already moved on: keep the world of the level just solved until the next one starts
-  if (mode === "level" && won && save.level > 1) return THEMES[Math.floor((save.level - 2) / 10) % THEMES.length];
+  // the level on the board (playLv) keeps its world through the win card, also when an older level is replayed
+  if (mode === "level" && won) return THEMES[Math.floor((playLv - 1) / 10) % THEMES.length];
   return _themeNow();
 };   // the hub jar is the classic glass jar with the gold lid
 function mixFly(kind, ...a) { FORCE_KIND = kind; try { paintFly(...a); } finally { FORCE_KIND = null; } }

@@ -384,6 +384,9 @@ S = [
 ["+1 jar for {0}", "جرة إضافية مقابل {0}", "+1 frasco por {0}", "+1 pote por {0}", "+1 bocal pour {0}", "+1 Glas für {0}", "{0} karşılığında +1 kavanoz", "+1 банка за {0}", "{0}でびん+1", "{0}로 병 +1", "{0}换+1罐子"],
 ["Restart", "ابدأ من جديد", "Reiniciar", "Recomeçar", "Recommencer", "Neu starten", "Baştan başla", "Заново", "やり直す", "다시 시작", "重新开始"],
 ["Your helpers brought a jar!", "أحضر لك المساعدان جرة!", "¡Tus ayudantes trajeron un frasco!", "Seus ajudantes trouxeram um pote!", "Tes petits aides t'ont apporté un bocal !", "Deine Helfer haben ein Glas gebracht!", "Yardımcıların bir kavanoz getirdi!", "Помощники принесли банку!", "お手伝いがびんを運んできた！", "도우미들이 병을 가져왔어요!", "小帮手送来了一个罐子！"],
+# replaying an older level from the map
+["Replay: free, no prizes", "إعادة لعب: مجانًا، بلا جوائز", "Repetición: gratis, sin premios", "Repetição: grátis, sem prêmios", "Rejouer : gratuit, sans prix", "Wiederholung: gratis, ohne Preise", "Tekrar: ücretsiz, ödül yok", "Повтор: бесплатно, без наград", "再プレイ：無料、ごほうびなし", "다시 하기: 무료, 보상 없음", "重玩：免费，没有奖励"],
+["Try again", "أعد المحاولة", "Reintentar", "Tentar de novo", "Réessayer", "Nochmal", "Tekrar dene", "Ещё раз", "再挑戦", "다시 하기", "再试一次"],
 ]
 
 # Month names for the daily puzzle date ("Nov 24"). {0} = month name, {1} = day.
