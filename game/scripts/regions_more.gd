@@ -19,8 +19,8 @@ const PAINT := {
 		"ribbon": Rect2(101.0 * 320.0 / 705.0, 113.0 * 320.0 / 705.0, 537.0 * 320.0 / 705.0, 187.0 * 320.0 / 705.0)},
 	"reef": {"top": 0.24, "bot": 0.29, "rim": false, "lid_w": 0.8313, "seat": 0.1072, "closed": 150, "flag": false, "floor": 0.3, "deco": false, "glass": 1.8,
 		"ribbon": Rect2(57.1, 65.0, 224.2, 74.4), "pearl": true},
-	"pirate": {"top": 0.45, "bot": 0.16, "rim": false, "lid_w": 0.8, "seat": 0.08, "plug": [18, 64], "flag": false, "floor": 0.2, "ceil": 0.42, "deco": false, "glass": 1.8,
-		"ribbon": Rect2(0, 0, 320, 468), "fly": [1]},   # the "ribbon" is the jar's own rope, whitened to take the jar color
+	"pirate": {"top": 0.45, "bot": 0.16, "rim": false, "lid_w": 0.3625, "seat": 0.98, "plug": [36, 150], "closed": 150, "flag": false, "floor": 0.22, "ceil": 0.45, "deco": false, "glass": 1.8,
+		"ribbon": Rect2(0, 0, 320, 581), "fly": [1]},   # the "ribbon" is the bottle's own rope from Hatem's white-rope picture; the lid is the full cork, mostly hidden in the neck
 }
 static func paint() -> Dictionary:
 	return PAINT.get(Regions.cur().name, PAINT.carnival)
@@ -54,7 +54,7 @@ static func plugged() -> bool:
 static func img_neck_front(ci: CanvasItem, cx: float, top: float, w: float, a: float) -> void:
 	var rows: Array = paint().plug
 	var s := w / 320.0
-	ci.draw_texture_rect_region(tex(Regions.cur().img + "jar_front.png"), Rect2(cx - w * 0.5, top + rows[0] * s, w, (rows[1] - rows[0]) * s), Rect2(0, rows[0], 320, rows[1] - rows[0]), Color(1, 1, 1, 0.92 * a))
+	ci.draw_texture_rect_region(tex(Regions.cur().img + "jar_front.png"), Rect2(cx - w * 0.5, top + rows[0] * s, w, (rows[1] - rows[0]) * s), Rect2(0, rows[0], 320, rows[1] - rows[0]), Color(1, 1, 1, a))
 
 static var _tex := {}
 ## The closed jar (jar_closed.png): the world's jar drawn with its lid on, cut off below the neck

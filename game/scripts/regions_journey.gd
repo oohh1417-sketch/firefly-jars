@@ -237,7 +237,7 @@ static func shelf(ci: CanvasItem, name: String, x: float, y: float, w: float, h:
 static func cap_shape(ci: CanvasItem, kind: String, cx: float, yb: float, w: float, A: float) -> void:
 	var ol: float = maxf(1.0, w * 0.022)
 	var t := _t()
-	if kind == "tricorn" and Regions.cur().has("img"):   # the painted cork-and-cloth lid
+	if kind == "tricorn" and Regions.cur().has("img"):   # the painted cork
 		RegionsMore.img_lid(ci, cx, yb, w, A)
 		return
 	match kind:
