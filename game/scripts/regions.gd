@@ -990,6 +990,8 @@ static func cap(ci: CanvasItem, r: Rect2, age: float) -> bool:
 	ci.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 	if kind == "cork":
 		_clay_lip(ci, cx, r.position.y, w)
+	if RegionsMore.plugged():   # a cork that slides into the neck: the glass lip goes back in front of it
+		RegionsMore.img_neck_front(ci, cx, r.position.y, w, 1.0)
 	var gt := (age - Art.CAP_TOTAL - 0.12) / 0.42
 	if gt > 0.0 and gt < 1.0:
 		Art.glow(ci, Vector2(cx - w * 0.5 + gt * w, yb - w * 0.12), w * 0.35, Color.WHITE, 0.55 * sin(gt * PI))
@@ -1005,6 +1007,10 @@ static func lock_art(ci: CanvasItem, w: float, a: float) -> bool:
 		cap_shape(ci, kind, 0.0, w * 0.055, w, 0.0, a)
 		if a >= 1.0:
 			_clay_lip(ci, 0.0, -w * 0.02, w)
+		return true
+	if RegionsMore.plugged():   # same seat as the finished lid, pushed into the neck (origin is 0.02 w below the jar top)
+		cap_shape(ci, kind, 0.0, w * 0.08, w, 0.0, a)
+		RegionsMore.img_neck_front(ci, 0.0, -w * 0.02, w, a)
 		return true
 	cap_shape(ci, kind, 0.0, w * 0.14, w, 0.0, a)
 	return true
