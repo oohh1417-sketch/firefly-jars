@@ -165,6 +165,9 @@ var stuck_retry_btn: Button
 var _rescue := ""              # "" (not used yet), "carrying" or "done"
 var _stuck_key := ""
 var _stuck_was := false
+var _stuck_ok := false   # the player chose "Keep playing" on a dead end: only a board with no pour at all stops them now
+var stuck_title: Label
+var stuck_keep_btn: Button
 
 func _ready() -> void:
 	Art.jar_skin = Save.jar_skin
@@ -1457,6 +1460,7 @@ func _load_state(new_state: Dictionary, fly_in: bool) -> void:
 		_rescue = "done"
 		_add_jar(new_state)
 	_stuck_key = ""
+	_stuck_ok = false
 	if stuck_layer:
 		stuck_layer.hide()
 	_used_hint = false
@@ -1717,6 +1721,7 @@ func _undo() -> void:
 	moves = maxi(0, moves - 1)   # undo gives the move back
 	var h: Dictionary = history.pop_back()
 	state = h.snap
+	_stuck_ok = false
 	board.replace_state(state)
 	if board.corks.has(h.b) and not Puzzle.is_jar_done(state.jars[h.b]):
 		board.remove_cork(h.b)
@@ -2035,6 +2040,8 @@ func _is_stuck() -> bool:
 	if won or mode == "practice" or not tut.is_empty() or board.carrying() or board.extra_state == "repairing" or _out_of_moves():
 		return false
 	var k := Puzzle._key(state)
+	if _stuck_ok:
+		return not Puzzle.any_pours(state)
 	if k == _stuck_key:
 		return _stuck_was
 	# the full dead-end search runs on a background thread after each pour (_check_stuck);
@@ -2077,7 +2084,14 @@ func _show_stuck() -> void:
 		return
 	var can := _rescue == ""
 	var life := _stuck_costs_life()
-	if can:
+	# pours may still be possible: then it's a dead end (they only go round in circles), not "no moves",
+	# and the player can close the card and keep pouring (Hatem: it looked like the game forced a loss)
+	var circles := Puzzle.any_pours(state)
+	stuck_title.text = tr("Dead end") if circles else tr("No moves left")
+	stuck_keep_btn.visible = circles
+	if circles:
+		stuck_text.text = tr("You can still pour, but every pour left only goes round in circles, so this level can't be finished from here. Watch a short video and two helpers will bring you an empty jar, or keep playing.") if can else tr("You can still pour, but every pour left only goes round in circles. You've already had this level's extra jar: undo a move, start again, or keep playing.")
+	elif can:
 		stuck_text.text = tr("Watch a short video and two helpers will bring you an empty jar. Or try the level again (−1 heart).") if life else tr("Watch a short video and two helpers will bring you an empty jar. Or start the level again.")
 	else:
 		stuck_text.text = tr("You've already had this level's extra jar. Undo a move or start again.")
@@ -2097,7 +2111,8 @@ func _show_stuck() -> void:
 func _build_stuck() -> void:
 	stuck_layer = _overlay()
 	var box := _card(stuck_layer, 620)
-	box.add_child(_label("No moves left", 60, GOLD, LOGO_FONT))
+	stuck_title = _label("No moves left", 60, GOLD, LOGO_FONT)
+	box.add_child(stuck_title)
 	stuck_text = _label("", 32, INK)
 	stuck_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	stuck_text.custom_minimum_size = Vector2(520, 0)
@@ -2133,6 +2148,10 @@ func _build_stuck() -> void:
 		Analytics.log_event("level_fail", {"level": play_lv, "mode": mode, "moves": moves, "why": "stuck"})
 		_load_state(Puzzle.copy(start_state), true))
 	box.add_child(stuck_retry_btn)
+	stuck_keep_btn = _ghost_btn("Keep playing", func():
+		stuck_layer.hide()
+		_stuck_ok = true)
+	box.add_child(stuck_keep_btn)
 	stuck_layer.hide()
 
 ## The world's two helpers carry one more empty jar down to the shelf (this level only; kept on restart).
@@ -2146,6 +2165,7 @@ func _grant_rescue(via: String) -> void:
 		_add_jar(h.snap)
 	_hint_plan = {}
 	_stuck_key = ""
+	_stuck_ok = false
 	board.start_rescue()
 	var round_id := _round
 	get_tree().create_timer(board.RESCUE_IN - 0.12).timeout.connect(func():

@@ -70,6 +70,7 @@ func _ready():
 	if not main.stuck_coin_btn.disabled: bad.append("coin button on with 0 coins")
 	if main.stuck_undo_btn.visible: bad.append("undo shown with no history")
 	if main.stuck_retry_btn.text != "Restart": bad.append("retry text " + main.stuck_retry_btn.text)
+	if main.stuck_title.text != "No moves left" or main.stuck_keep_btn.visible: bad.append("no-pours card should say No moves left, without Keep playing")
 	await _shot("stuck_card")
 	main.stuck_ad_btn.pressed.emit()   # test builds: the video "plays" at once
 	if main._rescue != "carrying": bad.append("rescue not started " + main._rescue)
@@ -135,6 +136,21 @@ func _ready():
 	await get_tree().create_timer(2.0).timeout
 	print("DEAD jars=", main.state.jars, " stuck_before=", before_dead, " any_pours=", Puzzle.any_pours(main.state), " dead=", Puzzle.dead_end(main.state))
 	if Puzzle.any_pours(main.state) and Puzzle.dead_end(main.state) and not main.stuck_layer.visible: bad.append("dead end with pours left: no card")
+	# with pours left the card says "Dead end" (not "No moves left") and lets the player keep pouring
+	if main.stuck_title.text != "Dead end": bad.append("dead-end title " + main.stuck_title.text)
+	if not main.stuck_keep_btn.visible: bad.append("no Keep playing on a dead end")
+	await _shot("stuck_dead_end")
+	main.stuck_keep_btn.pressed.emit()
+	if main.stuck_layer.visible: bad.append("Keep playing left the card open")
+	var pours_before: int = main.moves
+	var mv: Array = []
+	for i in main.state.jars.size():
+		for j in main.state.jars.size():
+			if mv.is_empty() and not Puzzle.is_jar_done(main.state.jars[i]) and Puzzle.can_pour(main.state, i, j): mv = [i, j]
+	main._on_jar_tapped(mv[0]); main._on_jar_tapped(mv[1])
+	await get_tree().create_timer(2.0).timeout
+	if main.stuck_layer.visible: bad.append("card came back after Keep playing")
+	if main.moves == pours_before: bad.append("could not pour after Keep playing")
 	main.stuck_layer.hide()
 	# 6) Arabic card
 	await get_tree().create_timer(2.0).timeout
