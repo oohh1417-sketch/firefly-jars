@@ -17,12 +17,14 @@ const NAMES := ["carnival", "rainy", "clockwork", "volcano"]
 const PAINT := {
 	"carnival": {"top": 0.24, "bot": 0.15, "rim": true, "lid_w": 0.78, "seat": 0.08, "flag": true, "floor": 0.16, "deco": true, "glass": 1.4,
 		"ribbon": Rect2(101.0 * 320.0 / 705.0, 113.0 * 320.0 / 705.0, 537.0 * 320.0 / 705.0, 187.0 * 320.0 / 705.0)},
-	"reef": {"top": 0.24, "bot": 0.29, "rim": false, "lid_w": 0.8313, "seat": 0.1072, "closed": 150, "flag": false, "floor": 0.3, "deco": false, "glass": 1.8,
+	"reef": {"top": 0.24, "bot": 0.29, "rim": false, "lid_w": 0.8313, "seat": 0.1072, "closed": 150, "flag": false, "floor": 0.42, "ceil": 0.36, "deco": false, "glass": 1.8,
 		"ribbon": Rect2(57.1, 65.0, 224.2, 74.4), "pearl": true},
-	"pirate": {"top": 0.45, "bot": 0.16, "rim": false, "lid_w": 0.3625, "seat": 0.98, "plug": [36, 150], "closed": 150, "flag": false, "floor": 0.22, "ceil": 0.45, "deco": false, "glass": 1.8,
+	"pirate": {"top": 0.45, "bot": 0.16, "rim": false, "lid_w": 0.3625, "seat": 0.98, "plug": [36, 150], "closed": 150, "flag": false, "floor": 0.29, "ceil": 0.45, "deco": false, "glass": 1.8,
 		"ribbon": Rect2(0, 0, 320, 581), "fly": [1]},   # the "ribbon" is the bottle's own rope from Hatem's white-rope picture; the lid is the full cork, mostly hidden in the neck
-	"beach": {"top": 0.3, "bot": 0.18, "rim": false, "lid_w": 0.7127, "seat": 0.075, "closed": 150, "flag": false, "floor": 0.27, "ceil": 0.4, "deco": false, "glass": 1.6,
+	"beach": {"top": 0.3, "bot": 0.18, "rim": false, "lid_w": 0.7127, "seat": 0.075, "closed": 150, "flag": false, "floor": 0.3, "ceil": 0.4, "deco": false, "glass": 1.6,
 		"ribbon": Rect2(0, 0, 320, 576), "fly": [1]},   # the seal swims in (pose 1) instead of stepping
+	"sunpetal": {"top": 0.3, "bot": 0.2, "rim": false, "lid_w": 0.9034, "seat": 0.2727, "closed": 150, "flag": false, "floor": 0.38, "ceil": 0.42, "deco": false, "glass": 1.6,
+		"ribbon": Rect2(0, 0, 320, 576), "fly": [1]},   # the bee flies in (pose 1) instead of stepping
 }
 static func paint() -> Dictionary:
 	return PAINT.get(Regions.cur().name, PAINT.carnival)
@@ -57,6 +59,9 @@ static func img_neck_front(ci: CanvasItem, cx: float, top: float, w: float, a: f
 	var rows: Array = paint().plug
 	var s := w / 320.0
 	ci.draw_texture_rect_region(tex(Regions.cur().img + "jar_front.png"), Rect2(cx - w * 0.5, top + rows[0] * s, w, (rows[1] - rows[0]) * s), Rect2(0, rows[0], 320, rows[1] - rows[0]), Color(1, 1, 1, a))
+
+## Painted items' size per item radius (picture width, height).
+const ITEM_SZ := {"sunpetal": Vector2(1.75, 1.75 * 287.0 / 300.0)}
 
 static var _tex := {}
 ## The closed jar (jar_closed.png): the world's jar drawn with its lid on, cut off below the neck
@@ -194,6 +199,9 @@ static func img_live(ci: CanvasItem, base: String, W: float, H: float, t: float)
 		return
 	if base.ends_with("/beach/"):
 		_live_beach(ci, base, W, H, t)
+		return
+	if base.ends_with("/sunpetal/"):
+		_live_sun(ci, base, W, H, t)
 		return
 	var c := _cover(W, H)
 	var s: float = c[0]
@@ -561,6 +569,9 @@ static func img_shelf(ci: CanvasItem, x: float, y: float, w: float, h: float) ->
 		return
 	if Regions.cur().name == "beach":
 		_shelf_beach(ci, base, x, y, w, h)
+		return
+	if Regions.cur().name == "sunpetal":
+		_shelf_sun(ci, base, x, y, w, h)
 		return
 	var k := h * 1.8 / 158.0
 	var top := y - 14.0 * k   # the plank's top face is where the jars stand
@@ -1296,6 +1307,55 @@ static func _shelf_beach(ci: CanvasItem, base: String, x: float, y: float, w: fl
 	ci.draw_texture_rect_region(t, Rect2(x, top, E * k, hh), Rect2(0, 0, E, 145))
 	ci.draw_texture_rect_region(t, Rect2(x + E * k - 0.5, top, mid + 1.0, hh), Rect2(E, 0, 1100.0 - E * 2.0, 145))
 	ci.draw_texture_rect_region(t, Rect2(x + w - E * k, top, E * k, hh), Rect2(1100.0 - E, 0, E, 145))
+
+# ---------- Sunpetal Meadow painted art (res://art/sunpetal/) ----------
+## A butterfly flutters across the meadow, a ladybug buzzes past on a wavy path and dandelion seeds
+## drift slowly down the wind.
+static func _live_sun(ci: CanvasItem, base: String, W: float, H: float, t: float) -> void:
+	var c := _cover(W, H)
+	var s: float = c[0]
+	var sd := tex(base + "seed.png")
+	for i in 3:   # seeds: from the left, drifting right and slowly down, turning a little
+		var u := fmod(t * (0.022 + i * 0.006) + i * 0.37, 1.3) - 0.15
+		var sw := (48.0 - i * 9.0) * s
+		var p := Vector2(u * W, H * (0.22 + i * 0.2) + u * H * 0.12 + sin(t * 0.9 + i * 2.0) * 18.0 * s)
+		ci.draw_set_transform(p, sin(t * 0.8 + i) * 0.35, Vector2.ONE)
+		ci.draw_texture_rect(sd, Rect2(-sw * 0.5, -sw * 0.6, sw, sw * sd.get_size().y / sd.get_size().x), false, Color(1, 1, 1, 0.9))
+	# the butterfly: right to left across the middle, wings opening and closing
+	var bf := tex(base + "butterfly.png")
+	var ub := fmod(t * 0.03 + 0.2, 1.4) - 0.2
+	var bw := 70.0 * s
+	var bp := Vector2(W - ub * W, H * 0.5 + sin(t * 1.3) * 40.0 * s + sin(t * 3.1) * 8.0 * s)
+	var flap := 0.35 + 0.65 * absf(cos(t * 9.0))
+	ci.draw_set_transform(bp, sin(t * 1.3) * 0.15, Vector2(flap, 1.0))
+	ci.draw_texture_rect(bf, Rect2(-bw * 0.5, -bw * 0.4, bw, bw * bf.get_size().y / bf.get_size().x), false)
+	# the ladybug: left to right higher up, buzzing
+	var lb := tex(base + "ladybug.png")
+	var ul := fmod(t * 0.045 + 0.7, 1.5) - 0.25
+	var lw := 52.0 * s
+	var lp := Vector2(ul * W, H * 0.3 + sin(t * 2.0) * 30.0 * s)
+	ci.draw_set_transform(lp, sin(t * 2.0 + 1.0) * 0.12, Vector2(1.0, 1.0 + sin(t * 40.0) * 0.06))
+	ci.draw_texture_rect(lb, Rect2(-lw * 0.5, -lw * 0.3, lw, lw * lb.get_size().y / lb.get_size().x), false)
+	ci.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+
+## The mossy plank on two flower pots (shelf.png, 1100 x 108): the plank's top face is rows 30..40,
+## the pots and flowers at both ends keep their shape and the middle of the plank stretches.
+static func _shelf_sun(ci: CanvasItem, base: String, x: float, y: float, w: float, h: float) -> void:
+	var k := h * 1.3 / 72.0
+	var top := y - 36.0 * k
+	var sd := tex(base + "shadow.png")
+	var sw := w * 0.98
+	ci.draw_texture_rect(sd, Rect2(x + (w - sw) * 0.5, top + 52.0 * k, sw, sw * 52.0 / 1100.0), false, Color(1, 1, 1, 0.7))
+	var t := tex(base + "shelf.png")
+	var E := 240.0
+	var hh := 108.0 * k
+	var mid := w - E * 2.0 * k
+	if mid <= 0.0:
+		ci.draw_texture_rect(t, Rect2(x, top, w, hh), false)
+		return
+	ci.draw_texture_rect_region(t, Rect2(x, top, E * k, hh), Rect2(0, 0, E, 108))
+	ci.draw_texture_rect_region(t, Rect2(x + E * k - 0.5, top, mid + 1.0, hh), Rect2(E, 0, 1100.0 - E * 2.0, 108))
+	ci.draw_texture_rect_region(t, Rect2(x + w - E * k, top, E * k, hh), Rect2(1100.0 - E, 0, E, 108))
 
 ## A soft shadow under a painted jar's foot, so it sits on its shelf instead of floating in front of it.
 static func img_contact_shadow(ci: CanvasItem, r: Rect2) -> void:
