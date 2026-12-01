@@ -1040,28 +1040,36 @@ const REEF_BUBBLES := [[0.08, 0.05, 0.0, 9], [0.2, 0.035, 0.4, 6], [0.33, 0.045,
 static func _live_reef(ci: CanvasItem, base: String, W: float, H: float, t: float) -> void:
 	var k: float = minf(W, H) / 400.0
 	var ff := tex(base + "fish_far.png")
-	for i in 3:
+	for i in 3:   # far fish swim in from one edge, head first, cross the scene and leave by the other
 		var dir := 1.0 if i % 2 == 0 else -1.0
-		var u := fmod(t * (0.022 + i * 0.007) + i * 0.41, 1.4) - 0.2
+		var u := fmod(t * (0.03 + i * 0.008) + i * 0.47, 1.5) - 0.25
 		var fx := u * W if dir > 0 else W - u * W
 		var fy := H * (0.2 + i * 0.13) + sin(t * 0.9 + i * 2.0) * 8.0 * k
 		var fw := (46.0 - i * 8.0) * k
 		var fs := Vector2(fw, fw * 115.0 / 200.0)
-		ci.draw_set_transform(Vector2(fx, fy), sin(t * 2.0 + i) * 0.05, Vector2(dir, 1.0))
+		# fish_far.png faces left: mirror it when it swims right
+		ci.draw_set_transform(Vector2(fx, fy), sin(t * 2.0 + i) * 0.05, Vector2(-dir, 1.0))
 		ci.draw_texture_rect(ff, Rect2(-fs * 0.5, fs), false, Color(1, 1, 1, 0.55 - i * 0.08))
 	ci.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 	var sw := tex(base + "seaweed.png")
-	for side in [0, 1]:
+	for side in [0, 1]:   # one smooth bending strip, so the sway never looks cut into pieces
 		var sh := H * 0.24
 		var swd := sh * 121.0 / 500.0
 		var x0: float = W * (0.035 if side == 0 else 0.965) - swd * 0.5
-		var n := 10
-		for j in n:   # slices from the root up: the higher, the further it sways
+		var n := 24
+		var offs: Array = []
+		for j in n + 1:
+			var up := 1.0 - float(j) / n
+			offs.append(sin(t * 1.1 + side * 2.0 + up * 2.2) * swd * 0.32 * up * up)
+		for j in n:
 			var v0 := float(j) / n
 			var v1 := float(j + 1) / n
-			var up := 1.0 - (v0 + v1) * 0.5
-			var off := sin(t * 1.1 + side * 2.0 + up * 2.2) * swd * 0.32 * up * up
-			ci.draw_texture_rect_region(sw, Rect2(x0 + off, H - sh * (1.0 - v0) - 0.5, swd, sh * (v1 - v0) + 1.0), Rect2(0, 500.0 * v0, 121, 500.0 * (v1 - v0)))
+			var y0 := H - sh * (1.0 - v0)
+			var y1 := H - sh * (1.0 - v1)
+			var o0: float = offs[j]
+			var o1: float = offs[j + 1]
+			ci.draw_polygon(PackedVector2Array([Vector2(x0 + o0, y0), Vector2(x0 + o0 + swd, y0), Vector2(x0 + o1 + swd, y1 + 0.5), Vector2(x0 + o1, y1 + 0.5)]),
+				PackedColorArray([Color.WHITE]), PackedVector2Array([Vector2(0, v0), Vector2(1, v0), Vector2(1, v1), Vector2(0, v1)]), sw)
 	var bt := tex(base + "bubble.png")
 	for b in REEF_BUBBLES:
 		var u: float = fmod(b[2] + t * b[1], 1.0)

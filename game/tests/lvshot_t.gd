@@ -10,7 +10,7 @@ func _ready():
 	main.menu_layer.hide()
 	if OS.get_environment("SKIN") != "": Art.jar_skin = OS.get_environment("SKIN")
 	main._start_level()
-	await get_tree().create_timer(3.0).timeout
+	await get_tree().create_timer(float(OS.get_environment("HOLD")) if OS.get_environment("HOLD") != "" else 3.0).timeout
 	await RenderingServer.frame_post_draw
 	get_viewport().get_texture().get_image().save_png(OS.get_environment("OUT"))
 	get_tree().quit()
