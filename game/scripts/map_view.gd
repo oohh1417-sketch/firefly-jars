@@ -204,13 +204,15 @@ func _draw() -> void:
 		var y0: float = band_top(G, i) - scroll
 		if _stars.size() > 40:
 			_stars.clear()
+		# the first chapter reaches below the map's end too, so its scene fills the screen behind the Play button
+		var bh: float = G.band + (maxf(0.0, scroll + H - G.total) + 4.0 if i == 0 else 0.0)
 		draw_set_transform(Vector2(0, y0))
-		Scenes.sky(self, T, W, G.band, false)
+		Scenes.sky(self, T, W, bh, false)
 		for s in ([] if T.has("custom") else _star_list(i, W, G.band)):
 			draw_rect(Rect2(s[0], s[1], s[2] * k_scale, s[2] * k_scale), Color(1, 0.98, 0.9, s[3]))
-		Scenes.live(self, T, W, G.band, t, "sky")
-		Scenes.land(self, T, W, G.band)
-		Scenes.live(self, T, W, G.band, t, "ground")
+		Scenes.live(self, T, W, bh, t, "sky")
+		Scenes.land(self, T, W, bh)
+		Scenes.live(self, T, W, bh, t, "ground")
 		draw_set_transform(Vector2.ZERO)
 		if i > cur_ch:
 			draw_rect(Rect2(0, y0, W, G.band), Color(0.016, 0.024, 0.063, 0.45))

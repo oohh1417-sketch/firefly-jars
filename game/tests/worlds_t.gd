@@ -71,13 +71,15 @@ func _ready():
 			S.level += 1
 			continue
 		for m in path:
+			while main.board.is_busy():   # a tap during a pour is ignored by the game, so wait (slow test machines)
+				await get_tree().process_frame
 			main._on_jar_tapped(m[0])
 			main._on_jar_tapped(m[1])
 			await get_tree().create_timer(0.7).timeout
 		_check(main, "L%d solved" % lv)
 		await get_tree().create_timer(4.0).timeout
 		if S.level != lv + 1:
-			issues.append("L%d did not advance (now %d, win card %s)" % [lv, S.level, main.win_layer.visible])
+			issues.append("L%d did not advance (now %d, win card %s, solved %s)" % [lv, S.level, main.win_layer.visible, Puzzle.is_solved(main.state)])
 			S.level = lv + 1
 		main.win_layer.hide()
 		print("level %d ok (%s, %s)" % [lv, ch.name, want])
