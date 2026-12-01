@@ -77,6 +77,7 @@ func _ready():
 	await _tap_stone(25)
 	main.moves = 3
 	if main._leaving_costs_life(): bad.append("leaving a replay costs a heart")
+	if main._stuck_costs_life(): bad.append("stuck on a replay costs a heart")
 	main._restart()
 	if main.leave_layer and main.leave_layer.visible: bad.append("restart card on replay")
 	main.moves_max = 1; main.moves = 1

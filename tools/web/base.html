@@ -513,6 +513,15 @@ svg.i { width: 1em; height: 1em; display: block; }
     <button class="ghostBtn" id="retryBtn">Try again (−1 heart)</button>
   </div>
 </div>
+<div class="overlay" id="stuck" hidden>
+  <div class="card">
+    <div class="title" style="font-size:44px">No moves left</div>
+    <div class="sub" id="stuckText"></div>
+    <button class="big adBtn" id="stuckAdBtn"></button>
+    <button class="coinBtn" id="stuckCoinBtn"></button>
+    <div class="btnRow"><button class="ghostBtn" id="stuckUndoBtn">Undo</button><button class="ghostBtn" id="stuckRetryBtn"></button></div>
+  </div>
+</div>
 <div class="overlay" id="settings" hidden>
   <div class="card settings">
     <div class="title" style="font-size:44px">Settings</div>
@@ -991,6 +1000,9 @@ function loadState(state, flyIn) {
   busyUntil = 0; won = false; undosLeft = UNDOS_PER_LEVEL; movesMax = moveLimit; $("outMoves").hidden = true;
   // a mended jar stays mended if the level is restarted (a repair cut short counts as done: it was paid for)
   if (extra && extra.state !== "cracked") { extra.state = "fixed"; addJar(state); }
+  // so does the jar the helpers brought when the player was stuck
+  if (rescue) { rescue = "done"; rescueFx = null; addJar(state); }
+  $("stuck").hidden = true; stuckKey = "";
   S = state; history = []; moves = 0; selected = -1; hint = null; winMode = null; corks = {}; lidsOff = {}; events = []; usedHint = false;
   layout();
   flies = S.jars.map((jar, i) => jar.map((c, s) => {
@@ -2083,7 +2095,7 @@ function draw() {
   ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, cv.width, cv.height); ctx.setTransform(DPR, 0, 0, DPR, OX * DPR, OY * DPR);
   if (!rects.length) return;
   const R = radius();
-  const shaken = S.jars.map((_, i) => { const r = { ...rects[i] }; if (shake && shake.i === i) { const left = 1 - (now - shake.start) / 380; if (left > 0) r.x += Math.sin(now / 15) * 7 * left; else shake = null; } return r; });
+  const shaken = S.jars.map((_, i) => { const r = { ...rects[i] }; if (rescueFx && rescueFx.i === i) { const o = rescueOffset(r); r.x += o[0]; r.y += o[1]; } if (shake && shake.i === i) { const left = 1 - (now - shake.start) / 380; if (left > 0) r.x += Math.sin(now / 15) * 7 * left; else shake = null; } return r; });
   shelves.forEach(sh => paintShelf(ctx, sh));
   // a jar that just clicked shut wobbles a little on its base
   const wob = (i, fn) => { const a = corks[i] !== undefined ? capWobble(now - corks[i]) : 0; if (!a) return fn(); const r = shaken[i]; ctx.save(); ctx.translate(r.x + r.w / 2, r.y + r.h); ctx.rotate(a); ctx.translate(-(r.x + r.w / 2), -(r.y + r.h)); fn(); ctx.restore(); };
@@ -2101,7 +2113,7 @@ function draw() {
     ctx.fillStyle = "#ffd93b"; ctx.strokeStyle = "rgba(60,35,0,.6)"; ctx.lineWidth = 2; ctx.beginPath();
     ctx.moveTo(ax - R * .55, ay - R * .5); ctx.lineTo(ax + R * .55, ay - R * .5); ctx.lineTo(ax, ay + R * .2); ctx.closePath(); ctx.fill(); ctx.stroke(); }
   const xi = extraIdx(); if (xi >= 0 && rects[xi]) paintCracked(ctx, rects[xi], mendNow(), R, extra.state === "cracked");
-  paintHelpers();
+  paintHelpers(); paintRescue(shaken);
   for (const p of particles) {
     const a = 1 - p.life / p.max; glow(ctx, p.x, p.y, p.size * 3, p.col, .5 * a);
     ctx.fillStyle = `rgba(255,255,240,${a})`; ctx.fillRect(p.x - p.size / 2, p.y - p.size / 2, p.size, p.size);
@@ -2255,6 +2267,7 @@ function tap(i) {
   if (winMode || now < busyUntil || i < 0 || i >= S.jars.length) return;
   if (tut && i !== tutTarget()) { tut.nudge = now; return; }   // during the tutorial only the jar under the hand responds
   if (outOfMoves()) { showOutOfMoves(); return; }
+  if (isStuck()) { showStuck(); return; }
   hint = null;
   if (S.locks[i] > 0) {
     shakeJar(i); say(S.locks[i] === 1 ? L("This jar opens after 1 more pour") : L("This jar opens after {0} more pours", S.locks[i]));
@@ -2319,6 +2332,7 @@ function doPour(a, b) {
       later(CAP_TOTAL, () => { if (corks[b] === undefined) return; Snd.play("sfx_lock"); sparkle(r.x + r.w / 2, r.y, COLORS[S.jars[b][0]], 26, 1.6, 1.3); buzz(12); });
     }
     if (solved(S)) celebrate();
+    else checkStuck();
   });
   refresh();
 }
@@ -2398,6 +2412,97 @@ $("movesCoinBtn").onclick = () => {
 };
 $("moreMovesBtn").onclick = () => { $("outMoves").hidden = true; showAd("rewarded", () => { Analytics.log("reward_choice", { item: "moves", via: "ad" }); movesMax += 5; say("+5 moves"); refresh(); }); };
 $("retryBtn").onclick = () => { $("outMoves").hidden = true; Snd.start(); if (replaying()) return loadState(copyS(startS), true); loseLife("fail"); if (livesNow() <= 0) { showMenu(); showNoLives(); return; } loadState(copyS(startS), true); };
+
+// ===================== stuck: no moves left =====================
+// When no pour is possible, or every pour only leads round in circles, a card says so. A video (or coins)
+// brings the world's two helpers carrying one more empty jar: once per level, on every level.
+// Restarting is free on normal levels and costs a heart on Hard and Extreme (like any give-up).
+const STUCK_NODES = 700;   // dead-end search size: a real dead end has only a few positions left
+let rescue = "", rescueFx = null, stuckKey = "", stuckWas = false;
+// every pour the player could make (no shortcuts: even "useless" pours count lids down)
+function anyPours(St) { for (let a = 0; a < St.jars.length; a++) { if (!St.jars[a].length || jarDone(St.jars[a])) continue; for (let b = 0; b < St.jars.length; b++) if (canPour(St, a, b)) return true; } return false; }
+// true only when the search sees every reachable position and none is solved
+function deadEnd(start) {
+  if (solved(start)) return false;
+  const seen = new Set([key(start)]), stack = [start]; let nodes = 0;
+  while (stack.length) {
+    const St = stack.pop(); if (++nodes > STUCK_NODES) return false;
+    for (let a = 0; a < St.jars.length; a++) {
+      if (!St.jars[a].length || jarDone(St.jars[a])) continue;
+      for (let b = 0; b < St.jars.length; b++) {
+        if (!canPour(St, a, b)) continue;
+        const nx = copyS(St); pour(nx, a, b); if (solved(nx)) return false;
+        const k = key(nx); if (!seen.has(k)) { seen.add(k); stack.push(nx); }
+      }
+    }
+  }
+  return true;
+}
+function isStuck() {
+  if (won || winMode || tut || mode === "practice" || rescueFx || (extra && extra.state === "repairing") || outOfMoves()) return false;
+  const k = key(S); if (k === stuckKey) return stuckWas;
+  stuckKey = k; stuckWas = !anyPours(S) || deadEnd(S); return stuckWas;
+}
+function checkStuck() { later(450, () => { if (isStuck() && now >= busyUntil - 50) showStuck(); }); }
+const stuckCostsLife = () => mode === "level" && isHard(playLv) && !replaying() && moves > 0;
+function showStuck() {
+  if (!$("stuck").hidden || !$("outMoves").hidden || !$("tip").hidden) return;   // a tip open: the next tap shows it
+  const can = !rescue, life = stuckCostsLife();
+  $("stuckText").textContent = can ? L(life ? "Watch a short video and two helpers will bring you an empty jar. Or try the level again (−1 heart)." : "Watch a short video and two helpers will bring you an empty jar. Or start the level again.")
+    : L("You've already had this level's extra jar. Undo a move or start again.");
+  $("stuckAdBtn").hidden = $("stuckCoinBtn").hidden = !can;
+  $("stuckAdBtn").innerHTML = `${ICONS.play} ${L("Video: +1 jar")}`;
+  setCoinBtn($("stuckCoinBtn"), PRICE.jar, "+1 jar for {0}");
+  $("stuckUndoBtn").hidden = !history.length;
+  $("stuckRetryBtn").textContent = L(life ? "Try again (−1 heart)" : "Restart");
+  $("stuck").hidden = false; Snd.play("sfx_nope"); selected = -1; hint = null;
+  Analytics.log("level_stuck", { level: playLv, mode, moves, rescue_left: can });
+}
+function grantRescue(via) {
+  if (rescue || won) return;
+  Analytics.log("reward_choice", { item: "rescue_jar", via });
+  rescue = "carrying"; addJar(S); flies.push([]); for (const h of history) addJar(h.snap);
+  hintPlan = null; hint = null; selected = -1; stuckKey = ""; layout();
+  rescueFx = { t0: now, i: S.jars.length - 1 }; busyUntil = Math.max(busyUntil, now + RESCUE_IN + 150);
+  Snd.play("sfx_whoosh", 1.3, .5); later(RESCUE_IN - 120, () => Snd.play("sfx_repair", 1.1, .7));
+  later(RESCUE_IN, () => {
+    const r = rects[S.jars.length - 1]; if (r) { sparkle(r.x + r.w / 2, r.y + r.h * .6, helperCol(), 30, 1.5, 1.3); glowFlash = { at: now, r }; }
+    if (rescue === "carrying") rescue = "done"; Snd.play("sfx_jar_done", 1.25, .6); buzz(15); say("Your helpers brought a jar!"); refresh();
+  });
+  refresh();
+}
+$("stuckAdBtn").onclick = () => { $("stuck").hidden = true; showAd("rewarded", () => grantRescue("ad")); };
+$("stuckCoinBtn").onclick = () => { if (!spendCoins(PRICE.jar, "rescue_jar")) return; $("stuck").hidden = true; Snd.play("sfx_coin"); grantRescue("coins"); };
+$("stuckUndoBtn").onclick = () => { $("stuck").hidden = true; $("undoBtn").onclick(); };
+$("stuckRetryBtn").onclick = () => {
+  $("stuck").hidden = true; Snd.start();
+  if (stuckCostsLife()) { loseLife("stuck"); if (livesNow() <= 0) { showMenu(); showNoLives(); return; } }
+  Analytics.log("level_fail", { level: playLv, mode, moves, why: "stuck" });
+  loadState(copyS(startS), true);
+};
+// the empty jar floats down from the sky, held by the two helpers, then they fly away
+const RESCUE_IN = 1400, RESCUE_OUT = 800;
+function rescueOffset(r) {
+  const t = now - rescueFx.t0; if (t >= RESCUE_IN) return [0, 0];
+  const e = smooth(t / RESCUE_IN), drop = r.y + r.h + 60;
+  return [Math.sin(t / 210) * r.w * .25 * (1 - e), -drop * (1 - e)];
+}
+function paintRescue(shaken) {
+  if (!rescueFx) return;
+  const t = now - rescueFx.t0, r = shaken[rescueFx.i], R = radius();
+  if (!r || t > RESCUE_IN + RESCUE_OUT) { rescueFx = null; return; }
+  if (Math.floor(t / 260) !== rescueFx.tw) { rescueFx.tw = Math.floor(t / 260); if (t < RESCUE_IN) twinkle(.5); }
+  for (let k = 0; k < 2; k++) {
+    const side = k ? 1 : -1, hold = [r.x + r.w / 2 + side * r.w * .72, r.y + r.h * .12 + Math.sin(t / 120 + k) * 3];
+    let x = hold[0], y = hold[1], left = !k;
+    if (t > RESCUE_IN) { const e = smooth((t - RESCUE_IN) / RESCUE_OUT), away = [k ? W + 60 : -60, -90]; x += (away[0] - x) * e; y += (away[1] - y) * e; left = !!k; }
+    if (particles.length < 260 && Math.random() < helperTrail()) particles.push({ x, y, vx: (Math.random() - .5) * 30, vy: (Math.random() - .5) * 30 + 15, life: 0, max: .6, col: helperCol(), size: 2 });
+    // a little glowing thread from each helper to the jar's rim while they carry it
+    if (t < RESCUE_IN) { ctx.strokeStyle = "rgba(255,240,170,.55)"; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(r.x + r.w / 2 + side * r.w * .42, r.y + r.w * .1); ctx.stroke(); }
+    paintHelper(ctx, x, y, R * helperSize(), t / 30 + k * 2, left);
+  }
+}
+
 // Fewest pours that solve the puzzle (A* search), as a list of moves. The estimate counts color changes
 // inside jars; one pour fixes at most one, so the answer is exact. null if not found within `limit` positions.
 function shortestPath(start, limit = 40000, weight = 1) {
@@ -2918,7 +3023,7 @@ checkTrophies(true);
 const CRACK_FROM = 3, FLY_IN = 800, MEND = 1300, FLY_OUT = 800;
 let extra = null;      // { state: "cracked" | "repairing" | "fixed", t0, token }
 let repairFx = null;   // { t0, i }: the helpers' flight, drawn until they have flown away
-function resetExtra() { extra = (mode === "level" && playLv >= CRACK_FROM) || mode === "daily" ? { state: "cracked", t0: 0, token: Math.random() } : null; repairFx = null; }
+function resetExtra() { rescue = ""; rescueFx = null; extra = (mode === "level" && playLv >= CRACK_FROM) || mode === "daily" ? { state: "cracked", t0: 0, token: Math.random() } : null; repairFx = null; }
 function extraIdx() { return extra && extra.state !== "fixed" ? S.jars.length : -1; }
 function addJar(St) { St.jars.push([]); St.only.push(-1); St.locks.push(0); }
 function extraTap() {
