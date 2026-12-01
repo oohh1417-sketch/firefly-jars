@@ -58,6 +58,12 @@ const CRACKS := [[Vector2(.62, .2), Vector2(.53, .33), Vector2(.6, .42), Vector2
 	[Vector2(.53, .33), Vector2(.38, .39), Vector2(.29, .36)], [Vector2(.47, .55), Vector2(.66, .6), Vector2(.74, .71)],
 	[Vector2(.24, .68), Vector2(.33, .75), Vector2(.27, .86)]]
 const HELPER_GOLD := Color("#fff0a0")
+# The rescue jar: when the player is stuck, the world's two helpers carry one more empty jar down from the sky.
+var rescue_i := -1             # index of the jar being carried in (-1 = none)
+var _rescue_t0 := -100.0
+var _rescue_tw := -1
+const RESCUE_IN := 1.4
+const RESCUE_OUT := 0.8
 
 ## Speed: the shelves sit on their own layer behind the jars and are painted only when they
 ## change (new layout or new world). Only the worlds whose shelves move (the glowing mushroom,
@@ -99,6 +105,7 @@ func set_state(new_state: Dictionary, fly_in: bool) -> void:
 	lids_off = {}
 	win_time = -1.0
 	_repair_t0 = -100.0
+	rescue_i = -1
 	_layout()
 	flies = []
 	for i in jars.size():
@@ -221,6 +228,36 @@ func repair_done() -> void:
 	_flash_t = _now
 	var r := _rects[jars.size() - 1]
 	sparkle(r.get_center(), Regions.helper_col(), 30, 1.5, 1.3)
+
+## main.gd has added the new empty jar (the last real jar): it floats down, held by the helpers.
+func start_rescue() -> void:
+	while flies.size() < jars.size():
+		flies.append([])
+	_layout()
+	rescue_i = jars.size() - 1
+	_rescue_t0 = _now
+	_rescue_tw = -1
+	selected = -1
+	hint_move = []
+	_busy_until = max(_busy_until, _now + RESCUE_IN + 0.15)
+	Sound.play("whoosh", 1.3, -6.0)
+
+func rescue_landed() -> void:
+	if rescue_i < 0 or rescue_i >= _rects.size():
+		return
+	_flash_t = _now
+	var r := _rects[rescue_i]
+	sparkle(r.get_center() + Vector2(0, r.size.y * 0.1), Regions.helper_col(), 30, 1.5, 1.3)
+
+func carrying() -> bool:
+	return rescue_i >= 0 and _now - _rescue_t0 < RESCUE_IN
+
+func _rescue_offset(r: Rect2) -> Vector2:
+	var t := _now - _rescue_t0
+	if t >= RESCUE_IN:
+		return Vector2.ZERO
+	var e := smoothstep(0.0, 1.0, t / RESCUE_IN)
+	return Vector2(sin(t / 0.21) * r.size.x * 0.25 * (1.0 - e), -(r.end.y + 60.0) * (1.0 - e))
 
 func mend_amount() -> float:
 	if extra_state != "repairing":
@@ -453,6 +490,8 @@ func _process(delta: float) -> void:
 
 func _jar_rect(i: int) -> Rect2:
 	var rect := _rects[i]
+	if i == rescue_i:
+		rect.position += _rescue_offset(rect)
 	rect.position.x += _cap_wobble(i) * rect.size.x
 	if i == _shake_jar:
 		var left := 1.0 - (_now - _shake_start) / 0.38
@@ -501,6 +540,7 @@ func _draw() -> void:
 		tri.append(tri[0])
 		draw_polyline(tri, Color(0.24, 0.14, 0, 0.6), 2.0, true)
 	_draw_helpers(rad)
+	_draw_rescue(rad)
 	for p in _particles:
 		var a: float = 1.0 - p.life / p.max
 		if not p.has("rot"):
@@ -582,6 +622,33 @@ func _draw_helpers(rad: float) -> void:
 			var c: Array = CRACKS[randi() % CRACKS.size()]
 			sparkle(r.position + c[randi() % c.size()] * r.size, Regions.helper_col(), 3, 0.5)
 		_draw_helper(p, rad * Regions.helper_size(), t / 0.03 + k * 2.0, p.x < prev.x)
+
+## The two helpers hold the rescue jar by its rim on the way down, then fly off.
+func _draw_rescue(rad: float) -> void:
+	if rescue_i < 0 or rescue_i >= _rects.size():
+		return
+	var t := _now - _rescue_t0
+	if t > RESCUE_IN + RESCUE_OUT:
+		return
+	var r := _jar_rect(rescue_i)
+	if int(t / 0.26) != _rescue_tw:
+		_rescue_tw = int(t / 0.26)
+		if t < RESCUE_IN:
+			twinkle(-5.0)
+	for k in 2:
+		var side := 1.0 if k == 1 else -1.0
+		var p := Vector2(r.get_center().x + side * r.size.x * 0.72, r.position.y + r.size.y * 0.12 + sin(t / 0.12 + k) * 3.0)
+		var left := k == 0
+		if t > RESCUE_IN:
+			var away := Vector2(size.x + 60.0 if k == 1 else -60.0, -90.0)
+			p = p.lerp(away, smoothstep(0.0, 1.0, (t - RESCUE_IN) / RESCUE_OUT))
+			left = k == 1
+		else:
+			# a thin glowing thread from each helper to the jar's rim
+			draw_line(p, Vector2(r.get_center().x + side * r.size.x * 0.42, r.position.y + r.size.x * 0.1), Color(1, 0.94, 0.67, 0.55), 3.0, true)
+		if _particles.size() < 260 and randf() < Regions.helper_trail():
+			_particles.append({"p": p, "v": Vector2(randf() - 0.5, randf() - 0.5 + 0.5) * 30.0, "life": 0.0, "max": 0.6, "c": Regions.helper_col(), "s": 2.0})
+		_draw_helper(p, rad * Regions.helper_size(), t / 0.03 + k * 2.0, left)
 
 func _draw_helper(p: Vector2, r: float, flap: float, left: bool) -> void:
 	if Regions.helper(self, p, r, flap, left):

@@ -151,6 +151,16 @@ var skins_action: Button
 var side_skins: Button
 var privacy_choices_btn: Button
 var _extra_token := 0
+# stuck: no moves left. A video (or coins) brings one more empty jar, once per level.
+var stuck_layer: Control
+var stuck_text: Label
+var stuck_ad_btn: Button
+var stuck_coin_btn: Button
+var stuck_undo_btn: Button
+var stuck_retry_btn: Button
+var _rescue := ""              # "" (not used yet), "carrying" or "done"
+var _stuck_key := ""
+var _stuck_was := false
 
 func _ready() -> void:
 	Art.jar_skin = Save.jar_skin
@@ -1280,6 +1290,8 @@ func _show_menu() -> void:
 	_tut_stop()
 	if out_layer:
 		out_layer.hide()
+	if stuck_layer:
+		stuck_layer.hide()
 	_round += 1   # leaving mid-celebration: progress is already saved, skip the card
 	win_layer.hide()
 	map_layer.hide()
@@ -1419,6 +1431,13 @@ func _load_state(new_state: Dictionary, fly_in: bool) -> void:
 		board.extra_state = "fixed"
 		_extra_token += 1
 		_add_jar(new_state)
+	# so does the jar the helpers brought when the player was stuck
+	if _rescue != "":
+		_rescue = "done"
+		_add_jar(new_state)
+	_stuck_key = ""
+	if stuck_layer:
+		stuck_layer.hide()
 	_used_hint = false
 	state = new_state
 	won = false
@@ -1554,6 +1573,9 @@ func _on_jar_tapped(i: int) -> void:
 	if _out_of_moves():
 		_show_out_of_moves()
 		return
+	if _is_stuck():
+		_show_stuck()
+		return
 	_on_jar_tapped_inner(i)
 	_tut_update()
 
@@ -1660,6 +1682,8 @@ func _on_landed(b: int) -> void:
 		Sound.play("jar_done", 1.0, -3.0)
 	if Puzzle.is_solved(state):
 		_on_win()
+	else:
+		_check_stuck()
 
 func _undo() -> void:
 	if history.is_empty() or board.is_busy() or won:
@@ -1701,6 +1725,8 @@ func _on_reward(kind: String) -> void:
 		Analytics.log_event("reward_choice", {"item": kind, "via": "ad"})
 	if kind == "jar":
 		_start_repair()
+	if kind == "rescue":
+		_grant_rescue("ad")
 	if kind == "double":
 		Analytics.log_event("reward_choice", {"item": "double_coins", "via": "ad"})
 		var from := Save.coins
@@ -1967,6 +1993,143 @@ func _show_out_of_moves() -> void:
 		Sound.play("nope")
 		out_layer.show()
 		Analytics.log_event("level_fail", {"level": Save.level, "mode": mode, "moves": moves})
+
+# ---------- stuck: no moves left ----------
+# When no pour is possible, or every pour only goes round in circles, a card says so. A video (or coins)
+# brings the world's two helpers carrying one more empty jar: once per level, on every level.
+# Restarting is free on normal levels and costs a heart on Hard and Extreme (like any give-up).
+
+func _is_stuck() -> bool:
+	if won or mode == "practice" or not tut.is_empty() or board.carrying() or board.extra_state == "repairing" or _out_of_moves():
+		return false
+	var k := Puzzle._key(state)
+	if k == _stuck_key:
+		return _stuck_was
+	# the full dead-end search runs on a background thread after each pour (_check_stuck);
+	# here only the instant check: no pour possible at all
+	return not Puzzle.any_pours(state)
+
+## After each pour: look for a dead end on a background thread (it can take a moment on big
+## levels), then show the card if the player is still looking at that same position.
+func _check_stuck() -> void:
+	if won or mode == "practice" or not tut.is_empty():
+		return
+	var round_id := _round
+	var snap := Puzzle.copy(state)
+	var k := Puzzle._key(snap)
+	var task := [-1]
+	task[0] = WorkerThreadPool.add_task(func():
+		var res := Puzzle.is_stuck(snap)
+		_stuck_result.call_deferred(task, round_id, k, res))
+
+func _stuck_result(task: Array, round_id: int, k: String, res: bool) -> void:
+	WorkerThreadPool.wait_for_task_completion(task[0])   # already finished: this just frees it
+	if round_id != _round or k != Puzzle._key(state):
+		return   # the player moved on meanwhile
+	_stuck_key = k
+	_stuck_was = res
+	if not res:
+		return
+	var wait := 0.45
+	get_tree().create_timer(wait).timeout.connect(func():
+		if round_id == _round and k == Puzzle._key(state) and not board.is_busy() and _is_stuck():
+			_show_stuck())
+
+func _stuck_costs_life() -> bool:
+	return mode == "level" and Puzzle.is_hard(Save.level) and moves > 0
+
+func _show_stuck() -> void:
+	if stuck_layer == null:
+		_build_stuck()
+	if stuck_layer.visible or (out_layer and out_layer.visible) or tip_layer.visible or offer_layer.visible:
+		return
+	var can := _rescue == ""
+	var life := _stuck_costs_life()
+	if can:
+		stuck_text.text = tr("Watch a short video and two helpers will bring you an empty jar. Or try the level again (−1 heart).") if life else tr("Watch a short video and two helpers will bring you an empty jar. Or start the level again.")
+	else:
+		stuck_text.text = tr("You've already had this level's extra jar. Undo a move or start again.")
+	stuck_ad_btn.visible = can
+	stuck_coin_btn.visible = can
+	_set_coin_btn(stuck_coin_btn, PRICE.jar, "+1 jar for {0}")
+	stuck_undo_btn.visible = not history.is_empty()
+	stuck_retry_btn.text = tr("Try again (−1 heart)") if life else tr("Restart")
+	board.selected = -1
+	board.hint_move = []
+	move_child(stuck_layer, -1)
+	stuck_layer.show()
+	_shield_popup(stuck_layer)
+	Sound.play("nope")
+	Analytics.log_event("level_stuck", {"level": Save.level, "mode": mode, "moves": moves, "rescue_left": can})
+
+func _build_stuck() -> void:
+	stuck_layer = _overlay()
+	var box := _card(stuck_layer, 620)
+	box.add_child(_label("No moves left", 60, GOLD, LOGO_FONT))
+	stuck_text = _label("", 32, INK)
+	stuck_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	stuck_text.custom_minimum_size = Vector2(520, 0)
+	box.add_child(stuck_text)
+	stuck_ad_btn = Button.new()
+	stuck_ad_btn.text = "Video: +1 jar"
+	stuck_ad_btn.custom_minimum_size = Vector2(0, 110)
+	stuck_ad_btn.add_theme_font_size_override("font_size", 42)
+	stuck_ad_btn.pressed.connect(func():
+		stuck_layer.hide()
+		_reward_or_say("rescue"))
+	box.add_child(stuck_ad_btn)
+	stuck_coin_btn = _coin_btn("")
+	stuck_coin_btn.pressed.connect(func():
+		if not _spend_coins(PRICE.jar, "rescue_jar"):
+			return
+		stuck_layer.hide()
+		Sound.play("coin")
+		_grant_rescue("coins"))
+	box.add_child(stuck_coin_btn)
+	stuck_undo_btn = _ghost_btn("Undo", func():
+		stuck_layer.hide()
+		_undo())
+	box.add_child(stuck_undo_btn)
+	stuck_retry_btn = _ghost_btn("Restart", func():
+		stuck_layer.hide()
+		if _stuck_costs_life():
+			_lose_life("stuck")
+			if Save.lives_now() <= 0:
+				_show_menu()
+				_show_no_lives()
+				return
+		Analytics.log_event("level_fail", {"level": Save.level, "mode": mode, "moves": moves, "why": "stuck"})
+		_load_state(Puzzle.copy(start_state), true))
+	box.add_child(stuck_retry_btn)
+	stuck_layer.hide()
+
+## The world's two helpers carry one more empty jar down to the shelf (this level only; kept on restart).
+func _grant_rescue(via: String) -> void:
+	if _rescue != "" or won:
+		return
+	Analytics.log_event("reward_choice", {"item": "rescue_jar", "via": via})
+	_rescue = "carrying"
+	_add_jar(state)
+	for h in history:
+		_add_jar(h.snap)
+	_hint_plan = {}
+	_stuck_key = ""
+	board.start_rescue()
+	var round_id := _round
+	get_tree().create_timer(board.RESCUE_IN - 0.12).timeout.connect(func():
+		if round_id == _round:
+			Sound.play("repair", 1.1, -3.0))
+	get_tree().create_timer(board.RESCUE_IN).timeout.connect(func():
+		if round_id != _round:
+			return
+		if _rescue == "carrying":
+			_rescue = "done"
+		board.rescue_landed()
+		Sound.play("jar_done", 1.25, -4.0)
+		Save.buzz(15)
+		_say("Your helpers brought a jar!")
+		_refresh())
+	_refresh()
 
 # ---------- settings ----------
 
@@ -2470,6 +2633,7 @@ func _shield_popup(layer: Control) -> void:
 # helper fireflies to mend it; then it is one more empty jar for this level only.
 
 func _reset_extra() -> void:
+	_rescue = ""
 	_extra_token += 1
 	board.extra_state = "cracked" if (mode == "level" and Save.level >= CRACK_FROM) or mode == "daily" else ""
 
