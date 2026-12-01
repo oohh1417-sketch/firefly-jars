@@ -18,6 +18,8 @@ func _ready():
 		return
 	main.moves_max = 0
 	for m in Puzzle.solve(main.state):
+		while main.board.is_busy():
+			await get_tree().process_frame
 		main._on_jar_tapped(m[0])
 		main._on_jar_tapped(m[1])
 		await get_tree().create_timer(0.8).timeout
