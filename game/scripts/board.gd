@@ -738,6 +738,8 @@ func _draw_jar_back(i: int, r: Rect2) -> void:
 	var jar: Array = jars[i]
 	var only: int = state.only[i]
 	var done := corks.has(i) and not jar.is_empty()
+	if Regions.cur().has("img"):
+		RegionsMore.img_contact_shadow(self, r)
 	if done:
 		Art.glow(self, Vector2(r.get_center().x, r.position.y + r.size.y * 0.55), r.size.y * 0.8, COLORS[jar[0]], 0.22 + 0.06 * sin(_now / 0.3 + i))
 	var tint = null

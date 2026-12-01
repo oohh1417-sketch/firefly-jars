@@ -1074,7 +1074,7 @@ static func _live_reef(ci: CanvasItem, base: String, W: float, H: float, t: floa
 ## their shape and the middle stretches, with the soft shadow below.
 static func _shelf_reef(ci: CanvasItem, base: String, x: float, y: float, w: float, h: float) -> void:
 	var k := h * 1.5 / 90.0
-	var top := y - 20.0 * k   # the jars stand on the sand
+	var top := y - 30.0 * k   # the jars stand in the sand, not on its back edge
 	var sd := tex(base + "shadow.png")
 	var sw := w * 0.98
 	ci.draw_texture_rect(sd, Rect2(x + (w - sw) * 0.5, top + 70.0 * k, sw, sw * 139.0 / 1100.0 * 0.6), false, Color(1, 1, 1, 0.8))
@@ -1199,7 +1199,7 @@ static func _live_pirate(ci: CanvasItem, base: String, W: float, H: float, t: fl
 ## end keep their shape and the middle stretches.
 static func _shelf_pirate(ci: CanvasItem, base: String, x: float, y: float, w: float, h: float) -> void:
 	var k := h * 1.3 / 72.0
-	var top := y - 16.0 * k
+	var top := y - 24.0 * k   # the jars stand on the deck, not on its back edge
 	var sd := tex(base + "shadow.png")
 	var sw := w * 0.98
 	ci.draw_texture_rect(sd, Rect2(x + (w - sw) * 0.5, top + 40.0 * k, sw, sw * 269.0 / 1100.0 * 0.5), false, Color(1, 1, 1, 0.7))
@@ -1213,3 +1213,17 @@ static func _shelf_pirate(ci: CanvasItem, base: String, x: float, y: float, w: f
 	ci.draw_texture_rect_region(t, Rect2(x, top, E * k, hh), Rect2(0, 0, E, 186))
 	ci.draw_texture_rect_region(t, Rect2(x + E * k - 0.5, top, mid + 1.0, hh), Rect2(E, 0, 1100.0 - E * 2.0, 186))
 	ci.draw_texture_rect_region(t, Rect2(x + w - E * k, top, E * k, hh), Rect2(1100.0 - E, 0, E, 186))
+
+## A soft shadow under a painted jar's foot, so it sits on its shelf instead of floating in front of it.
+static func img_contact_shadow(ci: CanvasItem, r: Rect2) -> void:
+	var c := Vector2(r.get_center().x, r.end.y - r.size.x * 0.02)
+	var n := 7
+	for k in n:
+		var f := 1.0 - float(k) / n
+		var rx := r.size.x * (0.36 + 0.16 * f)
+		var ry := r.size.x * (0.05 + 0.05 * f)
+		var pts := PackedVector2Array()
+		for a in 28:
+			var t := TAU * a / 28.0
+			pts.append(c + Vector2(cos(t) * rx, sin(t) * ry))
+		ci.draw_colored_polygon(pts, Color(0.04, 0.09, 0.14, 0.075))
