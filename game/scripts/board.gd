@@ -805,6 +805,8 @@ func _draw_jar_front(i: int, r: Rect2, rad: float) -> void:
 			Art.symbol(self, tp, w * 0.09, only)
 	if done:
 		_draw_cap(r, _now - float(corks[i]))
+		if only >= 0 and Regions.cur().has("img"):
+			RegionsMore.img_ribbon(self, r, COLORS[only])   # the closed-jar picture and the neck glass cover the neck: tie the ribbon on again
 	# lid: wooden cap with the number of pours left; flies off when it opens
 	var lock: int = state.locks[i]
 	var lid_t := -1.0
