@@ -287,18 +287,14 @@ static func _img_bunny(ci: CanvasItem, p: Vector2, r: float, flap: float, left: 
 		ci.draw_texture_rect(fr, Rect2(Vector2(-131.5, -326.0) * k, Vector2(263, 326) * k), false)
 	ci.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
-## The painted satin ribbon (ribbon_front.png, 400 x 155, white, its far side cut away) tied round the jar's neck, tinted c.
-## Fitted to the jar art (320 wide): the band's ends (ribbon x 2 and 368) sit on the neck's sides
-## (jar x 52 and 268) and the front of the band (ribbon y 77) just under the rim lip (jar y 66).
-## Only the front of the band is drawn: its far side would sit behind the rim lip.
-static func img_ribbon(ci: CanvasItem, r: Rect2, c: Color, back := false) -> void:
-	var s := r.size.x / 320.0
-	var k := (268.0 - 52.0) / (368.0 - 2.0) * s
-	var o := r.position + Vector2(52.0 * s - 2.0 * k, 66.0 * s - 77.0 * k)
-	var t := tex(Regions.cur().img + "ribbon_front.png")
-	var y0 := 0.0
-	var y1 := 155.0
-	ci.draw_texture_rect_region(t, Rect2(o + Vector2(0, y0 * k), Vector2(400.0, y1 - y0) * k), Rect2(0, y0, 400, y1 - y0), c)
+## The painted satin ribbon (ribbon_front.png, white), cut from ChatGPT's picture of this same jar
+## with the ribbon tied on, so it sits exactly where it was painted. Tinted to the jar's color c.
+## In the 1254 px source picture the jar spans x 274..979 from y 10, and the ribbon's box starts at
+## (375, 123); the game's jar art is that jar scaled to 320 wide.
+static func img_ribbon(ci: CanvasItem, r: Rect2, c: Color, _back := false) -> void:
+	var k := r.size.x / 705.0
+	var o := r.position + Vector2(375.0 - 274.0, 123.0 - 10.0) * k
+	ci.draw_texture_rect(tex(Regions.cur().img + "ribbon_front.png"), Rect2(o, Vector2(537, 187) * k), false, c)
 
 static func _umbrella(ci: CanvasItem, p: Vector2, r: float, col: Color, flap: float, A: float, ph: float) -> void:
 	ci.draw_set_transform(p, -0.18 + sin(flap * 0.1 + ph) * 0.08, Vector2.ONE)
