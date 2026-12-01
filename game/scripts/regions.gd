@@ -505,6 +505,9 @@ static func shelf(ci: CanvasItem, sh: Rect2) -> bool:
 	var t := _t()
 	var rng := RandomNumberGenerator.new()
 	rng.seed = int(y) + 3
+	if T.has("img"):
+		RegionsMore.img_shelf(ci, x, y, w, h)
+		return true
 	ci.draw_colored_polygon(_ell(Vector2(x + w / 2, y + h * 1.35), w * 0.5, h * 0.45), Color(0, 0, 0, 0.22))
 	match T.name:
 		"reef":   # a coral rock ledge with sand on top

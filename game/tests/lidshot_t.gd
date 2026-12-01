@@ -10,7 +10,12 @@ func _ready():
 	await get_tree().create_timer(4.0).timeout
 	main.menu_layer.hide()
 	main._start_level()
-	await get_tree().create_timer(1.5).timeout
+	if OS.get_environment("NOMOVES") != "":   # just the starting board, with its locked lid
+		await get_tree().create_timer(8.0).timeout
+		await RenderingServer.frame_post_draw
+		get_viewport().get_texture().get_image().save_png(OS.get_environment("OUT") + "/lids0.png")
+		get_tree().quit()
+		return
 	main.moves_max = 0
 	for m in Puzzle.solve(main.state):
 		main._on_jar_tapped(m[0])
@@ -18,7 +23,7 @@ func _ready():
 		await get_tree().create_timer(0.8).timeout
 		if main.board.corks.size() >= 2:
 			break
-	await get_tree().create_timer(2.0).timeout
+	await get_tree().create_timer(3.0).timeout
 	await RenderingServer.frame_post_draw
 	get_viewport().get_texture().get_image().save_png(OS.get_environment("OUT") + "/lids.png")
 	get_tree().quit()

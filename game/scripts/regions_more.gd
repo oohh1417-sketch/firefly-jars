@@ -18,10 +18,9 @@ static func tex(path: String) -> Texture2D:
 static func img_rim_back(ci: CanvasItem, r: Rect2, a: float) -> void:
 	var s := r.size.x / 320.0
 	var c := r.position + Vector2(160, 23) * s
-	ci.draw_set_transform(c, 0.0, Vector2(1.0, 0.12))
-	ci.draw_circle(Vector2.ZERO, 98.0 * s, Color(0.08, 0.2, 0.42, 0.22 * a))
-	ci.draw_circle(Vector2(0, -22.0 * s), 80.0 * s, Color(0.05, 0.14, 0.32, 0.18 * a))
-	ci.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+	# polygons, not draw_set_transform: the board may already be drawing this jar under a transform
+	ci.draw_colored_polygon(_ell(c, 98.0 * s, 11.8 * s), Color(0.08, 0.2, 0.42, 0.22 * a))
+	ci.draw_colored_polygon(_ell(c + Vector2(0, -2.6 * s), 80.0 * s, 9.6 * s), Color(0.05, 0.14, 0.32, 0.18 * a))
 
 static func img_rim_front(ci: CanvasItem, r: Rect2, a: float) -> void:
 	var s := r.size.x / 320.0
@@ -35,9 +34,7 @@ static func img_rim_front(ci: CanvasItem, r: Rect2, a: float) -> void:
 		arc.append(c + Vector2(cos(u) * 104.0, sin(u) * 15.0) * s)
 	ci.draw_polyline(arc, Color(1, 1, 1, 0.55 * a), maxf(1.0, 3.2 * s), true)
 	# a soft shine on the shoulder, like the base has
-	ci.draw_set_transform(r.position + Vector2(92, 74) * s, -0.35, Vector2(1.0, 0.35))
-	ci.draw_circle(Vector2.ZERO, 22.0 * s, Color(1, 1, 1, 0.16 * a))
-	ci.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+	ci.draw_colored_polygon(_ell(r.position + Vector2(92, 74) * s, 22.0 * s, 7.7 * s, -0.35), Color(1, 1, 1, 0.16 * a))
 
 ## Draws the world's painted jar into r. The rim and the bottom keep their shape; the middle stretches.
 static func img_jar(ci: CanvasItem, r: Rect2, layer: String, mod: Color) -> void:
@@ -58,17 +55,23 @@ static func img_jar(ci: CanvasItem, r: Rect2, layer: String, mod: Color) -> void
 const FLAG_AT := Rect2(0.5204, 0.0041, 0.2681, 0.2442)
 
 ## The painted lid, its bottom edge at (cx, yb), with the flag waving in the breeze.
+const LID_W := 0.78
+
+## How far above its seat the painted lid reaches (top of the flag pole), for the lock number above it.
+static func img_lid_height(w: float) -> float:
+	var t := tex(Regions.cur().img + "lid.png")
+	var lw := w * LID_W
+	return lw * t.get_size().y / t.get_size().x - lw * 0.08
+
 static func img_lid(ci: CanvasItem, cx: float, yb: float, w: float, A: float) -> void:
 	var base: String = Regions.cur().img
 	var t := tex(base + "lid.png")
-	var lw := w * 0.84   # the bulb ring just covers the jar rim
+	var lw := w * LID_W   # the bulb ring matches the jar rim
 	var lh := lw * t.get_size().y / t.get_size().x
 	var lr := Rect2(cx - lw * 0.5, yb - lh + lw * 0.08, lw, lh)
 	var mod := Color(1, 1, 1, A)
 	# a soft contact shadow where the lid sits on the rim
-	ci.draw_set_transform(Vector2(cx, yb + lw * 0.05), 0.0, Vector2(1.0, 0.16))
-	ci.draw_circle(Vector2.ZERO, lw * 0.5, Color(0.05, 0.1, 0.25, 0.22 * A))
-	ci.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+	ci.draw_colored_polygon(_ell(Vector2(cx, yb + lw * 0.05), lw * 0.5, lw * 0.08), Color(0.05, 0.1, 0.25, 0.22 * A))
 	ci.draw_texture_rect(t, lr, false, mod)
 	var f := tex(base + "flag.png")
 	var fs := f.get_size()
@@ -202,6 +205,9 @@ static func item(ci: CanvasItem, kind: String, p: Vector2, r: float, col: Color,
 	return true
 
 static func _balloon(ci: CanvasItem, p: Vector2, r: float, col: Color, flap: float, A: float, ph: float) -> void:
+	if Regions.cur().has("img"):
+		_img_balloon(ci, p, r, col, sin(flap * 0.12 + ph) * 0.12, A)
+		return
 	ci.draw_set_transform(p, sin(flap * 0.12 + ph) * 0.12, Vector2.ONE)
 	var ol := Color(0.2, 0.08, 0.12, 0.35 * A)
 	var lw: float = max(1.0, r * 0.07)
@@ -218,6 +224,76 @@ static func _balloon(ci: CanvasItem, p: Vector2, r: float, col: Color, flap: flo
 	_shape(ci, body, _a(col, A), ol, lw)
 	ci.draw_colored_polygon(_ell(Vector2(-r * 0.22, -r * 0.4), r * 0.13, r * 0.22, 0.4, 12), Color(1, 1, 1, 0.55 * A))
 	ci.draw_circle(Vector2(-r * 0.1, -r * 0.62), r * 0.05, Color(1, 1, 1, 0.7 * A))
+
+## The painted white balloon (item.png, 160 x 325, body centered at 80, 88), tinted to the item color.
+## The string is cut short so it does not run into the balloon below.
+static func _img_balloon(ci: CanvasItem, p: Vector2, r: float, col: Color, rot: float, A: float, string := 250.0) -> void:
+	var k := r * 1.3 / 160.0
+	ci.draw_set_transform(p + Vector2(0, -r * 0.12), rot, Vector2.ONE)
+	ci.draw_texture_rect_region(tex(Regions.cur().img + "item.png"), Rect2(Vector2(-80, -88) * k, Vector2(160, string) * k), Rect2(0, 0, 160, string), Color(col.r, col.g, col.b, A))
+	# a little of the white shine back on top of the tint
+	ci.draw_colored_polygon(_ell(Vector2(-r * 0.24, -r * 0.36), r * 0.09, r * 0.17, 0.45, 12), Color(1, 1, 1, 0.5 * A))
+	ci.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+
+## The painted bunny helper. Four poses (pose_1..4, 263 x 326 each, same framing): 1 kicking and
+## 2 waving while holding the balloon string (its top at about 222, 1), 3 a landing squat, 4 cheering.
+## The board sets helper_t (seconds since the helpers set off) so the bunny can follow the story:
+## fly in kicking, land with a bounce, wave and kick while mending, cheer, then wave goodbye.
+static var helper_t := -1.0
+const FLY := [0.8, 1.3, 0.8]   # the board's FLY_IN, MEND, FLY_OUT
+
+static func _img_bunny(ci: CanvasItem, p: Vector2, r: float, flap: float, left: bool) -> void:
+	var base: String = Regions.cur().img
+	var t := helper_t if helper_t >= 0.0 else _t()
+	var pose := 1
+	var hold := true      # holding the balloon string
+	var sq := 1.0 + sin(flap * 0.18) * 0.035
+	var lift := 0.0
+	var m0: float = FLY[0]
+	var m1: float = FLY[0] + FLY[1]
+	if helper_t < 0.0:
+		pose = 1 + int(t / 0.3) % 2
+	elif t < m0:
+		pose = 1
+	elif t < m0 + 0.3:   # landing: a squat that springs back
+		pose = 3
+		hold = false
+		var u := (t - m0) / 0.3
+		sq = 0.86 + 0.14 * u
+	elif t < m1 - 0.45:
+		pose = 1 + int((t - m0) / 0.22) % 2
+	elif t < m1:          # cheering, with a little hop
+		pose = 4
+		hold = false
+		lift = absf(sin((t - m1 + 0.45) / 0.45 * PI * 2.0)) * r * 0.25
+	else:
+		pose = 2
+	var k := r * 2.4 / 326.0
+	var bob := sin(flap * 0.09) * r * 0.08 - lift
+	var pivot := p + Vector2((222.0 - 131.5) * k, (1.0 - 163.0) * k + bob)   # the string's top, in pose 1 and 2
+	Art.glow(ci, p, r * 3.0, Color("#ffe9a8"), 0.35)
+	var bc := pivot + Vector2(r * 0.05, -r * 1.57)   # the balloon's string end meets the paws
+	if not hold:
+		bc += Vector2(sin(t * 3.0) * r * 0.1, -r * 0.2)   # let go for a moment: it bobs just above
+	_img_balloon(ci, bc, r * 0.95, Color("#ff4d5a"), 0.0, 1.0, 325.0)
+	var fr := tex(base + "pose_%d.png" % pose)
+	if hold:
+		var swing := sin(flap * 0.07) * 0.2 + (0.12 if left else -0.12)
+		ci.draw_set_transform(pivot, swing, Vector2(1.0 / sq, sq))
+		ci.draw_texture_rect(fr, Rect2(Vector2(-222.0, -1.0) * k, Vector2(263, 326) * k), false)
+	else:   # standing poses squash from the feet
+		var feet := p + Vector2(0, 163.0 * k + bob)
+		ci.draw_set_transform(feet, 0.0, Vector2(1.0 / sq, sq))
+		ci.draw_texture_rect(fr, Rect2(Vector2(-131.5, -326.0) * k, Vector2(263, 326) * k), false)
+	ci.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+
+## The painted satin ribbon (ribbon.png, 400 x 155, white) tied round the jar's neck, tinted c.
+static func img_ribbon(ci: CanvasItem, r: Rect2, c: Color) -> void:
+	var w := r.size.x
+	var rw := w * 0.9
+	var rh := rw * 155.0 / 400.0 * 1.15
+	var cy := r.position.y + w * 0.21   # the neck, just under the rim
+	ci.draw_texture_rect(tex(Regions.cur().img + "ribbon.png"), Rect2(r.position.x + w * 0.1, cy - rh * 48.0 / 155.0, rw, rh), false, c)
 
 static func _umbrella(ci: CanvasItem, p: Vector2, r: float, col: Color, flap: float, A: float, ph: float) -> void:
 	ci.draw_set_transform(p, -0.18 + sin(flap * 0.1 + ph) * 0.08, Vector2.ONE)
@@ -378,6 +454,34 @@ static func deco(ci: CanvasItem, r: Rect2, deco: String, corked: bool) -> void:
 			Art.glow(ci, Vector2(x + w * 0.5, bot + w * 0.06), w * 0.5, Color("#ff6a1a"), 0.25 * glow)
 
 # ---------- shelves ----------
+## The painted shelf (shelf.png, 1100 x 158): the ends with the brackets keep their shape and the
+## middle repeats one red + cream scallop pair (x 230 to 403), so the stars never stretch.
+static func img_shelf(ci: CanvasItem, x: float, y: float, w: float, h: float) -> void:
+	var base: String = Regions.cur().img
+	var k := h * 1.8 / 158.0
+	var top := y - 14.0 * k   # the plank's top face is where the jars stand
+	var sd := tex(base + "shadow.png")
+	var sw := w * 0.96
+	ci.draw_texture_rect(sd, Rect2(x + (w - sw) * 0.5, top + 120.0 * k, sw, sw * sd.get_size().y / sd.get_size().x * 0.6), false, Color(1, 1, 1, 0.75))
+	var t := tex(base + "shelf.png")
+	var L := 230.0
+	var R0 := 770.0
+	var U0 := 230.0
+	var U1 := 403.0
+	var hh := 158.0 * k
+	var mid := w - (L + 1100.0 - R0) * k
+	if mid < (U1 - U0) * k * 0.5:   # too short for the pattern: squeeze the whole picture
+		ci.draw_texture_rect(t, Rect2(x, top, w, hh), false)
+		return
+	ci.draw_texture_rect_region(t, Rect2(x, top, L * k, hh), Rect2(0, 0, L, 158))
+	var n := maxi(1, int(round(mid / ((U1 - U0) * k))))
+	var tw := mid / n
+	var PL := 59.0   # rows above this are the wooden plank: stretched in one piece so the grain has no seams
+	ci.draw_texture_rect_region(t, Rect2(x + L * k, top, mid, PL * k), Rect2(U0, 0, R0 - U0, PL))
+	for i in n:   # the scalloped skirt below it repeats
+		ci.draw_texture_rect_region(t, Rect2(x + L * k + tw * i - 0.5, top + PL * k, tw + 1.0, hh - PL * k), Rect2(U0, PL, U1 - U0, 158.0 - PL))
+	ci.draw_texture_rect_region(t, Rect2(x + L * k + mid, top, (1100.0 - R0) * k, hh), Rect2(R0, 0, 1100.0 - R0, 158))
+
 static func shelf(ci: CanvasItem, name: String, x: float, y: float, w: float, h: float, rng: RandomNumberGenerator) -> void:
 	match name:
 		"carnival":   # a wooden stage with a scalloped red skirt and little bulbs
@@ -760,6 +864,9 @@ static func helper(ci: CanvasItem, n: String, p: Vector2, r: float, flap: float,
 	var y := p.y
 	match n:
 		"carnival":   # a bunny floating on a balloon
+			if Regions.cur().has("img"):
+				_img_bunny(ci, p, r, flap, left)
+				return
 			Art.glow(ci, p, r * 3.0, Color("#ffe9a8"), 0.4)
 			var bc := p + Vector2(0, -r * 1.25)
 			ci.draw_line(bc + Vector2(0, r * 0.5), p + Vector2(0, -r * 0.35), Color(1, 1, 1, 0.8), max(1.0, r * 0.06), true)
