@@ -4,7 +4,8 @@
   python3 game/tools/make_region_audio.py      (needs numpy; ffmpeg for the web copies)
 
 Writes game/audio/<region>/music.wav (a seamless loop) and sfx_select / sfx_drop / sfx_pour /
-sfx_twinkle / sfx_jar_done / sfx_win.wav for reef, sunpetal, grove, candy and space.
+sfx_twinkle / sfx_jar_done / sfx_win.wav for reef, sunpetal, grove, candy, space, carnival,
+rainy, clockwork and volcano (--only carnival,rainy makes just those).
 Firefly Night keeps the original sounds (tools/make_audio.py). With --web <folder> it also writes
 small .mp3 copies there for the web test page.
 """
@@ -345,12 +346,197 @@ def space():
     return buf, sfx
 
 
-REGIONS = {"reef": reef, "sunpetal": sunpetal, "grove": grove, "candy": candy, "space": space}
+# ---------- chapters 7 to 10 ----------
+def organ(f, d):
+    """A small fairground organ: bright square-ish pipe with a little tremolo."""
+    t = T(d)
+    s = sum(np.sin(2 * np.pi * f * k * t) / k for k in (1, 2, 3, 4, 6)) * (1 + 0.15 * np.sin(2 * np.pi * 6.5 * t))
+    return s * env(len(t), 0.01, min(0.08, d * 0.3))
+
+
+def piano(f, d=1.5):
+    t = T(d)
+    s = np.sin(2 * np.pi * f * t) + 0.4 * np.sin(4 * np.pi * f * t) * np.exp(-t * 3) + 0.15 * np.sin(6 * np.pi * f * t) * np.exp(-t * 6)
+    return s * np.exp(-t * 2.2) * env(len(t), 0.003, 0.15)
+
+
+def tick(hi=True):
+    d = 0.03
+    return fft_filter(noise(d), 2500 if hi else 1200, 8000 if hi else 4000) * np.exp(-T(d) * 160)
+
+
+def drum(f0=90, d=0.5):
+    return sweep(f0 * 1.8, f0, d, 0.3) * np.exp(-T(d) * 7) * env(int(d * SR), 0.002, 0.05)
+
+
+def carnival():
+    buf, B = music(132, 12)   # an oom-pah-pah waltz, 3 beats a bar
+    bar = 3 * B
+    chords = [[60, 64, 67], [55, 59, 62], [60, 64, 67], [53, 57, 60], [55, 59, 62], [60, 64, 67], [57, 60, 64], [55, 59, 62]]
+    nb = int(len(buf) / SR / bar)
+    for b in range(nb):
+        ch = chords[b % len(chords)]
+        add(buf, organ(hz(ch[0] - 24), B * 0.8), b * bar, 0.4)
+        for k in (1, 2):
+            for m in ch:
+                add(buf, organ(hz(m - 12), B * 0.5), b * bar + k * B, 0.09)
+    mel = [72, 76, 79, 79, 77, 76, 74, 74, 71, 72, 74, 76, 77, 79, 81, 79, 77, 76, 74, 76, 72, 71, 72, None]
+    for k in range(nb * 3):
+        m = mel[k % len(mel)]
+        if m:
+            add(buf, organ(hz(m), B * 0.9), k * B, 0.2)
+        if k % 3 == 0:
+            add(buf, fft_filter(noise(0.06), 3000, 9000) * np.exp(-T(0.06) * 50), k * B, 0.1)
+    buf = echo(fft_filter(buf, 40, 5000), B, 0.2, 0.18)
+    sfx = {
+        "select": organ(hz(84), 0.08) * env(int(0.08 * SR), 0.003, 0.05),
+        "drop": bloop(900, 300, 0.12),
+        "twinkle": toy(hz(96), 0.15) * 0.6,
+        "pour": sweep(300, 1100, 0.35, 0.8) * env(int(0.35 * SR), 0.02, 0.1) * 0.6 + fft_filter(noise(0.35), 2000, 6000) * env(int(0.35 * SR), 0.05, 0.2) * 0.1,
+    }
+    done = np.zeros(int(1.0 * SR))
+    for k, m in enumerate([72, 76, 79, 84]):
+        add(done, organ(hz(m), 0.2), k * 0.09, 0.5)
+    sfx["jar_done"] = done
+    win = np.zeros(int(2.4 * SR))
+    for k, m in enumerate([67, 72, 76, 79, 76, 79, 84]):
+        add(win, organ(hz(m), 0.25 if k < 6 else 0.9), k * 0.14, 0.5)
+    for k in range(12):
+        add(win, bloop(500 + rng.random() * 600, 1200 + rng.random() * 800, 0.06), 0.3 + rng.random() * 1.6, 0.25)
+    sfx["win"] = win
+    return buf, sfx
+
+
+def rainy():
+    buf, B = music(72, 8)
+    chords = [[57, 60, 64, 67], [53, 57, 60, 64], [48, 52, 55, 59], [50, 53, 57, 60]]
+    for c, ch in enumerate(chords):
+        for bar in range(2):
+            b0 = (c * 8 + bar * 4) * B
+            add(buf, piano(hz(ch[0] - 12), 3.0), b0, 0.35)
+            for k, m in enumerate(ch):
+                add(buf, piano(hz(m), 2.0), b0 + B + k * B * 0.5, 0.14)
+    mel = [76, None, 74, 72, None, 71, 72, None, 69, None, 72, 74, 76, None, 79, 77]
+    for k in range(32):
+        m = mel[k % 16]
+        if m:
+            add(buf, piano(hz(m), 1.4), k * B, 0.18)
+    rain = fft_filter(noise(len(buf) / SR), 1500, 7000) * 0.05
+    for k in range(120):
+        add(rain, fft_filter(noise(0.02), 2000, 6000) * np.exp(-T(0.02) * 200), rng.random() * len(buf) / SR, 0.15)
+    buf += rain
+    buf = echo(buf, 3 * B / 4, 0.3, 0.25)
+    drip = lambda f: sweep(f, f * 1.8, 0.07, 0.5) * np.exp(-T(0.07) * 50)
+    sfx = {
+        "select": drip(900) * 0.9,
+        "drop": drip(600) + np.concatenate([np.zeros(600), drip(1100) * 0.4])[:int(0.07 * SR)],
+        "twinkle": drip(1500) * 0.6,
+        "pour": fft_filter(noise(0.45), 800, 5000) * env(int(0.45 * SR), 0.05, 0.25) * 0.4,
+    }
+    done = np.zeros(int(1.3 * SR))
+    for k, m in enumerate([72, 76, 79, 83]):
+        add(done, piano(hz(m), 1.0), k * 0.1, 0.45)
+    sfx["jar_done"] = done
+    win = np.zeros(int(2.6 * SR))
+    for k, m in enumerate([60, 64, 67, 71, 72, 76, 79]):
+        add(win, piano(hz(m), 1.6), k * 0.12, 0.4)
+    sfx["win"] = echo(win, 0.2, 0.3, 0.3, False)
+    return buf, sfx
+
+
+def clockwork():
+    buf, B = music(96, 8)
+    chords = [[62, 65, 69], [58, 62, 65], [60, 64, 67], [57, 61, 64]]
+    for c, ch in enumerate(chords):
+        add(buf, pad([hz(m - 12) for m in ch], 8 * B + 1.0, bright=0.08), c * 8 * B, 0.3)
+        add(buf, pluck(hz(ch[0] - 24), 1.5, 0.1, 2), c * 8 * B, 0.4)
+        add(buf, pluck(hz(ch[0] - 24), 1.5, 0.1, 2), c * 8 * B + 4 * B, 0.3)
+        arp = [ch[0] + 12, ch[1] + 12, ch[2] + 12, ch[1] + 24, ch[2] + 12, ch[1] + 12]
+        for k in range(16):
+            add(buf, marimba(hz(arp[k % 6]) * 2, 0.3), c * 8 * B + k * B / 2, 0.09)
+    for k in range(64):   # the tick-tock
+        add(buf, tick(k % 2 == 0), k * B / 2, 0.35)
+    mel = [86, 84, 81, 84, 86, None, 89, 88, 86, 84, None, 81, 82, 84, 86, None]
+    for k in range(32):
+        m = mel[k % 16]
+        if m:
+            add(buf, bell(hz(m), 1.0, 5), k * B, 0.12)
+    buf = echo(buf, B / 2, 0.25, 0.2)
+    sfx = {
+        "select": tick(True) * 0.8 + np.concatenate([np.zeros(int(0.05 * SR)), tick(False)])[:int(0.03 * SR)],
+        "drop": np.concatenate([tick(False), np.zeros(int(0.04 * SR)), tick(True) * 0.7]) + 0.0,
+        "twinkle": bell(hz(98), 0.2, 20) * 0.5,
+    }
+    pour = np.zeros(int(0.5 * SR))
+    for k in range(8):
+        add(pour, tick(k % 2 == 0), k * 0.05, 0.8)
+    sfx["pour"] = pour
+    done = np.zeros(int(1.2 * SR))
+    for k, m in enumerate([74, 77, 81, 86]):
+        add(done, bell(hz(m), 0.8, 5), k * 0.08, 0.45)
+    add(done, tick(True), 0.0, 0.6)
+    sfx["jar_done"] = done
+    win = np.zeros(int(2.6 * SR))
+    for k, m in enumerate([62, 65, 69, 74, 77, 81, 86]):
+        add(win, bell(hz(m), 1.6, 3), k * 0.11, 0.4)
+    for k in range(10):
+        add(win, tick(k % 2 == 0), 1.0 + k * 0.1, 0.5)
+    sfx["win"] = echo(win, 0.15, 0.3, 0.25, False)
+    return buf, sfx
+
+
+def volcano():
+    buf, B = music(84, 8)
+    chords = [[52, 55, 59], [53, 57, 60], [52, 55, 59], [50, 53, 57]]
+    for c, ch in enumerate(chords):
+        add(buf, pad([hz(m - 12) for m in ch], 8 * B + 1.5, wobble=0.003, bright=0.25), c * 8 * B, 0.4)
+        add(buf, sine(hz(ch[0] - 24), 8 * B) * env(int(8 * B * SR), 0.5, 1.0), c * 8 * B, 0.3)
+    for k in range(32):   # big drums
+        b0 = k * B
+        add(buf, drum(70, 0.6), b0, 0.55 if k % 4 == 0 else 0.0)
+        if k % 4 == 2:
+            add(buf, drum(110, 0.35), b0, 0.4)
+            add(buf, drum(110, 0.35), b0 + B / 2, 0.3)
+        add(buf, fft_filter(noise(0.04), 1500, 5000) * np.exp(-T(0.04) * 60), b0 + B / 2, 0.08)
+    mel = [64, None, 65, 67, None, 64, 62, None, 64, None, 71, 69, 67, None, 65, 64]
+    for k in range(32):
+        m = mel[k % 16]
+        if m:
+            add(buf, flute(hz(m), B * 0.9), k * B, 0.18)
+    rumble = fft_filter(noise(len(buf) / SR), 20, 120)
+    buf += rumble * 0.08
+    buf = echo(fft_filter(buf, 25, 4500), B, 0.3, 0.25)
+    crackle = lambda d: fft_filter(noise(d), 1500, 6000) * (rng.random(int(d * SR)) > 0.985) * 3.0
+    sfx = {
+        "select": drum(160, 0.12) * 0.7 + fft_filter(noise(0.12), 2000, 6000) * np.exp(-T(0.12) * 40) * 0.2,
+        "drop": drum(120, 0.25),
+        "twinkle": crackle(0.15) * 0.6 + sweep(800, 1400, 0.15) * np.exp(-T(0.15) * 25) * 0.3,
+        "pour": fft_filter(noise(0.5), 200, 2500) * env(int(0.5 * SR), 0.1, 0.25) * 0.5 + crackle(0.5) * 0.3,
+    }
+    done = np.zeros(int(1.2 * SR))
+    add(done, drum(80, 0.6), 0.0, 0.6)
+    for k, m in enumerate([64, 67, 71, 76]):
+        add(done, flute(hz(m), 0.3), 0.05 + k * 0.09, 0.4)
+    sfx["jar_done"] = done
+    win = np.zeros(int(2.6 * SR))
+    for k in range(4):
+        add(win, drum(75 + k * 10, 0.5), k * 0.15, 0.5)
+    for k, (m, d) in enumerate([(64, .2), (67, .2), (71, .2), (76, 1.0)]):
+        add(win, flute(hz(m), d + 0.2), 0.65 + k * 0.17, 0.45)
+    sfx["win"] = win
+    return buf, sfx
+
+
+REGIONS = {"reef": reef, "sunpetal": sunpetal, "grove": grove, "candy": candy, "space": space,
+           "carnival": carnival, "rainy": rainy, "clockwork": clockwork, "volcano": volcano}
 
 if __name__ == "__main__":
     web = sys.argv[sys.argv.index("--web") + 1] if "--web" in sys.argv else None
+    only = sys.argv[sys.argv.index("--only") + 1].split(",") if "--only" in sys.argv else None
     for name, fn in REGIONS.items():
-        m, sfx = fn()
+        m, sfx = fn()   # always run in order, so the shared random numbers (and older worlds' sounds) stay the same
+        if only and name not in only:
+            continue
         save(os.path.join(ROOT, name, "music.wav"), m, 0.8)
         for k, s in sfx.items():
             save(os.path.join(ROOT, name, "sfx_%s.wav" % k), s)

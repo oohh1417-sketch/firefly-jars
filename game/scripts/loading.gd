@@ -7,7 +7,8 @@ signal finished
 const TIPS := ["Tip: tap a jar, then tap another jar to pour", "Tip: a jar with a ribbon only takes that color",
 	"Tip: lidded jars open after a few pours", "Tip: a new daily puzzle arrives every day"]
 const FILL_TIME := 2.0
-const ORBS := [Vector2(0.15, 0.33), Vector2(0.85, 0.33), Vector2(0.1, 0.52), Vector2(0.9, 0.52), Vector2(0.16, 0.71), Vector2(0.84, 0.71)]
+const ORBS := [Vector2(0.15, 0.33), Vector2(0.85, 0.33), Vector2(0.1, 0.48), Vector2(0.9, 0.48), Vector2(0.16, 0.63), Vector2(0.84, 0.63),
+	Vector2(0.12, 0.18), Vector2(0.88, 0.18), Vector2(0.11, 0.77), Vector2(0.89, 0.77)]
 const KINDS := ["fish", "flower", "candy", "planet"]
 
 var logo_font: Font
