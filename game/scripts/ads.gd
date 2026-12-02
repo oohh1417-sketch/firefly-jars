@@ -119,19 +119,22 @@ func _unit(kind: String) -> String:
 	var real: String = REAL_IDS.get(os, {}).get(kind, "")
 	return real if real != "" and not OS.is_debug_build() and not _is_test_install() else TEST_IDS[os][kind]
 
-## True for iPhone builds that did not come from the App Store (TestFlight or a
-## developer install). Those always get Google's TEST ads, so Hatem and his
-## testers can tap ads freely without risk to the AdMob account. Apple puts a
-## "sandboxReceipt" next to the app for TestFlight and a "receipt" for real
-## App Store downloads; with no App Store receipt we stay on test ads.
+## True for iPhone TestFlight installs, which get Google's TEST ads so Hatem and
+## his testers can tap ads freely without risk to the AdMob account.
+##
+## Apple puts a "sandboxReceipt" file next to the app for TestFlight. Real App
+## Store downloads MAY have a "receipt" file, but Apple does not promise it is
+## there (it is often missing on a fresh install). Jar World 1.0 treated "no
+## receipt" as a test install, so real App Store players saw "Test Ad".
+## Now only a sandbox receipt means test ads; everything else gets real ads.
+## (Debug/editor builds still get test ads through OS.is_debug_build().)
 var _test_install = null
 func _is_test_install() -> bool:
 	if _test_install == null:
 		_test_install = false
 		if OS.get_name() == "iOS":
 			var dir := OS.get_executable_path().get_base_dir().path_join("StoreKit")
-			_test_install = FileAccess.file_exists(dir.path_join("sandboxReceipt")) \
-				or not FileAccess.file_exists(dir.path_join("receipt"))
+			_test_install = FileAccess.file_exists(dir.path_join("sandboxReceipt"))
 	return _test_install
 
 func _find_plugin() -> bool:
