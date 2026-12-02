@@ -70,6 +70,12 @@ def check():
     print("review detail:", json.dumps(redact(d.get("data", {}).get("attributes", d))))
     c, d = a.api("GET", f"/apps/{app}/betaAppLocalizations")
     print("beta app info:", json.dumps(redact([x["attributes"] for x in d.get("data", [])])))
+    c, d = a.api("GET", f"/apps/{app}/appStoreVersions?limit=5")
+    for v in d.get("data", []):
+        print("APP STORE VERSION", v["attributes"].get("versionString"), v["attributes"].get("appStoreState"), v["attributes"].get("appVersionState"))
+    c, d = a.api("GET", f"/apps/{app}/preReleaseVersions?limit=5")
+    for v in d.get("data", []):
+        print("TESTFLIGHT VERSION", v["attributes"].get("version"))
     for b, d in builds(app):
         at = b["attributes"]
         print("BUILD", at["version"], at["processingState"], "EXPIRED" if at.get("expired") else "",
@@ -80,6 +86,16 @@ def share(number=None):
     app = app_id()
     grp = family(app)
     print("Group:", grp["attributes"]["name"], grp["attributes"].get("publicLink"))
+
+    # "family": the newest build already in the group (put there after a main build),
+    # so test builds made from other branches never reach the family
+    if number == "family":
+        c, d = a.api("GET", f"/betaGroups/{grp['id']}/builds?limit=200")
+        nums = sorted((x["attributes"]["version"] for x in d.get("data", [])), key=int)
+        if not nums:
+            sys.exit("The family group has no builds yet")
+        number = nums[-1]
+        print("Newest build in the family group:", number)
 
     # 1. find the build, waiting for Apple to finish processing a fresh upload
     deadline = time.time() + 50 * 60
@@ -109,7 +125,11 @@ def share(number=None):
     what = (os.environ.get("WHAT_TO_TEST") or DEFAULT_WHAT).strip()[:3900]
     c, d = a.api("GET", f"/builds/{bid}/betaBuildLocalizations")
     locs = d.get("data", [])
-    if locs:
+    if not os.environ.get("WHAT_TO_TEST") and any(l["attributes"].get("whatsNew") for l in locs):
+        what = locs[0]["attributes"]["whatsNew"]   # keep the note written when the build was made
+        locs = []
+        print("What to Test (kept):", what)
+    elif locs:
         for loc in locs:
             a.must(a.api("PATCH", f"/betaBuildLocalizations/{loc['id']}", {"data": {"type": "betaBuildLocalizations",
                    "id": loc["id"], "attributes": {"whatsNew": what}}}), "setting What to Test")
@@ -125,8 +145,8 @@ def share(number=None):
     print("Added build", num, "to", grp["attributes"]["name"])
 
     # 5. Beta App Review (the first one takes about a day; later builds are usually quick)
-    if detail.get("externalBuildState") in ("WAITING_FOR_BETA_REVIEW", "IN_BETA_REVIEW", "BETA_APPROVED", "IN_BETA_TESTING"):
-        print("Already submitted:", detail["externalBuildState"])
+    if detail.get("externalBuildState") in ("WAITING_FOR_BETA_REVIEW", "IN_BETA_REVIEW", "BETA_APPROVED", "IN_BETA_TESTING", "BETA_REJECTED"):
+        print("Already submitted (or rejected):", detail["externalBuildState"])
     else:
         c, d = a.api("POST", "/betaAppReviewSubmissions", {"data": {"type": "betaAppReviewSubmissions",
                      "relationships": {"build": {"data": {"type": "builds", "id": bid}}}}})
