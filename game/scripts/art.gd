@@ -50,7 +50,7 @@ const THEMES := [
 	{"name": "tea", "stone": "#7a4a6ae6", "custom": true, "day": true, "item": "teacup", "jar": "vase", "deco": "willow", "img": "res://art/tea/",
 		"sky": ["#ffcfe0", "#fff0f4", "#e6f4ff"], "hills": ["#b4dca8", "#8cc484", "#5e9a58"], "glow": "#ffe6f0",
 		"cap": ["#2a5ab8", "#d6def2", "#ffffff"], "shelf": ["#ffffff", "#e6e2f0", "#ffd2e0"]},
-	{"name": "grove", "stone": "#1e4a2ce6", "custom": true, "item": "gem", "jar": "mason", "deco": "lantern",
+	{"name": "grove", "stone": "#1e4a2ce6", "custom": true, "item": "gem", "jar": "mason", "deco": "lantern", "img": "res://art/grove/",
 		"sky": ["#2f7a4f", "#1e5b3c", "#123826"], "hills": ["#1b5233", "#2c5e2a", "#16391f"], "glow": "#7dffd0",
 		"cap": ["#5a3c1c", "#c9a45a", "#f5e0a0"], "shelf": ["#5a3d22", "#3a2614", "#6fae4b"]},
 	{"name": "clockwork", "stone": "#5a2e14e6", "custom": true, "item": "gear", "jar": "tube", "deco": "copper",

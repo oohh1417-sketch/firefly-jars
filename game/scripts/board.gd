@@ -546,6 +546,12 @@ func _draw() -> void:
 		_draw_jar_front(i, _jar_rect(i), rad)
 	if Regions.cur().has("img"):
 		_draw_items_through_glass(rad)
+		for i in mini(jars.size(), _rects.size()):   # the jar's vines, lantern and roots go back in front of the things
+			var r := _jar_rect(i)
+			var closed: bool = corks.has(i) and not jars[i].is_empty() and _now - float(corks[i]) >= Art.CAP_TOTAL + 0.22
+			RegionsMore.img_deco(self, r, closed)
+			if state.only[i] >= 0:
+				RegionsMore.img_ribbon(self, r, COLORS[state.only[i]])
 	var xi := extra_index()
 	if xi >= 0 and xi < _rects.size():
 		_draw_cracked(_rects[xi], mend_amount(), rad, extra_state == "cracked")
