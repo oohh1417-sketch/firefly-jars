@@ -47,7 +47,7 @@ const THEMES := [
 	{"name": "farm", "stone": "#5a3a1ae6", "custom": true, "day": true, "item": "carrot", "jar": "mason", "deco": "gingham", "img": "res://art/farm/",
 		"sky": ["#82ccff", "#c2eaff", "#fff4d0"], "hills": ["#a6d870", "#7cbf4e", "#5a9a34"], "glow": "#fff0a8",
 		"cap": ["#b07a1a", "#e8c45a", "#fff0a0"], "shelf": ["#e9c48a", "#b0834a", "#a87a42"]},
-	{"name": "tea", "stone": "#7a4a6ae6", "custom": true, "day": true, "item": "teacup", "jar": "vase", "deco": "willow",
+	{"name": "tea", "stone": "#7a4a6ae6", "custom": true, "day": true, "item": "teacup", "jar": "vase", "deco": "willow", "img": "res://art/tea/",
 		"sky": ["#ffcfe0", "#fff0f4", "#e6f4ff"], "hills": ["#b4dca8", "#8cc484", "#5e9a58"], "glow": "#ffe6f0",
 		"cap": ["#2a5ab8", "#d6def2", "#ffffff"], "shelf": ["#ffffff", "#e6e2f0", "#ffd2e0"]},
 	{"name": "grove", "stone": "#1e4a2ce6", "custom": true, "item": "gem", "jar": "mason", "deco": "lantern",
@@ -59,12 +59,12 @@ const THEMES := [
 	{"name": "rainy", "stone": "#2c3a4ee6", "custom": true, "item": "umbrella", "jar": "mason", "deco": "rain",
 		"sky": ["#4d5d73", "#7a8ba1", "#a9b7c7"], "hills": ["#4b5a6e", "#3c4859", "#2c3644"], "glow": "#ffd98a",
 		"cap": ["#8a3a26", "#e0704e", "#ffd6c4"], "shelf": ["#5e7088", "#38465a", "#9fb0c4"]},
-	{"name": "volcano", "stone": "#4a1210e6", "custom": true, "item": "egg", "jar": "mason", "deco": "lava",
-		"sky": ["#14070d", "#4a1420", "#b0401e"], "hills": ["#3a1a1e", "#2a1216", "#1a0a0e"], "glow": "#ff7a3a",
-		"cap": ["#241618", "#5a4044", "#ff8a3a"], "shelf": ["#5a3c40", "#1e1214", "#ff6a1a"]},
 	{"name": "carnival", "stone": "#1d4f9ae6", "custom": true, "day": true, "item": "balloon", "jar": "mason", "deco": "bulbs", "img": "res://art/carnival/",
 		"sky": ["#3f9cff", "#86c9ff", "#d6efff"], "hills": ["#7fd36b", "#5fbf55", "#3f9a45"], "glow": "#ffe066",
 		"cap": ["#b3242e", "#ff4d5a", "#ffe3e3"], "shelf": ["#e0a868", "#9a6434", "#d92b3a"]},
+	{"name": "volcano", "stone": "#4a1210e6", "custom": true, "item": "egg", "jar": "mason", "deco": "lava",
+		"sky": ["#14070d", "#4a1420", "#b0401e"], "hills": ["#3a1a1e", "#2a1216", "#1a0a0e"], "glow": "#ff7a3a",
+		"cap": ["#241618", "#5a4044", "#ff8a3a"], "shelf": ["#5a3c40", "#1e1214", "#ff6a1a"]},
 	{"name": "candy", "stone": "#a33a78e6", "custom": true, "day": true, "item": "candy", "jar": "tube", "deco": "stripes", "line": "#ffffffe6",
 		"sky": ["#ff8fc8", "#ffaed6", "#ffd0e8"], "hills": ["#ff7fbd", "#ffa3cf", "#fff2f8"], "glow": "#ff8fc8",
 		"cap": ["#c2407a", "#ff7fb5", "#ffe0ee"], "shelf": ["#f7c9a0", "#d99a6a", "#fff0e0"]},
@@ -73,8 +73,8 @@ const THEMES := [
 		"sky": ["#0c0626", "#2a1258", "#5a2a8a"], "hills": ["#3b2370", "#2a1756", "#1a0d3a"], "glow": "#c58bff",
 		"cap": ["#4a5570", "#aab6d0", "#f2f6ff"], "shelf": ["#59607a", "#363b52", "#9aa4c4"]},
 ]
-const CHAPTERS := ["Bubble Reef", "Pirate Cove", "Sandcastle Beach", "Sunpetal Meadow", "Barnyard Farm", "Tea Garden", "Lantern Grove", "Clockwork Town", "Rainy Rooftops", "Ember Volcano",
-	"Balloon Carnival", "Candy Clouds", "Firefly Night", "Starlight Space"]
+const CHAPTERS := ["Bubble Reef", "Pirate Cove", "Sandcastle Beach", "Sunpetal Meadow", "Barnyard Farm", "Tea Garden", "Lantern Grove", "Clockwork Town", "Rainy Rooftops", "Balloon Carnival",
+	"Ember Volcano", "Candy Clouds", "Firefly Night", "Starlight Space"]
 
 ## The index in THEMES of the world with this name (worlds are in journey order, so never use fixed numbers).
 static func theme_of(name: String) -> int:
