@@ -6,7 +6,7 @@ extends RefCounted
 ## Which region's jars and things are drawn right now (set by main.gd from the chapter being played).
 static func cur() -> Dictionary:
 	if hub:
-		return Art.THEMES[3]
+		return Art.THEMES[Art.theme_of("meadow")]
 	return Art.THEMES[Art.region % Art.THEMES.size()]
 
 # ---------- small drawing helpers ----------
@@ -50,11 +50,20 @@ static func item(ci: CanvasItem, pos: Vector2, r: float, col: Color, flap: float
 	var A: float = col.a * (1.0 if awake else 0.5)
 	var c := Color(col, 1.0)
 	match kind:
-		"fish": _fish(ci, pos, r, c, flap, A, phase)
-		"flower": _flower(ci, pos, r, c, flap, A, phase)
+		"fish":
+			if RegionsMore.art_of("reef") != "":
+				RegionsMore.img_fish(ci, pos, r, c, flap, A, phase)
+			else:
+				_fish(ci, pos, r, c, flap, A, phase)
+		"flower":
+			if RegionsMore.art_of("sunpetal") != "":   # Hatem's painted flower, tinted
+				RegionsMore.img_thing(ci, RegionsMore.art_of("sunpetal"), pos, r, c, A, RegionsMore.ITEM_SZ.sunpetal, sin(flap * 0.1 + phase) * 0.08)
+			else:
+				_flower(ci, pos, r, c, flap, A, phase)
 		"gem": _gem(ci, pos, r, c, A, phase, now, awake)
 		"candy": _candy(ci, pos, r, c, flap, A, phase)
 		"planet": _planet(ci, pos, r, c, A, phase, awake)
+		_: RegionsMore.item(ci, kind, pos, r, c, flap, A, phase, now, awake)
 	ci.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 	return true
 
@@ -338,6 +347,8 @@ static func back(ci: CanvasItem, r: Rect2) -> void:
 				var a := 0.3 + 0.7 * absf(sin(t * 1.5 + k * 1.7 + ph))
 				ci.draw_rect(Rect2(x + w * (0.15 + fmod(k * 0.41 + ph * 0.17, 0.7)), top + r.size.y * (0.25 + fmod(k * 0.23 + ph * 0.11, 0.65)), 1.5, 1.5), Color(1, 1, 1, a * 0.8))
 			ci.draw_polyline(_ring(r, PI, TAU), Color(0.8, 0.69, 1.0, 0.38), max(2.0, w * 0.07), true)
+		var other:
+			RegionsMore.back(ci, r, other, jar)
 
 static func _ring(r: Rect2, a0: float, a1: float) -> PackedVector2Array:
 	var c := Vector2(r.get_center().x, r.position.y + r.size.y * 0.56)
@@ -487,6 +498,8 @@ static func deco(ci: CanvasItem, r: Rect2) -> void:
 				ci.draw_colored_polygon(PackedVector2Array([Vector2(fx, bot - w * 0.5), Vector2(fx + sd * w * 0.2, bot - w * 0.05), Vector2(fx + sd * w * 0.2, bot + w * 0.06), Vector2(fx, bot - w * 0.08)]), Color("#6a5aa8"))
 			_bar(ci, Rect2(x + w * 0.08, bot - w * 0.06, w * 0.84, w * 0.12), w * 0.04, STEEL)
 			Art.glow(ci, Vector2(x + w * 0.5, bot + w * 0.1), w * 0.45, Color("#5cf2ff"), 0.35 + 0.1 * sin(t * 6.0 + ph))
+		var other:
+			RegionsMore.deco(ci, r, other, corked)
 
 ## The shelf the jars stand on, in the world's style. Returns false for the night world (the wooden shelf).
 static func shelf(ci: CanvasItem, sh: Rect2) -> bool:
@@ -500,6 +513,9 @@ static func shelf(ci: CanvasItem, sh: Rect2) -> bool:
 	var t := _t()
 	var rng := RandomNumberGenerator.new()
 	rng.seed = int(y) + 3
+	if T.has("img"):
+		RegionsMore.img_shelf(ci, x, y, w, h)
+		return true
 	ci.draw_colored_polygon(_ell(Vector2(x + w / 2, y + h * 1.35), w * 0.5, h * 0.45), Color(0, 0, 0, 0.22))
 	match T.name:
 		"reef":   # a coral rock ledge with sand on top
@@ -596,6 +612,8 @@ static func shelf(ci: CanvasItem, sh: Rect2) -> bool:
 				ci.draw_circle(Vector2(lx, y + h * 0.55), 1.8, Color("#5cf2ff") if on else Color("#ff5c8a"))
 				if on:
 					Art.glow(ci, Vector2(lx, y + h * 0.55), 6, Color("#5cf2ff"), 0.5)
+		_:
+			RegionsMore.shelf(ci, T.name, x, y, w, h, rng)
 	return true
 
 ## The lid's colors: [top dark, top light, band dark, band mid, band light, band mid, band darkest, rim].
@@ -688,6 +706,9 @@ static func _hill(ci: CanvasItem, W: float, H: float, y: float, amp: float, freq
 
 static func sky(ci: CanvasItem, T: Dictionary, W: float, H: float) -> void:
 	_seed()
+	if T.has("img"):
+		RegionsMore.sky(ci, T, W, H)
+		return
 	match T.name:
 		"reef":
 			Art.vgradient(ci, Rect2(0, 0, W, H), Color(T.sky[0]), Color(T.sky[1]), Color(T.sky[2]), 0.5)
@@ -729,9 +750,13 @@ static func sky(ci: CanvasItem, T: Dictionary, W: float, H: float) -> void:
 				ci.draw_rect(Rect2(s[0] * W, s[1] * H, s[2], s[2]), Color(1, 1, 1, s[3]))
 			_big_planet(ci, Vector2(W * 0.24, H * 0.17), min(W, H) * 0.09)
 			ci.draw_circle(Vector2(W * 0.85, H * 0.1), W * 0.03, Color("#e9e4ff"))
+		_:
+			RegionsMore.sky(ci, T, W, H)
 
 static func land(ci: CanvasItem, T: Dictionary, W: float, H: float) -> void:
 	var k: float = min(1.5, W / 360.0)
+	if T.has("img"):
+		return
 	match T.name:
 		"reef":
 			_hill(ci, W, H, H * 0.84, H * 0.018, 3.0, 0.5, T.hills[1])
@@ -779,9 +804,14 @@ static func land(ci: CanvasItem, T: Dictionary, W: float, H: float) -> void:
 			for i in 6:
 				var s := 6.0 + rng.randf() * 10.0
 				ci.draw_colored_polygon(_ell(Vector2(rng.randf() * W, H * (0.9 + rng.randf() * 0.07)), s * 1.6, s * 0.5), Color(0.04, 0, 0.12, 0.35))
+		_:
+			RegionsMore.land(ci, T, W, H)
 
 static func live(ci: CanvasItem, T: Dictionary, W: float, H: float, t: float, part: String) -> void:
 	_seed()
+	if T.has("img"):
+		RegionsMore.live(ci, T, W, H, t, part)
+		return
 	match T.name:
 		"reef":
 			if part == "sky":
@@ -857,6 +887,8 @@ static func live(ci: CanvasItem, T: Dictionary, W: float, H: float, t: float, pa
 			if not _meteors.has(key):
 				_meteors[key] = {"list": [], "next": 0.0}
 			Art.meteors(ci, _meteors[key], t, W, H, false)
+		_:
+			RegionsMore.live(ci, T, W, H, t, part)
 
 # ---------- Jar World hub: the loading screen and the main menu show every world ----------
 ## True while the hub is drawn: the jar is the classic glass jar with the gold lid.
@@ -865,7 +897,9 @@ static var hub := false
 static var ui_glass: Array = []
 ## When set, Art.fly draws this thing instead of the region's own ("fish", "flower", "gem", "fly", "candy", "planet").
 static var force_kind := ""
-const MIX := ["fish", "flower", "gem", "fly", "candy", "planet"]
+const MIX := ["fish", "flower", "gem", "fly", "candy", "planet", "balloon", "umbrella", "gear", "egg", "chest", "beachball", "carrot", "teacup"]
+## The color of the thing shown in each world's bubble on the menu and loading screen.
+const ORB_COL := {"reef": 0, "sunpetal": 6, "grove": 4, "meadow": 0, "candy": 2, "space": 5, "carnival": 2, "rainy": 0, "clockwork": 5, "volcano": 3, "pirate": 3, "beach": 1, "farm": 6, "tea": 4}
 const HUB_STARS := 90
 
 static func mix_fly(ci: CanvasItem, kind: String, pos: Vector2, r: float, col: Color, flap: float, moving: bool, phase: float, now: float) -> void:
@@ -906,7 +940,7 @@ static func world_orb(ci: CanvasItem, c: Vector2, R: float, i: int, t: float) ->
 	_grad_poly(ci, circle, [[0.0, Color(Wd.sky[0])], [0.6, Color(Wd.sky[1])], [1.0, Color(Wd.sky[2])]], c.y - R, c.y + R)
 	for p in _orb_hill(R):
 		ci.draw_colored_polygon(_poly_pts(p, c), Color(Wd.hills[0]))
-	mix_fly(ci, Wd.item, c - Vector2(0, R * 0.04), R * 0.5, Art.COLORS[[0, 6, 4, 0, 2, 5][i]], t * 8.0 + i, true, i * 3.0, t)
+	mix_fly(ci, Wd.item, c - Vector2(0, R * 0.04), R * 0.5, Art.COLORS[ORB_COL.get(Wd.name, i % 7)], t * 8.0 + i, true, i * 3.0, t)
 	ci.draw_arc(c, R, 0, TAU, 40, Color(1, 1, 1, 0.8), max(1.5, R * 0.08), true)
 	ci.draw_arc(c, R * 0.74, PI * 1.1, PI * 1.4, 10, Color(1, 1, 1, 0.7), max(1.5, R * 0.1), true)
 
@@ -935,7 +969,9 @@ static func _clay_lip(ci: CanvasItem, cx: float, top: float, w: float) -> void:
 		ci.draw_circle(Vector2(x + w * (0.17 + k * 0.133), top + w * 0.055), w * 0.018, Color("#fff3dc"))
 
 # ---------- each world's own lid (closing a full jar, and the locked lid with a number) ----------
-const CAP_KIND := {"reef": "shell", "sunpetal": "cork", "grove": "dome", "candy": "bonbon", "space": "hatch"}
+const CAP_KIND := {"reef": "shell", "sunpetal": "cork", "grove": "dome", "candy": "bonbon", "space": "hatch",
+	"carnival": "tent", "rainy": "roof", "clockwork": "clock", "volcano": "rock",
+	"pirate": "tricorn", "beach": "turret", "farm": "hay", "tea": "teapot"}
 
 static func cap_kind() -> String:
 	return CAP_KIND.get(cur().name, "")
@@ -945,19 +981,27 @@ static func cap(ci: CanvasItem, r: Rect2, age: float) -> bool:
 	var kind := cap_kind()
 	if kind == "":
 		return false
+	const FADE := 0.22   # the closed jar picture fades in over the landing shake, so the swap can't be seen
+	if age >= Art.CAP_TOTAL + FADE and RegionsMore.img_closed(ci, r):   # the lid has landed: show the closed jar picture
+		return true
+	var fade_in := (age - Art.CAP_TOTAL) / FADE
 	var T := Art.cap_timeline(age)
 	var w := r.size.x
 	var cx := r.get_center().x
 	var seat := w * 0.1
-	if kind == "cork":
+	if kind == "cork" and not cur().has("img"):
 		seat = w * 0.075   # pushed down into the neck: the clay rim's front edge covers its bottom
 	var yb: float = r.position.y + seat - T.lift * w
 	var sq: float = T.squash
 	ci.draw_set_transform(Vector2(cx, yb), 0.0, Vector2(1.0 + (1.0 - sq) * 0.5, sq))
 	cap_shape(ci, kind, 0.0, 0.0, w, T.spin, T.alpha)
 	ci.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
-	if kind == "cork":
+	if kind == "cork" and not cur().has("img"):
 		_clay_lip(ci, cx, r.position.y, w)
+	if RegionsMore.plugged():   # a cork that slides into the neck: the glass lip goes back in front of it
+		RegionsMore.img_neck_front(ci, cx, r.position.y, w, 1.0)
+	if fade_in > 0.0:
+		RegionsMore.img_closed(ci, r, smoothstep(0.0, 1.0, fade_in))
 	var gt := (age - Art.CAP_TOTAL - 0.12) / 0.42
 	if gt > 0.0 and gt < 1.0:
 		Art.glow(ci, Vector2(cx - w * 0.5 + gt * w, yb - w * 0.12), w * 0.35, Color.WHITE, 0.55 * sin(gt * PI))
@@ -968,11 +1012,15 @@ static func lock_art(ci: CanvasItem, w: float, a: float) -> bool:
 	var kind := cap_kind()
 	if kind == "":
 		return false
-	if kind == "cork":
+	if kind == "cork" and not cur().has("img"):
 		# same seat as the finished cork: in the neck, behind the rim's front edge (the board's origin is 0.02 w below the jar top)
 		cap_shape(ci, kind, 0.0, w * 0.055, w, 0.0, a)
 		if a >= 1.0:
 			_clay_lip(ci, 0.0, -w * 0.02, w)
+		return true
+	if RegionsMore.plugged():   # same seat as the finished lid, pushed into the neck (origin is 0.02 w below the jar top)
+		cap_shape(ci, kind, 0.0, w * 0.08, w, 0.0, a)
+		RegionsMore.img_neck_front(ci, 0.0, -w * 0.02, w, a)
 		return true
 	cap_shape(ci, kind, 0.0, w * 0.14, w, 0.0, a)
 	return true
@@ -986,6 +1034,9 @@ static func _poly_pts(pts: PackedVector2Array, off: Vector2) -> PackedVector2Arr
 static func cap_shape(ci: CanvasItem, kind: String, cx: float, yb: float, w: float, turn: float, A := 1.0) -> void:
 	var ol: float = max(1.0, w * 0.022)
 	var t := _t()
+	if kind in ["shell", "cork"] and cur().has("img"):   # a painted world's own lid (reef shell, sunflower)
+		RegionsMore.img_lid(ci, cx, yb, w, A)
+		return
 	match kind:
 		"shell":
 			var R := w * 0.5
@@ -1099,6 +1150,8 @@ static func cap_shape(ci: CanvasItem, kind: String, cx: float, yb: float, w: flo
 			var on := sin(t * 4.0) > 0.0
 			Art.glow(ci, Vector2(cx, top - w * 0.32), w * 0.2, Color("#5cf2ff") if on else Color("#ff5c8a"), 0.6 * A)
 			ci.draw_circle(Vector2(cx, top - w * 0.32), w * 0.045, _a(Color("#bff9ff") if on else Color("#ff9fbf"), A))
+		_:
+			RegionsMore.cap_shape(ci, kind, cx, yb, w, turn, A)
 
 static func _fade(stops: Array, A: float) -> Array:
 	var o := []
@@ -1128,6 +1181,8 @@ static func particle(ci: CanvasItem, p: Vector2, col: Color, s0: float, a: float
 		"hatch":
 			Art.glow(ci, p, s * 2.5, col, 0.45 * a)
 			ci.draw_colored_polygon(Art._spark(p, s * 1.2, s * 0.3), Color(1, 1, 1, a))
+		_:
+			RegionsMore.particle(ci, kind, p, col, s, a, rot)
 	return true
 
 static func _rot(pts: PackedVector2Array, a: float) -> PackedVector2Array:
@@ -1144,7 +1199,9 @@ static func _eyes(ci: CanvasItem, c: Vector2, s: float, f: float) -> void:
 
 ## Returns false in the night world, so the board draws its firefly helper.
 ## The repair sparkles, trail and glow follow each world's helper (the night world keeps golden firefly light).
-const HELPER_COL := {"reef": "#bff9ff", "sunpetal": "#ffc6e0", "grove": "#a8ffb8", "candy": "#ff9fd0", "space": "#c4b6ff"}
+const HELPER_COL := {"reef": "#bff9ff", "sunpetal": "#ffc6e0", "grove": "#a8ffb8", "candy": "#ff9fd0", "space": "#c4b6ff",
+	"carnival": "#ffe9a8", "rainy": "#bfe3ff", "clockwork": "#ffcf99", "volcano": "#ffab6b",
+	"pirate": "#ffe08a", "beach": "#e0f4ff", "farm": "#ffd6e0", "tea": "#fff0f6"}
 static func helper_col() -> Color:
 	return Color(HELPER_COL.get(cur().name, "#fff0a0"))
 static func helper_size() -> float:
@@ -1154,7 +1211,7 @@ static func helper_trail() -> float:
 
 static func helper(ci: CanvasItem, p: Vector2, r: float, flap: float, left: bool) -> bool:
 	var n: String = cur().name
-	if not n in ["reef", "sunpetal", "grove", "candy", "space"]:
+	if not HELPER_COL.has(n):
 		return false
 	var f := -1.0 if left else 1.0
 	var wy := 0.35 + 0.65 * absf(sin(flap))
@@ -1162,6 +1219,9 @@ static func helper(ci: CanvasItem, p: Vector2, r: float, flap: float, left: bool
 	var y := p.y
 	match n:
 		"reef":   # a little crab
+			if cur().has("img"):
+				RegionsMore.img_crab(ci, p, r, flap, left)
+				return true
 			Art.glow(ci, p, r * 3.0, Color("#bff9ff"), 0.45)
 			var lc := Color("#c8402c")
 			var lw: float = max(1.2, r * 0.12)
@@ -1230,4 +1290,6 @@ static func helper(ci: CanvasItem, p: Vector2, r: float, flap: float, left: bool
 			for k in 5:
 				var on := sin(flap * 0.8 + k) > 0.0
 				ci.draw_circle(Vector2(x + (k - 2) * r * 0.38, y + r * 0.05), r * 0.07, Color("#ffd93b") if on else Color("#ff5c8a"))
+		_:
+			RegionsMore.helper(ci, n, p, r, flap, left)
 	return true

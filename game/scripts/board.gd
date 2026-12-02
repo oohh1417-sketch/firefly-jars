@@ -51,6 +51,7 @@ var _flash_t := -100.0
 var _twinkle_t := -100.0
 var _drag_dist := 0.0
 var _helper_tw := -1
+var _helper_puffed := false
 const FLY_IN := 0.8
 const MEND := 1.3
 const FLY_OUT := 0.8
@@ -58,6 +59,12 @@ const CRACKS := [[Vector2(.62, .2), Vector2(.53, .33), Vector2(.6, .42), Vector2
 	[Vector2(.53, .33), Vector2(.38, .39), Vector2(.29, .36)], [Vector2(.47, .55), Vector2(.66, .6), Vector2(.74, .71)],
 	[Vector2(.24, .68), Vector2(.33, .75), Vector2(.27, .86)]]
 const HELPER_GOLD := Color("#fff0a0")
+# The rescue jar: when the player is stuck, the world's two helpers carry one more empty jar down from the sky.
+var rescue_i := -1             # index of the jar being carried in (-1 = none)
+var _rescue_t0 := -100.0
+var _rescue_tw := -1
+const RESCUE_IN := 1.4
+const RESCUE_OUT := 0.8
 
 ## Speed: the shelves sit on their own layer behind the jars and are painted only when they
 ## change (new layout or new world). Only the worlds whose shelves move (the glowing mushroom,
@@ -99,6 +106,7 @@ func set_state(new_state: Dictionary, fly_in: bool) -> void:
 	lids_off = {}
 	win_time = -1.0
 	_repair_t0 = -100.0
+	rescue_i = -1
 	_layout()
 	flies = []
 	for i in jars.size():
@@ -208,6 +216,7 @@ func _jar_count() -> int:
 func start_repair() -> void:
 	extra_state = "repairing"
 	_repair_t0 = _now
+	_helper_puffed = false
 	_repair_rect = _rects[extra_index()] if extra_index() < _rects.size() else Rect2()
 	_helper_tw = -1
 	Sound.play("whoosh", 1.3, -6.0)
@@ -221,6 +230,36 @@ func repair_done() -> void:
 	_flash_t = _now
 	var r := _rects[jars.size() - 1]
 	sparkle(r.get_center(), Regions.helper_col(), 30, 1.5, 1.3)
+
+## main.gd has added the new empty jar (the last real jar): it floats down, held by the helpers.
+func start_rescue() -> void:
+	while flies.size() < jars.size():
+		flies.append([])
+	_layout()
+	rescue_i = jars.size() - 1
+	_rescue_t0 = _now
+	_rescue_tw = -1
+	selected = -1
+	hint_move = []
+	_busy_until = max(_busy_until, _now + RESCUE_IN + 0.15)
+	Sound.play("whoosh", 1.3, -6.0)
+
+func rescue_landed() -> void:
+	if rescue_i < 0 or rescue_i >= _rects.size():
+		return
+	_flash_t = _now
+	var r := _rects[rescue_i]
+	sparkle(r.get_center() + Vector2(0, r.size.y * 0.1), Regions.helper_col(), 30, 1.5, 1.3)
+
+func carrying() -> bool:
+	return rescue_i >= 0 and _now - _rescue_t0 < RESCUE_IN
+
+func _rescue_offset(r: Rect2) -> Vector2:
+	var t := _now - _rescue_t0
+	if t >= RESCUE_IN:
+		return Vector2.ZERO
+	var e := smoothstep(0.0, 1.0, t / RESCUE_IN)
+	return Vector2(sin(t / 0.21) * r.size.x * 0.25 * (1.0 - e), -(r.end.y + 60.0) * (1.0 - e))
 
 func mend_amount() -> float:
 	if extra_state != "repairing":
@@ -259,8 +298,9 @@ func _slot_pos(i: int, slot: int) -> Vector2:
 	if i >= _rects.size():
 		return size * 0.5
 	var r := _rects[i]
-	var step := (r.size.y - r.size.x * 0.42) / Puzzle.CAPACITY
-	return Vector2(r.get_center().x, r.end.y - r.size.x * 0.16 - step * (slot + 0.5))
+	var fl := RegionsMore.slot_floor()   # the painted reef jar stands on a tall coral base
+	var step := (r.size.y - r.size.x * (RegionsMore.slot_ceil() + fl)) / Puzzle.CAPACITY
+	return Vector2(r.get_center().x, r.end.y - r.size.x * fl - step * (slot + 0.5))
 
 ## Lifted fireflies hover above their jar and circle around each other.
 func _hover_pos(i: int, k: int, n: int) -> Vector2:
@@ -271,8 +311,21 @@ func _hover_pos(i: int, k: int, n: int) -> Vector2:
 	var cy := r.position.y - r.size.x * 0.75 - (rad * 0.4 if n > 1 else 0.0)
 	return Vector2(r.get_center().x + cos(ang) * rad * spread, cy + sin(ang * 1.3) * rad * (0.7 if n > 1 else 0.25))
 
-func _radius() -> float:
+## Unshrunk size, so helpers look the same in every world.
+func _base_radius() -> float:
 	return _rects[0].size.x * 0.29 if not _rects.is_empty() else 10.0
+
+func _radius() -> float:
+	if _rects.is_empty():
+		return 10.0
+	var r := _rects[0]
+	var rad := r.size.x * 0.29
+	if Regions.cur().has("img"):
+		# painted jars: a full stack of four must sit inside the glass (Hatem: the bottom fish poked out),
+		# so the things are no taller than one slot
+		var step := (r.size.y - r.size.x * (RegionsMore.slot_ceil() + RegionsMore.slot_floor())) / Puzzle.CAPACITY
+		rad = minf(rad, step * 0.5)
+	return rad
 
 func _new_fly(color: int) -> Dictionary:
 	_next_id += 1
@@ -453,6 +506,8 @@ func _process(delta: float) -> void:
 
 func _jar_rect(i: int) -> Rect2:
 	var rect := _rects[i]
+	if i == rescue_i:
+		rect.position += _rescue_offset(rect)
 	rect.position.x += _cap_wobble(i) * rect.size.x
 	if i == _shake_jar:
 		var left := 1.0 - (_now - _shake_start) / 0.38
@@ -489,6 +544,8 @@ func _draw() -> void:
 				Art.symbol(self, f.pos + wob + Vector2(rad * 0.08, rad * 0.12), rad * 0.3, f.c)
 	for i in jars.size():
 		_draw_jar_front(i, _jar_rect(i), rad)
+	if Regions.cur().has("img"):
+		_draw_items_through_glass(rad)
 	var xi := extra_index()
 	if xi >= 0 and xi < _rects.size():
 		_draw_cracked(_rects[xi], mend_amount(), rad, extra_state == "cracked")
@@ -501,6 +558,7 @@ func _draw() -> void:
 		tri.append(tri[0])
 		draw_polyline(tri, Color(0.24, 0.14, 0, 0.6), 2.0, true)
 	_draw_helpers(rad)
+	_draw_rescue(rad)
 	for p in _particles:
 		var a: float = 1.0 - p.life / p.max
 		if not p.has("rot"):
@@ -513,8 +571,16 @@ func _draw() -> void:
 
 ## A jar with cracks running through the glass, a broken-off shard at its foot and a "play" badge above.
 func _draw_cracked(r: Rect2, mend: float, rad: float, badge: bool) -> void:
-	Art.jar_back(self, r, Color(0.6, 0.7, 0.9, 0.04 * (1.0 - mend)))
-	Art.jar_front(self, r, Color(0.84, 0.92, 1.0, 0.32 + 0.28 * mend), max(2.0, rad * 0.11))
+	if Regions.cur().has("img"):   # a painted world: its cracked jar picture fades into the whole one
+		Art.jar_back(self, r)
+		RegionsMore.img_jar(self, r, "jar_cracked", Color(1, 1, 1, 1.0 - mend))
+		RegionsMore.img_jar(self, r, "jar_front", Color(1, 1, 1, mend))
+		if mend > 0.0 and mend < 1.0:
+			Art.glow(self, r.get_center(), r.size.x * 1.2, Regions.helper_col(), 0.5 * sin(mend * PI))
+		mend = 1.0   # the picture has its own cracks and chipped rim
+	else:
+		Art.jar_back(self, r, Color(0.6, 0.7, 0.9, 0.04 * (1.0 - mend)))
+		Art.jar_front(self, r, Color(0.84, 0.92, 1.0, 0.32 + 0.28 * mend), max(2.0, rad * 0.11))
 	for c in CRACKS:
 		var pts := PackedVector2Array()
 		for q in c:
@@ -543,9 +609,17 @@ func _helper_pos(k: int, t: float, r: Rect2) -> Vector2:
 	var orbit := Vector2(r.get_center().x + cos(a) * r.size.x * 0.85, r.position.y + r.size.y * 0.48 + sin(a * 1.4) * r.size.y * 0.36)
 	var from := Vector2(size.x + 50.0 if k == 1 else -50.0, -70.0 + k * 40.0)
 	var away := Vector2(-60.0 if k == 1 else size.x + 60.0, -90.0)
+	# every world's helpers share one story (Hatem, 2026-12-01): they come down and land on the shelf
+	# beside the jar (with a puff of sand or dust there), then rise and circle the cracked jar while they mend it, then leave
+	var hr := _base_radius() * Regions.helper_size()   # helpers keep their size when painted things shrink to fit
+	var ground := Vector2(r.get_center().x + (1.0 if k == 1 else -1.0) * r.size.x * 0.78, r.end.y - hr * 1.1)
 	if t < FLY_IN:
 		var e := smoothstep(0.0, 1.0, t / FLY_IN)
-		return from.lerp(orbit, e) - Vector2(0, sin(e * PI) * 40.0)
+		return from.lerp(ground, e) - Vector2(0, sin(e * PI) * 40.0)
+	if t < FLY_IN + 0.35:
+		return ground
+	if t < FLY_IN + 0.65:
+		return ground.lerp(orbit, smoothstep(0.0, 1.0, (t - FLY_IN - 0.35) / 0.3))
 	var tt := t - FLY_IN - MEND
 	if tt <= 0.0:
 		return orbit
@@ -557,21 +631,58 @@ func _draw_helpers(rad: float) -> void:
 		Art.glow(self, fr.get_center(), fr.size.y * 0.9, Regions.helper_col(), 0.6 * (1.0 - (_now - _flash_t) / 0.7))
 	var t := _now - _repair_t0
 	if t < 0.0 or t > FLY_IN + MEND + FLY_OUT or _repair_rect.size == Vector2.ZERO:
+		RegionsMore.helper_t = -1.0
 		return
 	var r := _repair_rect
+	RegionsMore.helper_t = t
 	if int(t / 0.26) != _helper_tw:
 		_helper_tw = int(t / 0.26)
 		if Regions.helper_trail() > 0.9:
 			twinkle(-4.0)
+	var puff := t >= FLY_IN and not _helper_puffed
+	if puff:
+		_helper_puffed = true
 	for k in 2:
 		var p := _helper_pos(k, t, r)
 		var prev := _helper_pos(k, t - 0.03, r)
+		if puff and not Regions.cur().has("img"):   # drawn helpers kick up a little puff where they land (painted ones have it in their landing picture)
+			var foot := p + Vector2(0, _base_radius() * Regions.helper_size() * 1.1)
+			for j in 10:
+				var a := PI + PI * j / 9.0
+				_particles.append({"p": foot, "v": Vector2(cos(a) * 70.0, sin(a) * 30.0 - 10.0), "life": 0.0, "max": 0.55, "c": Color(1, 0.97, 0.9, 0.8), "s": 3.5})
 		if _particles.size() < 260 and randf() < Regions.helper_trail():
 			_particles.append({"p": p, "v": Vector2(randf() - 0.5, randf() - 0.5 + 0.5) * 30.0, "life": 0.0, "max": 0.6, "c": Regions.helper_col(), "s": 2.0})
 		if t > FLY_IN and t < FLY_IN + MEND and randf() < 0.12:
 			var c: Array = CRACKS[randi() % CRACKS.size()]
 			sparkle(r.position + c[randi() % c.size()] * r.size, Regions.helper_col(), 3, 0.5)
-		_draw_helper(p, rad * Regions.helper_size(), t / 0.03 + k * 2.0, p.x < prev.x)
+		_draw_helper(p, _base_radius() * Regions.helper_size(), t / 0.03 + k * 2.0, p.x < prev.x)
+
+## The two helpers hold the rescue jar by its rim on the way down, then fly off.
+func _draw_rescue(rad: float) -> void:
+	if rescue_i < 0 or rescue_i >= _rects.size():
+		return
+	var t := _now - _rescue_t0
+	if t > RESCUE_IN + RESCUE_OUT:
+		return
+	var r := _jar_rect(rescue_i)
+	if int(t / 0.26) != _rescue_tw:
+		_rescue_tw = int(t / 0.26)
+		if t < RESCUE_IN:
+			twinkle(-5.0)
+	for k in 2:
+		var side := 1.0 if k == 1 else -1.0
+		var p := Vector2(r.get_center().x + side * r.size.x * 0.72, r.position.y + r.size.y * 0.12 + sin(t / 0.12 + k) * 3.0)
+		var left := k == 0
+		if t > RESCUE_IN:
+			var away := Vector2(size.x + 60.0 if k == 1 else -60.0, -90.0)
+			p = p.lerp(away, smoothstep(0.0, 1.0, (t - RESCUE_IN) / RESCUE_OUT))
+			left = k == 1
+		else:
+			# a thin glowing thread from each helper to the jar's rim
+			draw_line(p, Vector2(r.get_center().x + side * r.size.x * 0.42, r.position.y + r.size.x * 0.1), Color(1, 0.94, 0.67, 0.55), 3.0, true)
+		if _particles.size() < 260 and randf() < Regions.helper_trail():
+			_particles.append({"p": p, "v": Vector2(randf() - 0.5, randf() - 0.5 + 0.5) * 30.0, "life": 0.0, "max": 0.6, "c": Regions.helper_col(), "s": 2.0})
+		_draw_helper(p, _base_radius() * Regions.helper_size(), t / 0.03 + k * 2.0, left)
 
 func _draw_helper(p: Vector2, r: float, flap: float, left: bool) -> void:
 	if Regions.helper(self, p, r, flap, left):
@@ -660,6 +771,8 @@ func _draw_jar_back(i: int, r: Rect2) -> void:
 	var jar: Array = jars[i]
 	var only: int = state.only[i]
 	var done := corks.has(i) and not jar.is_empty()
+	if Regions.cur().has("img"):
+		RegionsMore.img_contact_shadow(self, r)
 	if done:
 		Art.glow(self, Vector2(r.get_center().x, r.position.y + r.size.y * 0.55), r.size.y * 0.8, COLORS[jar[0]], 0.22 + 0.06 * sin(_now / 0.3 + i))
 	var tint = null
@@ -668,6 +781,23 @@ func _draw_jar_back(i: int, r: Rect2) -> void:
 	elif only >= 0:
 		tint = Color(COLORS[only], 0.11)
 	Art.jar_back(self, r, tint)
+
+## Painted jars have frosted glass at the shoulder and the foot, which washed out the top and bottom
+## things (Hatem). Draw the resting things once more over the glass, part see-through, so all four
+## are equally bright while the glass shine still shows on them.
+func _draw_items_through_glass(rad: float) -> void:
+	for i in mini(flies.size(), _rects.size()):
+		var r := _jar_rect(i)
+		for k in flies[i].size():
+			var f = flies[i][k]
+			if not f.arc.is_empty() or not r.has_point(f.pos):
+				continue
+			var awake: bool = state.locks[i] == 0
+			var wob := Vector2(_cap_wobble(i) * _rects[i].size.x, 0)
+			var c: Color = COLORS[f.c]
+			Art.fly(self, f.pos + wob, rad, Color(c, 0.6), f.flap, awake, false, float(f.id), _now)
+			if Save.color_blind and awake:
+				Art.symbol(self, f.pos + wob + Vector2(rad * 0.08, rad * 0.12), rad * 0.3, f.c)
 
 func _draw_jar_front(i: int, r: Rect2, rad: float) -> void:
 	var jar: Array = jars[i]
@@ -691,19 +821,24 @@ func _draw_jar_front(i: int, r: Rect2, rad: float) -> void:
 		# a ribbon in the jar's color tied around the neck, with a bow
 		var c: Color = COLORS[only]
 		var ny := r.position.y + w * 0.1
-		draw_rect(Rect2(r.position.x + w * 0.08, ny, w * 0.84, w * 0.09), c)
 		var b := Vector2(r.position.x + w * 0.78, ny + w * 0.045)
-		draw_colored_polygon(PackedVector2Array([b, b + Vector2(w * 0.2, -w * 0.12), b + Vector2(w * 0.22, w * 0.06)]), c)
-		draw_colored_polygon(PackedVector2Array([b, b + Vector2(-w * 0.14, -w * 0.13), b + Vector2(-w * 0.16, w * 0.05)]), c)
-		draw_colored_polygon(PackedVector2Array([b, b + Vector2(w * 0.06, w * 0.3), b + Vector2(w * 0.12, w * 0.26)]), c)
-		Art.glow(self, b, w * 0.35, c, 0.35)
-		draw_circle(b, w * 0.05, c.darkened(0.3))
+		if Regions.cur().has("img"):   # painted satin ribbon
+			RegionsMore.img_ribbon(self, r, c)
+		else:
+			draw_rect(Rect2(r.position.x + w * 0.08, ny, w * 0.84, w * 0.09), c)
+			draw_colored_polygon(PackedVector2Array([b, b + Vector2(w * 0.2, -w * 0.12), b + Vector2(w * 0.22, w * 0.06)]), c)
+			draw_colored_polygon(PackedVector2Array([b, b + Vector2(-w * 0.14, -w * 0.13), b + Vector2(-w * 0.16, w * 0.05)]), c)
+			draw_colored_polygon(PackedVector2Array([b, b + Vector2(w * 0.06, w * 0.3), b + Vector2(w * 0.12, w * 0.26)]), c)
+			Art.glow(self, b, w * 0.35, c, 0.35)
+			draw_circle(b, w * 0.05, c.darkened(0.3))
 		if Save.color_blind:
 			var tp := Vector2(r.position.x + w * 0.36, b.y)
 			draw_circle(tp, w * 0.17, c)
 			Art.symbol(self, tp, w * 0.09, only)
 	if done:
 		_draw_cap(r, _now - float(corks[i]))
+		if only >= 0 and Regions.cur().has("img"):
+			RegionsMore.img_ribbon(self, r, COLORS[only])   # the closed-jar picture and the neck glass cover the neck: tie the ribbon on again
 	# lid: wooden cap with the number of pours left; flies off when it opens
 	var lock: int = state.locks[i]
 	var lid_t := -1.0
@@ -718,7 +853,16 @@ func _draw_jar_front(i: int, r: Rect2, rad: float) -> void:
 			Art.vgradient(self, Rect2(-w * 0.5, -w * 0.2, w, w * 0.34), Color(Color("#8a6239"), a), Color(Color("#71502e"), a), Color(Color("#5a3c22"), a), 0.5)
 			for k in range(-2, 3):
 				draw_line(Vector2(k * w * 0.18, -w * 0.18), Vector2(k * w * 0.18, w * 0.12), Color(0.16, 0.09, 0.04, 0.35 * a), 1.5)
-		if lock > 0:
+		if lock > 0 and Regions.cur().has("img"):
+			# painted lid: the number floats just above it, with only an outline (no badge over the art)
+			var fs2 := int(w * 0.34)
+			var txt2 := str(lock)
+			var sz2: Vector2 = NUMBER_FONT.get_string_size(txt2, HORIZONTAL_ALIGNMENT_LEFT, -1, fs2)
+			var base_y := w * 0.14 - RegionsMore.img_lid_height(w) - fs2 * 0.12
+			var pos := Vector2(-sz2.x * 0.5, base_y)
+			draw_string_outline(NUMBER_FONT, pos, txt2, HORIZONTAL_ALIGNMENT_LEFT, -1, fs2, maxi(3, int(fs2 * 0.22)), Color(0.23, 0.1, 0.2, a))
+			draw_string(NUMBER_FONT, pos, txt2, HORIZONTAL_ALIGNMENT_LEFT, -1, fs2, Color(1, 1, 1, a))
+		elif lock > 0:
 			var by := -w * (0.1 if Regions.cap_kind() == "cork" else 0.03)   # the middle of the lid
 			draw_circle(Vector2(0, by), w * 0.22, Color("#fff6d6"))
 			var font: Font = NUMBER_FONT

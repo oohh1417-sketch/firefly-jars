@@ -1,8 +1,8 @@
 name: App Store build check
 on:
   push:
-    branches: ["claude/project-thread-5x71s3"]
-    paths: [".github/workflows/asc-check.yml", "tools/asc_builds.py"]
+    branches: ["claude/project-thread-5x71s3", "claude/project-thread-3ay3o2"]
+    paths: [".github/workflows/asc-check.yml", "tools/asc_builds.py", "tools/asc_testflight.py"]
 jobs:
   check:
     runs-on: ubuntu-latest
@@ -14,4 +14,4 @@ jobs:
           KEY_P8: ${{ secrets.ASC_KEY_P8 }}
         run: |
           export ASC_KEY_FILE="$RUNNER_TEMP/k.p8"; printf '%s\n' "$KEY_P8" > "$ASC_KEY_FILE"
-          python3 tools/asc_builds.py; rm -f "$ASC_KEY_FILE"
+          python3 tools/asc_testflight.py check; rm -f "$ASC_KEY_FILE"

@@ -4,6 +4,7 @@ extends Control
 ## Same map as the web version (web/firefly-jars.html: drawMap).
 
 signal play_requested
+signal replay_requested(lv: int)   # an older, finished stone was tapped: play that level again
 
 const NUM_FONT := preload("res://fonts/Baloo2-ExtraBold.woff2")
 const NAME_FONT := preload("res://fonts/Baloo2-Bold.woff2")
@@ -143,9 +144,13 @@ func _gui_input(event: InputEvent) -> void:
 			if d.moved < 14.0:
 				_vel = 0.0
 				var G := geom()
-				var p := stop_pos(G, Save.level)
-				if p.distance_to(mb.position + Vector2(0, scroll)) < G.r * 1.8:
+				var tap := mb.position + Vector2(0, scroll)
+				if stop_pos(G, Save.level).distance_to(tap) < G.r * 1.8:
 					play_requested.emit()
+				else:
+					var lv := _stone_at(G, tap)
+					if lv > 0 and lv < Save.level:
+						replay_requested.emit(lv)
 		accept_event()
 	elif event is InputEventMouseMotion and not _drag.is_empty():
 		var mm := event as InputEventMouseMotion
@@ -157,6 +162,20 @@ func _gui_input(event: InputEvent) -> void:
 		d.ly = mm.position.y
 		d.lt = _now
 		accept_event()
+
+## The finished stone under a tap (map coordinates), or 0. Only the nearest stone within reach counts.
+func _stone_at(G: Dictionary, tap: Vector2) -> int:
+	var best := 0
+	var best_d: float = G.r * 1.5
+	var i := clampi(int((G.total - tap.y) / G.band), 0, G.n - 1)   # the chapter band under the tap, and its neighbours
+	for c in range(maxi(0, i - 1), mini(G.n, i + 2)):
+		for j in 10:
+			var lv := c * 10 + j + 1
+			var d := stop_pos(G, lv).distance_to(tap)
+			if d < best_d:
+				best_d = d
+				best = lv
+	return best
 
 func _star_list(i: int, W: float, H: float) -> Array:
 	if not _stars.has(i):
@@ -185,13 +204,15 @@ func _draw() -> void:
 		var y0: float = band_top(G, i) - scroll
 		if _stars.size() > 40:
 			_stars.clear()
+		# the first chapter reaches below the map's end too, so its scene fills the screen behind the Play button
+		var bh: float = G.band + (maxf(0.0, scroll + H - G.total) + 4.0 if i == 0 else 0.0)
 		draw_set_transform(Vector2(0, y0))
-		Scenes.sky(self, T, W, G.band, false)
+		Scenes.sky(self, T, W, bh, false)
 		for s in ([] if T.has("custom") else _star_list(i, W, G.band)):
 			draw_rect(Rect2(s[0], s[1], s[2] * k_scale, s[2] * k_scale), Color(1, 0.98, 0.9, s[3]))
-		Scenes.live(self, T, W, G.band, t, "sky")
-		Scenes.land(self, T, W, G.band)
-		Scenes.live(self, T, W, G.band, t, "ground")
+		Scenes.live(self, T, W, bh, t, "sky")
+		Scenes.land(self, T, W, bh)
+		Scenes.live(self, T, W, bh, t, "ground")
 		draw_set_transform(Vector2.ZERO)
 		if i > cur_ch:
 			draw_rect(Rect2(0, y0, W, G.band), Color(0.016, 0.024, 0.063, 0.45))

@@ -17,8 +17,8 @@ func _ready():
 	await _shot("loading")
 	await get_tree().create_timer(2.8).timeout
 	var only := OS.get_environment("REGIONS")
-	for i in 6:
-		if only != "" and not str(i) in only:
+	for i in Art.THEMES.size():
+		if only != "" and not (",%d," % i) in ("," + only + ","):
 			continue
 		S.level = i * 10 + 3
 		S.map_ch = i + 1
