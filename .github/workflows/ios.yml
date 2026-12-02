@@ -14,8 +14,8 @@ on:
   workflow_dispatch:
     inputs:
       version:
-        description: "Version shown in the App Store"
-        default: "1.0.0"
+        description: "Version shown in the App Store (empty = one more than the live version)"
+        default: ""
       upload:
         description: "Send to TestFlight"
         type: boolean
@@ -135,6 +135,8 @@ jobs:
             openssl enc -d -aes-256-cbc -pbkdf2 -pass "pass:$PASS" -in .asc-cert.enc | tar -xz -C "$CERT_DIR" || rm -rf "$CERT_DIR"
           fi
           python3 tools/asc_signing.py setup com.hatem.fireflyjars >> "$GITHUB_ENV"
+          # the live version is closed for new TestFlight/App Store builds: use the next one
+          python3 tools/asc_testflight.py next-version >> "$GITHUB_ENV" || true
           tar -cz -C "$CERT_DIR" . | openssl enc -aes-256-cbc -pbkdf2 -salt -pass "pass:$PASS" -out .asc-cert.enc
 
       - name: Save the signing certificate
@@ -147,7 +149,8 @@ jobs:
       - name: Set version, team and plugins
         run: |
           mkdir -p game/ios/plugins && cp -R ios-plugins/* game/ios/plugins/
-          VER="${{ github.event.inputs.version || '1.0.0' }}"
+          VER="${{ github.event.inputs.version }}"; VER="${VER:-${AUTO_VERSION:-1.0.0}}"
+          echo "Version $VER" | tee -a "$GITHUB_STEP_SUMMARY"
           BUILD=$((GITHUB_RUN_NUMBER + 100))
           TEAM="${{ secrets.APPLE_TEAM_ID }}"; TEAM="${TEAM:-AAAAAAAAAA}"   # placeholder for the unsigned check
           python3 tools/ios_prepare.py game "$TEAM" "$VER" "$BUILD" "${PROFILE_UUID:-}"

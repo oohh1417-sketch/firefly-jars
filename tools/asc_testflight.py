@@ -7,6 +7,7 @@ ios.yml only reach the internal group "Me", so the family link had nothing to in
 
 Usage:
   asc_testflight.py check            read-only: groups, builds, review states
+  asc_testflight.py next-version     prints AUTO_VERSION=<live App Store version + 0.0.1> for $GITHUB_ENV
   asc_testflight.py share [BUILD]    add BUILD (default: newest) to "Family",
                                      set its "What to Test" and submit it for Beta App Review
 Env: ASC_KEY_ID, ASC_ISSUER_ID, ASC_KEY_FILE, optional WHAT_TO_TEST
@@ -162,10 +163,33 @@ def share(number=None):
             print("Now: build", num, "external state =", det.get("externalBuildState"))
 
 
+def vtuple(v):
+    p = [int(x) for x in v.split(".")[:3]]
+    return tuple(p + [0] * (3 - len(p)))
+
+
+def next_version():
+    """Apple closes TestFlight (external) and App Store uploads for a version once it is
+    live, so new builds need the next version: one more than the newest live version."""
+    try:
+        c, d = a.api("GET", f"/apps/{app_id()}/appStoreVersions?limit=50")
+        live = [v["attributes"]["versionString"] for v in d.get("data", [])
+                if v["attributes"].get("appStoreState") in ("READY_FOR_SALE", "REPLACED_WITH_NEW_VERSION",
+                                                            "DEVELOPER_REMOVED_FROM_SALE", "REMOVED_FROM_SALE")]
+        if not live:
+            return
+        top = max(vtuple(v) for v in live)
+        print(f"AUTO_VERSION={top[0]}.{top[1]}.{top[2] + 1}")
+    except Exception as e:  # never break the build over this
+        print("next-version failed:", e, file=sys.stderr)
+
+
 if __name__ == "__main__":
     cmd = sys.argv[1] if len(sys.argv) > 1 else "check"
     if cmd == "check":
         check()
+    elif cmd == "next-version":
+        next_version()
     elif cmd == "share":
         share(sys.argv[2] if len(sys.argv) > 2 and sys.argv[2] else None)
     else:
