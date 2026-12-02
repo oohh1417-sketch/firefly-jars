@@ -14,13 +14,13 @@ on:
     types: [completed]
     branches: [main]
   # Apple reviews one build at a time: a build that arrives while another is in review
-  # is refused. Every 3 hours, send the newest build again (skipped if it is already in).
+  # is refused. Every 3 hours, send the newest build in the Family group again (skipped if it is already in).
   schedule:
     - cron: "17 */3 * * *"
   workflow_dispatch:
     inputs:
       build:
-        description: "Build number (empty = newest)"
+        description: "Build number (empty = newest one in the Family group)"
         default: ""
       what_to_test:
         description: "What to Test (empty = the usual text)"
@@ -48,7 +48,9 @@ jobs:
           IN_WHAT: ${{ github.event.inputs.what_to_test }}
         run: |
           export ASC_KEY_FILE="$RUNNER_TEMP/k.p8"; printf '%s\n' "$KEY_P8" > "$ASC_KEY_FILE"
-          if [ -n "$RUN_NUMBER" ]; then BUILD=$((RUN_NUMBER + 100)); else BUILD="$IN_BUILD"; fi
+          if [ -n "$RUN_NUMBER" ]; then BUILD=$((RUN_NUMBER + 100))
+          elif [ "${{ github.event_name }}" = schedule ]; then BUILD=family
+          else BUILD="${IN_BUILD:-family}"; fi
           NEW=$(printf '%s\n' "$COMMIT_MSG" | head -1 | sed -E 's/ *\(#[0-9]+\)$//')
           if [ -n "$IN_WHAT" ]; then export WHAT_TO_TEST="$IN_WHAT"
           elif [ -n "$NEW" ]; then export WHAT_TO_TEST="New in this build: $NEW. Thanks for testing Jar World! Play a few levels and send feedback (take a screenshot in TestFlight) if something looks wrong."

@@ -81,6 +81,16 @@ def share(number=None):
     grp = family(app)
     print("Group:", grp["attributes"]["name"], grp["attributes"].get("publicLink"))
 
+    # "family": the newest build already in the group (put there after a main build),
+    # so test builds made from other branches never reach the family
+    if number == "family":
+        c, d = a.api("GET", f"/betaGroups/{grp['id']}/builds?limit=200")
+        nums = sorted((x["attributes"]["version"] for x in d.get("data", [])), key=int)
+        if not nums:
+            sys.exit("The family group has no builds yet")
+        number = nums[-1]
+        print("Newest build in the family group:", number)
+
     # 1. find the build, waiting for Apple to finish processing a fresh upload
     deadline = time.time() + 50 * 60
     while True:
