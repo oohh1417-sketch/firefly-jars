@@ -70,6 +70,12 @@ def check():
     print("review detail:", json.dumps(redact(d.get("data", {}).get("attributes", d))))
     c, d = a.api("GET", f"/apps/{app}/betaAppLocalizations")
     print("beta app info:", json.dumps(redact([x["attributes"] for x in d.get("data", [])])))
+    c, d = a.api("GET", f"/apps/{app}/appStoreVersions?limit=5")
+    for v in d.get("data", []):
+        print("APP STORE VERSION", v["attributes"].get("versionString"), v["attributes"].get("appStoreState"), v["attributes"].get("appVersionState"))
+    c, d = a.api("GET", f"/apps/{app}/preReleaseVersions?limit=5")
+    for v in d.get("data", []):
+        print("TESTFLIGHT VERSION", v["attributes"].get("version"))
     for b, d in builds(app):
         at = b["attributes"]
         print("BUILD", at["version"], at["processingState"], "EXPIRED" if at.get("expired") else "",
