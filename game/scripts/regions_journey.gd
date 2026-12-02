@@ -85,6 +85,9 @@ static func item(ci: CanvasItem, kind: String, p: Vector2, r: float, col: Color,
 				ci.draw_line(Vector2(x, -hh), Vector2(x + r * 0.06, -hh * 0.3), _a(col.darkened(0.3), A), maxf(1.0, r * 0.05), true)
 			ci.draw_colored_polygon(_ell(Vector2(-r * 0.2, -r * 0.12), r * 0.3, r * 0.06, -0.1), Color(1, 1, 1, 0.35 * A))
 		"teacup":   # a teacup on its saucer, with a curl of steam
+			if RegionsMore.art_of("tea") != "":   # Hatem's painted teacup, tinted
+				RegionsMore.img_thing(ci, RegionsMore.art_of("tea"), p, r, col, A, RegionsMore.ITEM_SZ.tea, sin(flap * 0.1 + ph) * 0.05)
+				return true
 			var sc := p + Vector2(0, r * 0.48)
 			Regions._shape(ci, _ell(sc, r * 0.82, r * 0.16), Color(1, 1, 1, A), ol, lw)
 			ci.draw_arc(sc, r * 0.6, 0.2, PI - 0.2, 12, _a(col, 0.7 * A), maxf(1.0, r * 0.05), true)
@@ -243,7 +246,7 @@ static func shelf(ci: CanvasItem, name: String, x: float, y: float, w: float, h:
 static func cap_shape(ci: CanvasItem, kind: String, cx: float, yb: float, w: float, A: float) -> void:
 	var ol: float = maxf(1.0, w * 0.022)
 	var t := _t()
-	if kind in ["tricorn", "turret", "hay"] and Regions.cur().has("img"):   # the painted cork / sandcastle
+	if kind in ["tricorn", "turret", "hay", "teapot"] and Regions.cur().has("img"):   # the painted cork / sandcastle
 		RegionsMore.img_lid(ci, cx, yb, w, A)
 		return
 	match kind:

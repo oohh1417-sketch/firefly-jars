@@ -27,6 +27,8 @@ const PAINT := {
 		"ribbon": Rect2(0, 0, 320, 576), "fly": [1]},   # the bee flies in (pose 1) instead of stepping
 	"farm": {"top": 0.3, "bot": 0.2, "rim": false, "lid_w": 0.8628, "seat": 0.137, "closed": 150, "flag": false, "floor": 0.27, "ceil": 0.28, "deco": false, "glass": 1.6,
 		"ribbon": Rect2(0, 0, 320, 527), "fly": [1]},   # the lamb leaps in (pose 1) instead of stepping
+	"tea": {"top": 0.3, "bot": 0.25, "rim": false, "lid_w": 0.625, "seat": -0.0718, "closed": 150, "flag": false, "floor": 0.3, "ceil": 0.3, "deco": false, "glass": 1.6,
+		"ribbon": Rect2(0, 0, 320, 562), "fly": [1]},   # the hedgehog bounces in rolled up (pose 1)
 }
 static func paint() -> Dictionary:
 	return PAINT.get(Regions.cur().name, PAINT.carnival)
@@ -63,7 +65,7 @@ static func img_neck_front(ci: CanvasItem, cx: float, top: float, w: float, a: f
 	ci.draw_texture_rect_region(tex(Regions.cur().img + "jar_front.png"), Rect2(cx - w * 0.5, top + rows[0] * s, w, (rows[1] - rows[0]) * s), Rect2(0, rows[0], 320, rows[1] - rows[0]), Color(1, 1, 1, a))
 
 ## Painted items' size per item radius (picture width, height).
-const ITEM_SZ := {"sunpetal": Vector2(2.0, 2.0 * 287.0 / 300.0), "farm": Vector2(1.4, 1.4 * 550.0 / 300.0)}
+const ITEM_SZ := {"sunpetal": Vector2(2.0, 2.0 * 287.0 / 300.0), "farm": Vector2(1.4, 1.4 * 550.0 / 300.0), "tea": Vector2(1.9, 1.9 * 224.0 / 300.0)}
 
 static var _tex := {}
 ## The closed jar (jar_closed.png): the world's jar drawn with its lid on, cut off below the neck
@@ -207,6 +209,9 @@ static func img_live(ci: CanvasItem, base: String, W: float, H: float, t: float)
 		return
 	if base.ends_with("/farm/"):
 		_live_farm(ci, base, W, H, t)
+		return
+	if base.ends_with("/tea/"):
+		_live_tea(ci, base, W, H, t)
 		return
 	var c := _cover(W, H)
 	var s: float = c[0]
@@ -580,6 +585,9 @@ static func img_shelf(ci: CanvasItem, x: float, y: float, w: float, h: float) ->
 		return
 	if Regions.cur().name == "farm":
 		_shelf_farm(ci, base, x, y, w, h)
+		return
+	if Regions.cur().name == "tea":
+		_shelf_tea(ci, base, x, y, w, h)
 		return
 	var k := h * 1.8 / 158.0
 	var top := y - 14.0 * k   # the plank's top face is where the jars stand
@@ -1415,6 +1423,79 @@ static func _shelf_farm(ci: CanvasItem, base: String, x: float, y: float, w: flo
 	ci.draw_texture_rect_region(t, Rect2(x, top, EL * k, hh), Rect2(0, 0, EL, 147))
 	ci.draw_texture_rect_region(t, Rect2(x + EL * k - 0.5, top, mid + 1.0, hh), Rect2(EL, 0, 1100.0 - EL - ER, 147))
 	ci.draw_texture_rect_region(t, Rect2(x + w - ER * k, top, ER * k, hh), Rect2(1100.0 - ER, 0, ER, 147))
+
+# ---------- Tea Garden painted art (res://art/tea/) ----------
+## Cherry-blossom petals drift down from the trees, a hummingbird darts between the roses on both
+## sides, and the fountain on the lower right splashes now and then.
+static func _live_tea(ci: CanvasItem, base: String, W: float, H: float, t: float) -> void:
+	var c := _cover(W, H)
+	var s: float = c[0]
+	var o: Vector2 = c[1]
+	var pt := tex(base + "petal.png")
+	for i in 5:   # petals: from the top corners, drifting down and across, tumbling
+		var u := fmod(t * (0.03 + i * 0.005) + i * 0.23, 1.2) - 0.1
+		var pw := (34.0 - i * 3.0) * s
+		var x0 := 0.08 if i % 2 == 0 else 0.92
+		var p := Vector2(W * (x0 + (0.5 - x0) * u * 0.9) + sin(t * 1.1 + i * 1.7) * 30.0 * s, -pw + u * (H + pw * 2.0))
+		ci.draw_set_transform(p, t * (0.6 + i * 0.1) + i, Vector2(1.0, 0.6 + 0.4 * absf(sin(t * 1.4 + i))))
+		ci.draw_texture_rect(pt, Rect2(-pw * 0.5, -pw * 0.41, pw, pw * 74.0 / 90.0), false, Color(1, 1, 1, 0.9))
+	# the hummingbird: hovers at a rose, then darts across to the other arch, and back
+	var bd := tex(base + "bird.png")
+	var cyc := fmod(t, 16.0)
+	var a := Vector2(170, 560)
+	var b := Vector2(860, 640)
+	var bp: Vector2
+	var left := false
+	if cyc < 6.0:
+		bp = a
+	elif cyc < 8.0:
+		bp = a.lerp(b, smoothstep(0.0, 1.0, (cyc - 6.0) / 2.0)) - Vector2(0, sin((cyc - 6.0) / 2.0 * PI) * 120.0)
+	elif cyc < 14.0:
+		bp = b
+		left = true
+	else:
+		bp = b.lerp(a, smoothstep(0.0, 1.0, (cyc - 14.0) / 2.0)) - Vector2(0, sin((cyc - 14.0) / 2.0 * PI) * 120.0)
+		left = true
+	bp += Vector2(sin(t * 2.3) * 6.0, sin(t * 3.1) * 5.0)
+	var bw := 64.0 * s
+	ci.draw_set_transform(o + bp * s, sin(t * 2.0) * 0.06, Vector2(-1.0 if left else 1.0, 1.0 + sin(t * 60.0) * 0.05))
+	ci.draw_texture_rect(bd, Rect2(-bw * 0.5, -bw * 0.47, bw, bw * 190.0 / 200.0), false)
+	# the fountain: a little splash rises from its top and fades
+	var sp := tex(base + "splash.png")
+	var ph := fmod(t / 1.6, 1.0)
+	var sw := (46.0 + ph * 22.0) * s
+	ci.draw_set_transform(o + Vector2(985, 1092 - ph * 10.0) * s, 0.0, Vector2.ONE)
+	ci.draw_texture_rect(sp, Rect2(-sw * 0.5, -sw * 0.9, sw, sw * 192.0 / 200.0), false, Color(1, 1, 1, 0.85 * sin(ph * PI)))
+	ci.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+
+## Tea Garden: a mint plank with a pink scalloped trim on two macaron stacks (shelf.png 1100 x 158).
+## The ends with the macarons keep their shape; in the middle the plank (rows 0..37) stretches and the
+## scallops below it repeat whole (3 scallops from x 289 to 461), so they never look squashed.
+static func _shelf_tea(ci: CanvasItem, base: String, x: float, y: float, w: float, h: float) -> void:
+	var k := h * 1.3 / 72.0
+	var top := y - 12.0 * k
+	var sd := tex(base + "shadow.png")
+	var sw := w * 0.98
+	var sh := sw * sd.get_size().y / sd.get_size().x
+	ci.draw_texture_rect(sd, Rect2(x + (w - sw) * 0.5, top + 150.0 * k - sh * 0.5, sw, sh), false, Color(1, 1, 1, 0.7))
+	var t := tex(base + "shelf.png")
+	var EL := 289.0
+	var ER := 237.0
+	var U0 := 289.0
+	var U1 := 461.0
+	var PL := 37.0
+	var hh := 158.0 * k
+	var mid := w - (EL + ER) * k
+	if mid < (U1 - U0) * k * 0.5:
+		ci.draw_texture_rect(t, Rect2(x, top, w, hh), false)
+		return
+	ci.draw_texture_rect_region(t, Rect2(x, top, EL * k, hh), Rect2(0, 0, EL, 158))
+	ci.draw_texture_rect_region(t, Rect2(x + EL * k - 0.5, top, mid + 1.0, PL * k), Rect2(EL, 0, 1100.0 - EL - ER, PL))
+	var n := maxi(1, int(round(mid / ((U1 - U0) * k))))
+	var tw := mid / n
+	for i in n:
+		ci.draw_texture_rect_region(t, Rect2(x + EL * k + tw * i - 0.5, top + PL * k, tw + 1.0, (158.0 - PL) * k), Rect2(U0, PL, U1 - U0, 158.0 - PL))
+	ci.draw_texture_rect_region(t, Rect2(x + w - ER * k, top, ER * k, hh), Rect2(1100.0 - ER, 0, ER, 158))
 
 ## A soft shadow under a painted jar's foot, so it sits on its shelf instead of floating in front of it.
 static func img_contact_shadow(ci: CanvasItem, r: Rect2) -> void:
