@@ -29,6 +29,8 @@ const PAINT := {
 		"ribbon": Rect2(0, 0, 320, 527), "fly": [1]},   # the lamb leaps in (pose 1) instead of stepping
 	"tea": {"top": 0.3, "bot": 0.25, "rim": false, "lid_w": 0.625, "seat": -0.0718, "closed": 150, "flag": false, "floor": 0.3, "ceil": 0.3, "deco": false, "glass": 1.6,
 		"ribbon": Rect2(0, 0, 320, 562), "fly": [1]},   # the hedgehog bounces in rolled up (pose 1)
+	"grove": {"top": 0.24, "bot": 0.23, "rim": false, "lid_w": 1.0331, "seat": 0.0259, "closed": 150, "flag": false, "floor": 0.25, "ceil": 0.26, "deco": false, "glass": 1.6,
+		"ribbon": Rect2(0, 0, 320, 1136), "fly": [1]},
 }
 static func paint() -> Dictionary:
 	return PAINT.get(Regions.cur().name, PAINT.carnival)
@@ -65,7 +67,7 @@ static func img_neck_front(ci: CanvasItem, cx: float, top: float, w: float, a: f
 	ci.draw_texture_rect_region(tex(Regions.cur().img + "jar_front.png"), Rect2(cx - w * 0.5, top + rows[0] * s, w, (rows[1] - rows[0]) * s), Rect2(0, rows[0], 320, rows[1] - rows[0]), Color(1, 1, 1, a))
 
 ## Painted items' size per item radius (picture width, height).
-const ITEM_SZ := {"sunpetal": Vector2(2.0, 2.0 * 287.0 / 300.0), "farm": Vector2(1.4, 1.4 * 550.0 / 300.0), "tea": Vector2(1.9, 1.9 * 224.0 / 300.0)}
+const ITEM_SZ := {"sunpetal": Vector2(2.0, 2.0 * 287.0 / 300.0), "farm": Vector2(1.4, 1.4 * 550.0 / 300.0), "tea": Vector2(1.9, 1.9 * 224.0 / 300.0), "grove": Vector2(1.75, 1.75 * 262.0 / 300.0)}
 
 static var _tex := {}
 ## The closed jar (jar_closed.png): the world's jar drawn with its lid on, cut off below the neck
@@ -116,6 +118,44 @@ static func img_rim_front(ci: CanvasItem, r: Rect2, a: float) -> void:
 	ci.draw_polyline(arc, Color(1, 1, 1, 0.55 * a), maxf(1.0, 3.2 * s), true)
 	# a soft shine on the shoulder, like the base has
 	ci.draw_colored_polygon(_ell(r.position + Vector2(92, 74) * s, 22.0 * s, 7.7 * s, -0.35), Color(1, 1, 1, 0.16 * a))
+
+## The jar's front decorations (jar_deco.png: vines, leaves, lanterns, roots cut from jar_front), drawn
+## once more after the things inside, so the things sit behind them in the glass (Hatem). from_row skips
+## the top rows (picture rows of the 320 wide art), where a closed jar shows its own picture instead.
+## A landed lid's closed picture has its own cut-out (jar_closed_deco.png). Worlds without these files draw nothing.
+static func img_deco(ci: CanvasItem, r: Rect2, closed: bool) -> void:
+	if not Regions.cur().has("img"):
+		return
+	var base: String = Regions.cur().img
+	var path := base + "jar_deco.png"
+	if not _tex.has(path):
+		_tex[path] = load(path) if ResourceLoader.exists(path) else null
+	var t: Texture2D = _tex[path]
+	if t == null:
+		return
+	var from_row := 0.0
+	var cpath := base + "jar_closed_deco.png"
+	if closed:
+		if not _tex.has(cpath):
+			_tex[cpath] = load(cpath) if ResourceLoader.exists(cpath) else null
+		var ct: Texture2D = _tex[cpath]
+		if ct != null:
+			var cs := r.size.x / ct.get_size().x
+			var above: float = ct.get_size().y - paint().get("closed", 150)
+			ci.draw_texture_rect(ct, Rect2(r.position.x, r.position.y - above * cs, r.size.x, ct.get_size().y * cs), false)
+		from_row = paint().get("closed", 150)
+	var ts := t.get_size()
+	var s := r.size.x / ts.x
+	var th: float = ts.y * paint().top
+	var bh: float = ts.y * paint().bot
+	var mid := r.size.y - (th + bh) * s
+	if mid <= 0.0:
+		ci.draw_texture_rect(t, r, false)
+		return
+	if from_row < th:
+		ci.draw_texture_rect_region(t, Rect2(r.position + Vector2(0, from_row * s), Vector2(r.size.x, (th - from_row) * s)), Rect2(0, from_row, ts.x, th - from_row))
+	ci.draw_texture_rect_region(t, Rect2(r.position + Vector2(0, th * s), Vector2(r.size.x, mid)), Rect2(0, th, ts.x, ts.y - th - bh))
+	ci.draw_texture_rect_region(t, Rect2(Vector2(r.position.x, r.end.y - bh * s), Vector2(r.size.x, bh * s)), Rect2(0, ts.y - bh, ts.x, bh))
 
 ## Draws the world's painted jar into r. The rim and the bottom keep their shape; the middle stretches.
 static func img_jar(ci: CanvasItem, r: Rect2, layer: String, mod: Color) -> void:
@@ -212,6 +252,9 @@ static func img_live(ci: CanvasItem, base: String, W: float, H: float, t: float)
 		return
 	if base.ends_with("/tea/"):
 		_live_tea(ci, base, W, H, t)
+		return
+	if base.ends_with("/grove/"):
+		_live_grove(ci, base, W, H, t)
 		return
 	var c := _cover(W, H)
 	var s: float = c[0]
@@ -582,6 +625,9 @@ static func img_shelf(ci: CanvasItem, x: float, y: float, w: float, h: float) ->
 		return
 	if Regions.cur().name == "sunpetal":
 		_shelf_sun(ci, base, x, y, w, h)
+		return
+	if Regions.cur().name == "grove":
+		_shelf_grove(ci, base, x, y, w, h)
 		return
 	if Regions.cur().name == "farm":
 		_shelf_farm(ci, base, x, y, w, h)
@@ -1423,6 +1469,55 @@ static func _shelf_farm(ci: CanvasItem, base: String, x: float, y: float, w: flo
 	ci.draw_texture_rect_region(t, Rect2(x, top, EL * k, hh), Rect2(0, 0, EL, 147))
 	ci.draw_texture_rect_region(t, Rect2(x + EL * k - 0.5, top, mid + 1.0, hh), Rect2(EL, 0, 1100.0 - EL - ER, 147))
 	ci.draw_texture_rect_region(t, Rect2(x + w - ER * k, top, ER * k, hh), Rect2(1100.0 - ER, 0, ER, 147))
+
+# ---------- Lantern Grove painted art (res://art/grove/) ----------
+## A paper lantern sways on its rope on the left tree, a little moth flutters about the treetops,
+## and now and then a shooting star crosses the sky by the moon.
+static func _live_grove(ci: CanvasItem, base: String, W: float, H: float, t: float) -> void:
+	var c := _cover(W, H)
+	var s: float = c[0]
+	var o: Vector2 = c[1]
+	# the lantern: hangs by its rope from the twig on the upper left (picture 262, 120)
+	var ln := tex(base + "lantern.png")
+	var lw := 64.0 * s
+	ci.draw_set_transform(o + Vector2(262, 120) * s, sin(t * 1.3) * 0.1, Vector2.ONE)
+	ci.draw_texture_rect(ln, Rect2(-lw * 0.5, 0, lw, lw * 211.0 / 150.0), false)
+	# the shooting star: every 14 s, from near the moon down to the right, fading in and out
+	var u := fmod(t, 14.0) / 1.8
+	if u < 1.0:
+		var st := tex(base + "star.png")
+		var sw := 130.0 * s
+		var sp := o + Vector2(330, 60).lerp(Vector2(820, 250), u) * s
+		ci.draw_set_transform(sp, 0.86, Vector2.ONE)
+		ci.draw_texture_rect(st, Rect2(-sw * 0.85, -sw * 0.5 * 139.0 / 260.0, sw, sw * 139.0 / 260.0), false, Color(1, 1, 1, sin(u * PI)))
+	# the moth: loops about the treetops, turning to face the way it flies, wings beating
+	var mt := tex(base + "moth.png")
+	var mw := 58.0 * s
+	var mp := Vector2(512.0 + 300.0 * sin(t * 0.23), 605.0 + 25.0 * sin(t * 0.46) + 8.0 * sin(t * 3.0))   # in the gap under the top shelf
+	var dir := 1.0 if cos(t * 0.23) > 0.0 else -1.0
+	ci.draw_set_transform(o + mp * s, 0.0, Vector2(dir, 0.82 + 0.18 * absf(sin(t * 11.0))))
+	ci.draw_texture_rect(mt, Rect2(-mw * 0.5, -mw * 0.5 * 153.0 / 160.0, mw, mw * 153.0 / 160.0), false)
+	ci.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+
+## A mossy log on two mossy stones with a paper lantern hanging at each end (1100 x 140 picture).
+## The ends (stone and lantern) keep their shape; the plain log in the middle stretches.
+static func _shelf_grove(ci: CanvasItem, base: String, x: float, y: float, w: float, h: float) -> void:
+	var k := h * 1.3 / 72.0
+	var top := y - 8.0 * k   # the log's top face is where the jars stand
+	var sd := tex(base + "shadow.png")
+	var sw := w * 0.96
+	ci.draw_texture_rect(sd, Rect2(x + (w - sw) * 0.5, top + 108.0 * k, sw, sw * 70.0 / 1100.0), false, Color(1, 1, 1, 0.8))
+	var t := tex(base + "shelf.png")
+	var EL := 200.0
+	var ER := 210.0
+	var hh := 140.0 * k
+	var mid := w - (EL + ER) * k
+	if mid <= 0.0:
+		ci.draw_texture_rect(t, Rect2(x, top, w, hh), false)
+		return
+	ci.draw_texture_rect_region(t, Rect2(x, top, EL * k, hh), Rect2(0, 0, EL, 140))
+	ci.draw_texture_rect_region(t, Rect2(x + EL * k - 0.5, top, mid + 1.0, hh), Rect2(EL, 0, 1100.0 - EL - ER, 140))
+	ci.draw_texture_rect_region(t, Rect2(x + w - ER * k, top, ER * k, hh), Rect2(1100.0 - ER, 0, ER, 140))
 
 # ---------- Tea Garden painted art (res://art/tea/) ----------
 ## Cherry-blossom petals drift down from the trees, a hummingbird darts between the roses on both

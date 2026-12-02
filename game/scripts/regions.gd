@@ -60,7 +60,11 @@ static func item(ci: CanvasItem, pos: Vector2, r: float, col: Color, flap: float
 				RegionsMore.img_thing(ci, RegionsMore.art_of("sunpetal"), pos, r, c, A, RegionsMore.ITEM_SZ.sunpetal, sin(flap * 0.1 + phase) * 0.08)
 			else:
 				_flower(ci, pos, r, c, flap, A, phase)
-		"gem": _gem(ci, pos, r, c, A, phase, now, awake)
+		"gem":
+			if RegionsMore.art_of("grove") != "":   # Hatem's painted gem, tinted
+				RegionsMore.img_thing(ci, RegionsMore.art_of("grove"), pos, r, c, A, RegionsMore.ITEM_SZ.grove, sin(flap * 0.1 + phase) * 0.05)
+			else:
+				_gem(ci, pos, r, c, A, phase, now, awake)
 		"candy": _candy(ci, pos, r, c, flap, A, phase)
 		"planet": _planet(ci, pos, r, c, A, phase, awake)
 		_: RegionsMore.item(ci, kind, pos, r, c, flap, A, phase, now, awake)
@@ -1034,7 +1038,7 @@ static func _poly_pts(pts: PackedVector2Array, off: Vector2) -> PackedVector2Arr
 static func cap_shape(ci: CanvasItem, kind: String, cx: float, yb: float, w: float, turn: float, A := 1.0) -> void:
 	var ol: float = max(1.0, w * 0.022)
 	var t := _t()
-	if kind in ["shell", "cork"] and cur().has("img"):   # a painted world's own lid (reef shell, sunflower)
+	if kind in ["shell", "cork", "dome"] and cur().has("img"):   # a painted world's own lid (reef shell, sunflower)
 		RegionsMore.img_lid(ci, cx, yb, w, A)
 		return
 	match kind:
@@ -1263,6 +1267,9 @@ static func helper(ci: CanvasItem, p: Vector2, r: float, flap: float, left: bool
 			_quad(ant[0], Vector2(x + f * r * 0.7, y - r * 0.8), Vector2(x + f * r * 0.9, y - r * 0.8), ant, 6)
 			ci.draw_polyline(ant, Color("#2a1c10"), max(1.0, r * 0.07), true)
 		"grove":   # a glowing forest sprite with leaf wings
+			if cur().has("img"):   # Hatem's painted leaf sprite, in its four poses
+				RegionsMore.img_crab(ci, p, r, flap, left)
+				return true
 			Art.glow(ci, p, r * 3.6, Color("#7dffd0"), 0.6)
 			for sx in [-1.0, 1.0]:
 				_leaf(ci, p + Vector2(sx * r * 0.3, -r * 0.2), r * (0.6 + 0.4 * wy), PI + 0.5 if sx < 0 else -0.5, Color(0.55, 0.9, 0.47, 0.85))
