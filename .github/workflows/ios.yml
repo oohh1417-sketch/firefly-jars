@@ -15,7 +15,7 @@ on:
     inputs:
       version:
         description: "Version shown in the App Store"
-        default: "1.0.1"
+        default: "1.1.0"
       upload:
         description: "Send to TestFlight"
         type: boolean
@@ -147,7 +147,7 @@ jobs:
       - name: Set version, team and plugins
         run: |
           mkdir -p game/ios/plugins && cp -R ios-plugins/* game/ios/plugins/
-          VER="${{ github.event.inputs.version || '1.0.1' }}"
+          VER="${{ github.event.inputs.version || '1.1.0' }}"
           BUILD=$((GITHUB_RUN_NUMBER + 100))
           TEAM="${{ secrets.APPLE_TEAM_ID }}"; TEAM="${TEAM:-AAAAAAAAAA}"   # placeholder for the unsigned check
           python3 tools/ios_prepare.py game "$TEAM" "$VER" "$BUILD" "${PROFILE_UUID:-}"
