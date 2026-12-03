@@ -56,7 +56,7 @@ const THEMES := [
 	{"name": "clockwork", "stone": "#5a2e14e6", "custom": true, "item": "gear", "jar": "tube", "deco": "copper", "img": "res://art/clockwork/",
 		"sky": ["#0f3b3f", "#24706e", "#e8a86e"], "hills": ["#24484a", "#1a3638", "#102426"], "glow": "#ffb46b",
 		"cap": ["#6a3014", "#c06a34", "#f6b27a"], "shelf": ["#f6b27a", "#c06a34", "#6a3014"]},
-	{"name": "rainy", "stone": "#2c3a4ee6", "custom": true, "item": "umbrella", "jar": "mason", "deco": "rain",
+	{"name": "rainy", "stone": "#2c3a4ee6", "custom": true, "item": "umbrella", "jar": "mason", "deco": "rain", "img": "res://art/rainy/",
 		"sky": ["#4d5d73", "#7a8ba1", "#a9b7c7"], "hills": ["#4b5a6e", "#3c4859", "#2c3644"], "glow": "#ffd98a",
 		"cap": ["#8a3a26", "#e0704e", "#ffd6c4"], "shelf": ["#5e7088", "#38465a", "#9fb0c4"]},
 	{"name": "carnival", "stone": "#1d4f9ae6", "custom": true, "day": true, "item": "balloon", "jar": "mason", "deco": "bulbs", "img": "res://art/carnival/",
@@ -370,6 +370,12 @@ static func fly_extra(ci: CanvasItem, pos: Vector2, r: float, col: Color, now: f
 			ci.draw_colored_polygon(_spark(sp, r * 0.3 * tw, r * 0.06 * tw), Color(1, 1, 0.9, 0.85 * a * tw))
 		"royal":
 			var b := pos.y - r * 0.6
+			var ct := painted_icon("crown")
+			if ct != null:   # Hatem's painted crown, sitting on the firefly's head
+				var cw2 := r * 1.0
+				var chh := cw2 * float(ct.get_height()) / float(ct.get_width())
+				ci.draw_texture_rect(ct, Rect2(pos.x - cw2 * 0.5, b - chh + r * 0.12, cw2, chh), false, Color(1, 1, 1, a))
+				return
 			var cw := r * 0.42
 			var pts := PackedVector2Array([Vector2(pos.x - cw, b), Vector2(pos.x - cw, b - r * 0.3), Vector2(pos.x - cw * 0.5, b - r * 0.12),
 				Vector2(pos.x, b - r * 0.42), Vector2(pos.x + cw * 0.5, b - r * 0.12), Vector2(pos.x + cw, b - r * 0.3), Vector2(pos.x + cw, b)])
@@ -388,7 +394,25 @@ static func _spark(c: Vector2, ro: float, ri: float) -> PackedVector2Array:
 	return pts
 
 ## Simple line icons for the buttons, so no emoji font is needed on the phone.
+## Hatem's painted icons (res://art/ui/<name>.png, square): used instead of the drawn ones when present.
+## The picture keeps its painted colours; only the icon colour's transparency is used.
+const PAINTED_ICONS := ["bulb", "coin", "heart", "trophy", "gear", "gift", "flame", "skins", "noads", "adplay", "home", "restart", "crown"]
+static var _icon_tex := {}
+
+static func painted_icon(name: String) -> Texture2D:
+	if not name in PAINTED_ICONS:
+		return null
+	if not _icon_tex.has(name):
+		var path := "res://art/ui/%s.png" % name
+		_icon_tex[name] = load(path) if ResourceLoader.exists(path) else null
+	return _icon_tex[name]
+
 static func icon(ci: CanvasItem, name: String, c: Vector2, s: float, col: Color) -> void:
+	var pt := painted_icon(name)
+	if pt != null:
+		var k := s * 1.0
+		ci.draw_texture_rect(pt, Rect2(c - Vector2(k, k) * 0.5, Vector2(k, k)), false, Color(1, 1, 1, col.a))
+		return
 	var w: float = max(2.0, s * 0.11)
 	match name:
 		"home":

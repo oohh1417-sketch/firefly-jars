@@ -11,7 +11,7 @@ Usage: ios_launch_rename.py <exported ios dir> (the folder holding FireflyJars.x
 import sys
 from pathlib import Path
 
-TAG = "JarWorldLaunch1"
+TAG = "JarWorldLaunch2"   # 2026-12-03: painted night sky and glass jar
 root = Path(sys.argv[1])
 app = root / "FireflyJars"
 

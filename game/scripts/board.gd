@@ -606,9 +606,12 @@ func _draw_cracked(r: Rect2, mend: float, rad: float, badge: bool) -> void:
 		var b := Vector2(r.get_center().x, r.position.y - r.size.x * 0.5 + sin(_now / 0.4) * 3.0)
 		var br: float = max(22.0, r.size.x * 0.24)
 		Art.glow(self, b, br * 2.4, Color("#ffd93b"), 0.35 + 0.15 * sin(_now / 0.3))
-		draw_circle(b, br, Color("#ffc23d"))
-		draw_arc(b, br, 0, TAU, 32, Color("#fff0a0"), 3.0, true)
-		Art.icon(self, "play", b + Vector2(br * 0.08, 0), br * 1.3, Color("#3a2205"))
+		if Art.painted_icon("adplay") != null:   # Hatem's painted watch-a-video button
+			Art.icon(self, "adplay", b, br * 2.3, Color.WHITE)
+		else:
+			draw_circle(b, br, Color("#ffc23d"))
+			draw_arc(b, br, 0, TAU, 32, Color("#fff0a0"), 3.0, true)
+			Art.icon(self, "play", b + Vector2(br * 0.08, 0), br * 1.3, Color("#3a2205"))
 
 func _helper_pos(k: int, t: float, r: Rect2) -> Vector2:
 	var a := t * 4.6 + k * PI

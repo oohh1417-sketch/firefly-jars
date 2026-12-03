@@ -15,7 +15,7 @@ func _ready() -> void:
 	rng.seed = 5
 	for i in 90:
 		_stars.append([rng.randf(), rng.randf() * 0.7, rng.randf() * TAU, 1.0 + rng.randf() * 2.0])
-	for i in 9:
+	for i in 10:
 		_in_jar.append({"c": i % 7, "a": rng.randf() * TAU, "b": rng.randf() * TAU, "sp": 0.5 + rng.randf() * 0.6, "flap": rng.randf() * 6.0})
 	for i in 12:
 		_out.append({"c": (i * 3) % 7, "t": float(i) / 12.0, "seed": rng.randf() * 20.0, "flap": rng.randf() * 6.0})
@@ -28,6 +28,9 @@ func _process(delta: float) -> void:
 const ORBS := [Vector2(0.13, 0.2), Vector2(0.88, 0.47), Vector2(0.23, 0.31), Vector2(0.75, 0.56), Vector2(0.2, 0.45), Vector2(0.27, 0.56),
 	Vector2(0.75, 0.22), Vector2(0.92, 0.6), Vector2(0.08, 0.59), Vector2(0.66, 0.15)]
 
+## The things in the jar and floating out of it: one from each painted chapter (1 to 10) only (Hatem, 2026-12-03).
+const MENU_MIX := ["fish", "chest", "beachball", "flower", "carrot", "teacup", "gem", "gear", "umbrella", "balloon"]
+
 func _draw() -> void:
 	var W := size.x
 	var H := size.y
@@ -35,12 +38,45 @@ func _draw() -> void:
 	var J := hero
 	var ground := J.end.y - J.size.y * 0.03
 	Regions.hub = true
-	Regions.hub_sky(self, W, H, T, ground - H * 0.05)
-	Regions.hub_land(self, W, H, ground)
+	if not _painted_bg(W, H, ground):
+		Regions.hub_sky(self, W, H, T, ground - H * 0.05)
+		Regions.hub_land(self, W, H, ground)
 	Art.glow(self, Vector2(J.get_center().x, J.position.y + J.size.y * 0.55), J.size.x * 1.9, Color("#ffcf4a"), 0.2 + 0.04 * sin(T * 2.0))
 	Regions.hub_orbs(self, W, H, T, ORBS, min(W * 0.055, 34.0))
 	_draw_jar(W, T)
 	Regions.hub = false
+
+# ---------- Hatem's painted home screen (res://art/home/, 2026-12-03) ----------
+const HOME := "res://art/home/"
+const BG_GROUND := 1625.0   # the picture row (of 1774) on the hill where the jar stands
+
+func _ht(n: String) -> Texture2D:
+	var path := HOME + n
+	if not _tex.has(path):
+		_tex[path] = load(path) if ResourceLoader.exists(path) else null
+	return _tex[path]
+
+## The painted night sky and hills (bg.jpg, 887 x 1774), scaled so the hill meets the jar's foot.
+func _painted_bg(W: float, H: float, ground: float) -> bool:
+	var t := _ht("bg.jpg")
+	if t == null:
+		return false
+	var s: float = max(W / 887.0, ground / BG_GROUND)
+	var o := Vector2((W - 887.0 * s) * 0.5, ground - BG_GROUND * s)
+	draw_texture_rect(t, Rect2(o, Vector2(887, 1774) * s), false)
+	var bottom := o.y + 1774.0 * s
+	if bottom < H:   # the grass at the very bottom continues under the menu card
+		var gc := Color8(79, 73, 95)   # the dark grass at the picture's foot, fading darker down the screen
+		draw_polygon(PackedVector2Array([Vector2(0, bottom - 1.0), Vector2(W, bottom - 1.0), Vector2(W, H), Vector2(0, H)]), PackedColorArray([gc, gc, Color8(22, 18, 44), Color8(22, 18, 44)]))
+		draw_polygon(PackedVector2Array([Vector2(0, bottom - 60.0 * s), Vector2(W, bottom - 60.0 * s), Vector2(W, bottom), Vector2(0, bottom)]), PackedColorArray([Color(gc, 0.0), Color(gc, 0.0), gc, gc]))
+	return true
+
+## The painted jar (jar.png, 480 x 663): it fills the jar's body, its foot on the ground.
+func _jar_rect(J: Rect2) -> Rect2:
+	var b := _hero_body(J)
+	var jw := b.size.x * 1.1
+	var jh := jw * 663.0 / 480.0
+	return Rect2(b.get_center().x - jw * 0.5, b.end.y + b.size.x * 0.02 - jh, jw, jh)
 
 func _draw_jar(W: float, T: float) -> void:
 	var J := hero
@@ -52,7 +88,7 @@ func _draw_jar(W: float, T: float) -> void:
 		var f: Dictionary = _in_jar[k]
 		var p := Vector2(J.get_center().x + sin(T * f.sp + f.a) * J.size.x * 0.3, J.position.y + J.size.y * 0.6 + sin(T * f.sp * 1.4 + f.b) * J.size.y * 0.26)
 		f.flap += 0.25
-		Regions.mix_fly(self, Regions.MIX[k % Regions.MIX.size()], p, R, Art.COLORS[f.c], f.flap, true, f.a * 10.0, T)
+		Regions.mix_fly(self, MENU_MIX[k % MENU_MIX.size()], p, R, Art.COLORS[f.c], f.flap, true, f.a * 10.0, T)
 	_hero_front(J, T)
 	for k in _out.size():
 		var f: Dictionary = _out[k]
@@ -61,7 +97,7 @@ func _draw_jar(W: float, T: float) -> void:
 		var y: float = J.position.y + J.size.y * 0.08 - e * (J.position.y + J.size.y * 0.1 + 40.0) + cos(T * 1.3 + f.seed) * 5.0
 		var alpha: float = min(1.0, min(e * 6.0, (1.0 - e) * 4.0))
 		f.flap += 0.3
-		Regions.mix_fly(self, Regions.MIX[k % Regions.MIX.size()], Vector2(x, y), R * (0.55 + 0.45 * (1.0 - e)), Color(Art.COLORS[f.c], alpha), f.flap, true, f.seed * 7.0, _now)
+		Regions.mix_fly(self, MENU_MIX[k % MENU_MIX.size()], Vector2(x, y), R * (0.55 + 0.45 * (1.0 - e)), Color(Art.COLORS[f.c], alpha), f.flap, true, f.seed * 7.0, _now)
 
 func modulate_fly(p: Vector2, r: float, c: Color, flap: float, phase: float, alpha: float) -> void:
 	# fade a firefly in and out by fading its color
@@ -135,6 +171,11 @@ func _hero_body(J: Rect2) -> Rect2:
 func _hero_back(J: Rect2, T: float, ground: float) -> void:
 	var b := _hero_body(J)
 	var cx := b.get_center().x
+	if _ht("jar.png") != null:   # the painted jar: only its shadow and the warm light inside go behind
+		draw_colored_polygon(_ell(Vector2(cx, ground + 2), b.size.x * 0.6, b.size.x * 0.08), Color(0, 0, 0.04, 0.4))
+		Art.glow(self, Vector2(cx, ground), b.size.x * 1.1, Color("#ffc94a"), 0.2 + 0.03 * sin(T * 2.0))
+		Art.glow(self, Vector2(cx, b.position.y + b.size.y * 0.62), b.size.x * 0.75, Color("#ffcf4a"), 0.3 + 0.05 * sin(T * 1.6))
+		return
 	# shadow and warm light pooling on the ground
 	draw_colored_polygon(_ell(Vector2(cx, ground + 2), b.size.x * 0.62, b.size.x * 0.09), Color(0, 0, 0.04, 0.45))
 	Art.glow(self, Vector2(cx, ground), b.size.x * 1.1, Color("#ffc94a"), 0.2 + 0.03 * sin(T * 2.0))
@@ -153,6 +194,20 @@ func _hero_back(J: Rect2, T: float, ground: float) -> void:
 
 func _hero_front(J: Rect2, T: float) -> void:
 	var b := _hero_body(J)
+	var jt := _ht("jar.png")
+	if jt != null:
+		var r := _jar_rect(J)
+		draw_texture_rect(jt, r, false)
+		# the gold lid, propped open against the rim's right side so the things can float out
+		var lt := _ht("lid.png")
+		var lw := r.size.x * 0.68
+		var lh := lw * 120.0 / 320.0
+		var pivot := r.position + Vector2(r.size.x * 0.83, r.size.y * 0.035)
+		draw_set_transform(pivot, 0.4 + 0.03 * sin(T * 1.3), Vector2.ONE)
+		Art.glow(self, Vector2(-lw * 0.5, -lh * 0.4), lw * 0.6, Color("#ffd36a"), 0.25)
+		draw_texture_rect(lt, Rect2(-lw * 0.97, -lh * 0.92, lw, lh), false)
+		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+		return
 	var x := b.position.x
 	var w := b.size.x
 	var top := b.position.y

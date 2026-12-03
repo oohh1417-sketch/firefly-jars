@@ -3,6 +3,14 @@ extends Node
 
 const PATH := "user://save.cfg"
 
+## TESTFLIGHT ONLY (Hatem, 2026-12-03): every level up to this one can be played from the map, as a free
+## replay that never changes progress. MUST be 0 before any App Store build.
+const TEST_ALL_LEVELS := 100
+
+## 1.1.0 (Hatem, 2026-12-02): only the painted chapters 1-10 are out. After level 100 the game says
+## "More levels coming soon" and the map ends at chapter 10. Raise this when new chapters are ready.
+const LAST_LEVEL := 100
+
 var level: int = 1          # next level to play
 var best_level: int = 1     # highest level reached
 var hints: int = 3          # free hints in the bank
@@ -27,6 +35,7 @@ var map_ch: int = 0          # highest chapter whose opening was celebrated on t
 var skins: Dictionary = {}    # skins bought in the shop: id -> true ("jar_frost", "fly_royal", ...)
 var jar_skin: String = "classic"
 var fly_skin: String = "classic"
+var stars: Dictionary = {}    # level number (as text) -> best stars won on it (1-3), see main.gd _stars_now()
 var updated: int = 0          # unix time of the last save, used to merge with the cloud copy
 
 signal saved
@@ -70,10 +79,43 @@ func load_game() -> void:
 	skins = _dict(cfg.get_value("shop", "skins", {}))
 	jar_skin = str(cfg.get_value("shop", "jar_skin", "classic"))
 	fly_skin = str(cfg.get_value("shop", "fly_skin", "classic"))
+	stars = _fix_stars(cfg.get_value("progress", "stars", {}))
 	_fix_stats()
 
 static func _dict(v) -> Dictionary:
 	return v if v is Dictionary else {}
+
+## Keeps only sensible entries: "level" -> 1..3.
+static func _fix_stars(v) -> Dictionary:
+	var out := {}
+	if v is Dictionary:
+		for k in v:
+			var lv := int(str(k))
+			var n := clampi(int(v[k]), 0, 3)
+			if lv > 0 and n > 0:
+				out[str(lv)] = n
+	return out
+
+## The newest level the player can reach in this version (level, but never past LAST_LEVEL).
+func shown_level() -> int:
+	return mini(level, LAST_LEVEL)
+
+## True when every level in this version is finished.
+func all_done() -> bool:
+	return level > LAST_LEVEL
+
+## Best stars won on a level (0 = none yet).
+func stars_of(lv: int) -> int:
+	return int(stars.get(str(lv), 0))
+
+## Remember the stars from a win if they beat the best so far. Returns true when it's a new best.
+func set_stars(lv: int, n: int) -> bool:
+	n = clampi(n, 1, 3)
+	if lv < 1 or n <= stars_of(lv):
+		return false
+	stars[str(lv)] = n
+	save_game()
+	return true
 
 func _fix_stats() -> void:
 	for k in STAT_KEYS:
@@ -110,6 +152,7 @@ func save_game() -> void:
 	cfg.set_value("shop", "skins", skins)
 	cfg.set_value("shop", "jar_skin", jar_skin)
 	cfg.set_value("shop", "fly_skin", fly_skin)
+	cfg.set_value("progress", "stars", stars)
 	updated = int(Time.get_unix_time_from_system())
 	cfg.set_value("progress", "updated", updated)
 	# write a side file, then swap it in, so a crash mid-save never leaves a broken save
@@ -122,7 +165,7 @@ func save_game() -> void:
 ## Progress as plain data, for the cloud copy (Game Center / Play Games). Settings stay on the phone.
 func to_dict() -> Dictionary:
 	return {"v": 1, "level": level, "best_level": best_level, "hints": hints, "coins": coins, "ads_removed": ads_removed,
-		"seen": seen, "daily_done": daily_done, "streak": streak, "ach": ach, "stats": stats, "skins": skins, "updated": updated}
+		"seen": seen, "daily_done": daily_done, "streak": streak, "ach": ach, "stats": stats, "skins": skins, "stars": stars, "updated": updated}
 
 ## Combine a cloud copy with this phone's progress, so nothing is lost when a player changes phones
 ## or plays on two. Progress counters take the higher value; coins and hints come from the newer copy.
@@ -145,6 +188,9 @@ func merge_cloud(d: Dictionary) -> bool:
 		ach[k] = true
 	for k in d.get("skins", {}):
 		skins[k] = true
+	var cs := _fix_stars(d.get("stars", {}))
+	for k in cs:   # each level keeps its best stars from either copy
+		stars[k] = maxi(int(stars.get(k, 0)), int(cs[k]))
 	var st: Dictionary = d.get("stats", {})
 	for k in STAT_KEYS:
 		stats[k] = maxi(int(stats.get(k, 0)), int(st.get(k, 0)))

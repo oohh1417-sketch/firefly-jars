@@ -118,6 +118,10 @@ var win_total_label: Label
 var double_btn: Button
 var _win_gain := 0
 var _used_hint := false
+# Stars (1.1.0): 3 = won with no help, 2 = 1 or 2 helps, 1 = any other win. Best per level is saved.
+# A help is a hint, an undo, or an extra jar (the mended cracked jar or the helpers' rescue jar, by video or coins).
+var _helps := 0                 # helps used on this try of the level
+var win_stars: Control          # the three stars on the win card
 # Skill streak: on normal levels (from level 3) finish within `target` pours and without a hint.
 # On Hard/Extreme levels, win with 3+ pours to spare and without losing a heart on that level.
 const STREAK_FROM := 3
@@ -170,10 +174,13 @@ var stuck_title: Label
 var stuck_keep_btn: Button
 
 func _ready() -> void:
+	# keep the screen layout the same in every language: Arabic text still reads right to left,
+	# but Godot's automatic mirroring pushed the Home button off screen and the level title onto the coins
+	layout_direction = Control.LAYOUT_DIRECTION_LTR
 	Art.jar_skin = Save.jar_skin
 	Art.fly_skin = Save.fly_skin
 	play_lv = Save.level
-	Art.region = Art.chapter_of(Save.level).theme
+	Art.region = Art.chapter_of(Save.shown_level()).theme
 	theme = _make_theme()
 	_build_game_ui()
 	_build_menu()
@@ -272,6 +279,7 @@ func _tint_glass() -> void:
 	if w == _glass_world:
 		return
 	_glass_world = w
+	UiKit.set_world(w)
 	Regions.ui_glass = [Color(WORLD_GLASS[w][0]), Color(WORLD_GLASS[w][1])] if WORLD_GLASS.has(w) else []
 	get_tree().call_group("icon_buttons", "queue_redraw")
 	for e in _glass_boxes:
@@ -298,6 +306,13 @@ func _glass(radius := 34, alpha := 0.6) -> StyleBoxFlat:
 	sb.content_margin_bottom = 28
 	return sb
 
+## The painted kit's box (panel for the big boxes, pill for the small ones) over the drawn glass box.
+func _glass_kit(radius := 34, alpha := 0.6) -> StyleBox:
+	return KitBox.new("panel" if radius >= 36 else "pill", _glass(radius, alpha))
+
+func _gold_kit(pressed := false) -> StyleBox:
+	return KitBox.new("btn", _gold(pressed), Color(0.88, 0.85, 0.8) if pressed else Color.WHITE)
+
 func _gold(pressed := false) -> StyleBoxFlat:
 	var sb := StyleBoxFlat.new()
 	sb.bg_color = Color("#ffb938") if pressed else Color("#ffc94a")
@@ -315,17 +330,17 @@ func _make_theme() -> Theme:
 	var t := Theme.new()
 	t.default_font = UI_FONT
 	t.default_font_size = 34
-	t.set_stylebox("normal", "Button", _gold())
-	t.set_stylebox("hover", "Button", _gold())
-	t.set_stylebox("pressed", "Button", _gold(true))
-	t.set_stylebox("disabled", "Button", _gold())
+	t.set_stylebox("normal", "Button", _gold_kit())
+	t.set_stylebox("hover", "Button", _gold_kit())
+	t.set_stylebox("pressed", "Button", _gold_kit(true))
+	t.set_stylebox("disabled", "Button", _gold_kit())
 	t.set_stylebox("focus", "Button", StyleBoxEmpty.new())
 	t.set_color("font_color", "Button", Color("#3a2400"))
 	t.set_color("font_pressed_color", "Button", Color("#3a2400"))
 	t.set_color("font_hover_color", "Button", Color("#3a2400"))
 	t.set_font("font", "Button", UI_FONT_HEAVY)
 	t.set_color("font_color", "Label", INK)
-	t.set_stylebox("panel", "PanelContainer", _glass())
+	t.set_stylebox("panel", "PanelContainer", _glass_kit())
 	return t
 
 func _label(text: String, fs: int, col := INK, font: Font = UI_FONT, align := HORIZONTAL_ALIGNMENT_CENTER) -> Label:
@@ -343,6 +358,25 @@ func _spaced(font: Font, spacing: int) -> FontVariation:
 	fv.base_font = font
 	fv.spacing_glyph = spacing
 	return fv
+
+## The daily puzzle visits one of the painted chapters, a different one each day.
+func _daily_world() -> int:
+	var day := int(Time.get_unix_time_from_system() / 86400.0)
+	return Art.chapter_of((day % 10) * 10 + 1).theme
+
+## Arabic titles line up on the right, so keep them clear of the coin pill and shrink a long one.
+func _fit_titles() -> void:
+	var rtl := I18n.is_rtl()
+	var right := -312.0
+	if rtl and level_coins.size.x > 0:
+		right = -(size.x - level_coins.position.x) - 14.0
+	chapter_label.offset_right = right
+	level_label.offset_right = right
+	var avail := size.x + right - level_label.offset_left
+	var fs := 60
+	while rtl and fs > 34 and LOGO_FONT.get_string_size(level_label.text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x > avail:
+		fs -= 2
+	level_label.add_theme_font_size_override("font_size", fs)
 
 func _icon_btn(icon_name: String, pos: Vector2, sz := Vector2(92, 92)) -> Button:
 	var b: Button = IconButton.new()
@@ -527,7 +561,7 @@ func _card(layer: Control, width := 600) -> VBoxContainer:
 	sb.content_margin_bottom = 44
 	sb.shadow_color = Color(0, 0, 0, 0.4)
 	sb.shadow_size = 30
-	panel.add_theme_stylebox_override("panel", sb)
+	panel.add_theme_stylebox_override("panel", KitBox.new("panel", sb))
 	panel.custom_minimum_size = Vector2(width, 0)
 	center.add_child(panel)
 	var box := VBoxContainer.new()
@@ -608,7 +642,7 @@ func _build_menu() -> void:
 	ps.content_margin_bottom = 4
 	ps.content_margin_left = 44
 	ps.content_margin_right = 30
-	pill.add_theme_stylebox_override("panel", ps)
+	pill.add_theme_stylebox_override("panel", KitBox.new("pill", ps))
 	pill.set_anchors_preset(Control.PRESET_CENTER_TOP)
 	pill.grow_horizontal = Control.GROW_DIRECTION_BOTH
 	pill.offset_top = 330
@@ -621,7 +655,7 @@ func _build_menu() -> void:
 	var sb := _glass(48, 0.62)
 	sb.content_margin_left = 36
 	sb.content_margin_right = 36
-	panel.add_theme_stylebox_override("panel", sb)
+	panel.add_theme_stylebox_override("panel", KitBox.new("panel", sb))
 	panel.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
 	panel.offset_left = 32
 	panel.offset_right = -32
@@ -679,11 +713,11 @@ func _build_menu() -> void:
 	daily_btn.custom_minimum_size = Vector2(0, 128)
 	var ds := _glass(34, 0.35)
 	ds.border_color = Color(1.0, 0.7, 0.3, 0.5)
-	daily_btn.add_theme_stylebox_override("normal", ds)
-	daily_btn.add_theme_stylebox_override("hover", ds)
+	daily_btn.add_theme_stylebox_override("normal", KitBox.new("pill", ds))
+	daily_btn.add_theme_stylebox_override("hover", KitBox.new("pill", ds))
 	var dp := ds.duplicate()
 	dp.bg_color = Color(0.16, 0.2, 0.39, 0.7)
-	daily_btn.add_theme_stylebox_override("pressed", dp)
+	daily_btn.add_theme_stylebox_override("pressed", KitBox.new("pill", dp, Color(0.85, 0.85, 0.85)))
 	daily_btn.pressed.connect(func():
 		Sound.play("select")
 		_start_daily())
@@ -757,6 +791,9 @@ func _build_win() -> void:
 	win_label = _label("", 32, INK)
 	win_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	box.add_child(win_label)
+	win_stars = preload("res://scripts/star_row.gd").new()
+	box.add_child(win_stars)
+	box.move_child(win_stars, 1)   # right under the title
 	var cr := HBoxContainer.new()
 	cr.alignment = BoxContainer.ALIGNMENT_CENTER
 	cr.add_theme_constant_override("separation", 28)
@@ -1036,6 +1073,23 @@ func _needs_life(lv: int) -> bool:
 	return Puzzle.is_hard(lv) and Save.lives_now() <= 0
 
 ## The round glowing buttons on the right of the menu: No ads, and Daily rewards.
+## The Skins button shows the painted home-screen jar with its gold lid on, and a twinkle (Hatem, 2026-12-03).
+func _skins_jar_icon(ci: CanvasItem, c: Vector2, r: float) -> void:
+	var jt: Texture2D = RegionsMore.tex("res://art/home/jar.png")
+	var lt: Texture2D = RegionsMore.tex("res://art/home/lid.png")
+	var jh := r * 1.18
+	var jw := jh * 480.0 / 663.0
+	var jr := Rect2(c.x - jw * 0.5, c.y - jh * 0.42, jw, jh)
+	Art.glow(ci, c + Vector2(0, jh * 0.12), jw * 0.6, Color("#ffcf4a"), 0.35)
+	ci.draw_texture_rect(jt, jr, false)
+	var lw := jw * 0.72
+	var lh := lw * 120.0 / 320.0
+	ci.draw_texture_rect(lt, Rect2(c.x - lw * 0.5 + jw * 0.01, jr.position.y - lh * 0.62, lw, lh), false)
+	var sp := c + Vector2(jw * 0.62, -jh * 0.38)
+	var tw := 0.75 + 0.25 * sin(Time.get_ticks_msec() * 0.004)
+	var k := r * 0.16 * tw
+	ci.draw_colored_polygon(PackedVector2Array([sp + Vector2(0, -k * 1.6), sp + Vector2(k * 0.35, -k * 0.35), sp + Vector2(k * 1.6, 0), sp + Vector2(k * 0.35, k * 0.35), sp + Vector2(0, k * 1.6), sp + Vector2(-k * 0.35, k * 0.35), sp + Vector2(-k * 1.6, 0), sp + Vector2(-k * 0.35, -k * 0.35)]), Color("#ffe27a"))
+
 func _side_btn(icon_name: String, text: String) -> Button:
 	var b := Button.new()
 	b.flat = true
@@ -1050,10 +1104,14 @@ func _side_btn(icon_name: String, text: String) -> Button:
 		var r := 54.0 * (0.94 if b.is_pressed() else 1.0)
 		var hot: bool = b.has_meta("streak") and Save.skill > 0
 		Art.glow(b, c, r * (1.6 + (0.25 * sin(Time.get_ticks_msec() / 280.0) if hot else 0.0)), Color("#ff8a2a") if hot else Color("#ffc83c"), 0.55 if hot else 0.3)
-		b.draw_circle(c, r, Color(0.07, 0.09, 0.22, 0.95))
-		b.draw_circle(c - Vector2(r, r) * 0.18, r * 0.75, Color(0.24, 0.29, 0.59, 0.55))
-		b.draw_arc(c, r, 0, TAU, 48, Color(1.0, 0.85, 0.23, 0.75), 4.0, true)
-		Art.icon(b, icon_name, c, r * 1.15, Color("#ff9f43") if b.has_meta("streak") else Color.WHITE)
+		if not UiKit.draw(b.get_canvas_item(), "round", Rect2(c - Vector2(r, r) * 1.08, Vector2(r, r) * 2.16)):
+			b.draw_circle(c, r, Color(0.07, 0.09, 0.22, 0.95))
+			b.draw_circle(c - Vector2(r, r) * 0.18, r * 0.75, Color(0.24, 0.29, 0.59, 0.55))
+			b.draw_arc(c, r, 0, TAU, 48, Color(1.0, 0.85, 0.23, 0.75), 4.0, true)
+		if icon_name == "skins" and Art.painted_icon("skins") == null and ResourceLoader.exists("res://art/home/jar.png"):
+			_skins_jar_icon(b, c, r)
+		else:
+			Art.icon(b, icon_name, c, r * 1.15, Color("#ff9f43") if b.has_meta("streak") else Color.WHITE)
 		var fs := 26
 		var txt: String = str(b.get_meta("label", tr(text)))
 		var tw := UI_FONT_HEAVY.get_string_size(txt, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
@@ -1283,7 +1341,7 @@ func _show_map(from: String) -> void:
 	map_play_sub.add_theme_color_override("font_color", Color("#b3121f") if Puzzle.is_extreme(Save.level) else (Color("#a3165f") if hard else Color("#6b4200")))
 	map_coin_chip.label = str(Save.coins)
 	_refresh_lives()
-	Art.region = Art.chapter_of(Save.level).theme
+	Art.region = Art.chapter_of(Save.shown_level()).theme
 	map_layer.show()
 	if not Save.seen.has("map"):
 		get_tree().create_timer(3.4 if from == "win" else 0.5).timeout.connect(func():
@@ -1317,7 +1375,15 @@ func _show_menu() -> void:
 
 ## Starts a level: the newest one, or an older one (lv > 0) the player tapped on the map to replay.
 func _start_level(lv := 0) -> void:
-	play_lv = clampi(lv, 1, Save.level) if lv > 0 else Save.level
+	var want := clampi(lv, 1, maxi(Save.level, Save.TEST_ALL_LEVELS)) if lv > 0 else Save.level
+	if want > Save.LAST_LEVEL:
+		# every level of this version is done: no unpainted levels, just the news that more are coming
+		map_layer.hide()
+		win_layer.hide()
+		_show_menu()
+		_say("More levels coming soon")
+		return
+	play_lv = want
 	if _needs_life(play_lv) and play_lv == Save.level:
 		map_layer.hide()
 		_show_menu()
@@ -1367,7 +1433,7 @@ func _start_level(lv := 0) -> void:
 
 ## True while an older, already finished level is on the board.
 func _replay() -> bool:
-	return mode == "level" and play_lv < Save.level
+	return mode == "level" and play_lv != Save.level and play_lv < maxi(Save.level, Save.TEST_ALL_LEVELS + 1)
 
 func _hard_now() -> bool:
 	return mode == "level" and Puzzle.is_hard(play_lv) and not menu_layer.visible and not won
@@ -1464,6 +1530,9 @@ func _load_state(new_state: Dictionary, fly_in: bool) -> void:
 	if stuck_layer:
 		stuck_layer.hide()
 	_used_hint = false
+	_helps = 0
+	# an extra jar stays on a restart (see above), so it still counts as a help
+	_helps += int(board.extra_state == "fixed") + int(_rescue == "done")
 	state = new_state
 	won = false
 	moves_max = move_limit
@@ -1483,10 +1552,10 @@ func _load_state(new_state: Dictionary, fly_in: bool) -> void:
 
 func _refresh() -> void:
 	var ch := Art.chapter_of(play_lv)
-	var pch := Art.chapter_of(Save.level)   # the menu shows the player's progress, not a replayed level
+	var pch := Art.chapter_of(Save.shown_level())   # the menu shows the player's progress, not a replayed level
 	# the board keeps the world of the level being played (or just solved); the menu shows the newest level's world
 	var world: int = pch.theme if (menu_layer.visible or map_layer.visible) else ch.theme
-	backdrop.theme_index = Art.theme_of("candy") if mode == "daily" else world
+	backdrop.theme_index = _daily_world() if mode == "daily" else world
 	Art.region = backdrop.theme_index if (mode == "daily" and not menu_layer.visible and not map_layer.visible) else world
 	if mode == "daily":
 		chapter_label.text = I18n.up(tr("Daily puzzle"))
@@ -1495,6 +1564,7 @@ func _refresh() -> void:
 	else:
 		chapter_label.text = I18n.up(tr(Puzzle.tier_name(play_lv) + " level")) if _hard_now() else I18n.up(str(ch.name))
 		level_label.text = tr("Tutorial") if mode == "practice" else I18n.t("Level {0}", [play_lv])
+	_fit_titles()
 	var hard := _hard_now()
 	var ext := hard and Puzzle.is_extreme(play_lv)
 	chapter_label.add_theme_color_override("font_color", Color("#ff6b5c") if ext else (Color("#ff8fc8") if hard else MUTED))
@@ -1551,8 +1621,9 @@ func _refresh() -> void:
 	sound_btn.icon_name = "sound_on" if (Save.music_on or Save.sfx_on) else "sound_off"
 	chapter_num.text = I18n.up(I18n.t("Chapter {0}", [pch.num]))
 	chapter_name.text = pch.name
-	chapter_count.text = "%d / 10" % pch.done
-	chapter_bar.value = pch.done
+	var done: int = 10 if Save.all_done() else pch.done   # the last chapter shows full once it's finished
+	chapter_count.text = "%d / 10" % done
+	chapter_bar.value = done
 	play_sub.text = _level_text(Save.level)
 	play_sub.add_theme_color_override("font_color", Color("#b3121f") if Puzzle.is_extreme(Save.level) else (Color("#a3165f") if Puzzle.is_hard(Save.level) else Color("#6b4200")))
 	var done_today := Save.daily_done == Save.today()
@@ -1573,6 +1644,8 @@ func _until_midnight() -> String:
 
 ## "Level 5" or "Level 5 · Hard", in the player's language.
 func _level_text(lv: int) -> String:
+	if lv > Save.LAST_LEVEL:
+		return tr("More levels coming soon")
 	if Puzzle.is_hard(lv):
 		return I18n.t("Level {0} · {1}", [lv, tr(Puzzle.tier_name(lv))])
 	return I18n.t("Level {0}", [lv])
@@ -1718,6 +1791,7 @@ func _undo() -> void:
 		_offer("undo")
 		return
 	undos_left -= 1
+	_helps += 1
 	moves = maxi(0, moves - 1)   # undo gives the move back
 	var h: Dictionary = history.pop_back()
 	state = h.snap
@@ -1784,6 +1858,7 @@ func _use_hint() -> void:
 	Save.hints -= 1
 	Save.save_game()
 	_used_hint = true
+	_helps += 1
 	board.selected = -1
 	board.hint_move = path[0]
 	Sound.play("hint")
@@ -1802,7 +1877,13 @@ func _on_win() -> void:
 	var text := I18n.t("Solved in {0} moves", [moves])
 	var sfx := "win"
 	var gain := 0
-	Analytics.log_event("level_end", {"level": play_lv, "mode": mode, "moves": moves, "success": true, "hard": mode == "level" and Puzzle.is_hard(play_lv), "used_hint": _used_hint})
+	var stars := 0
+	if mode == "level":
+		stars = stars_for(_helps)
+		var old := Save.stars_of(play_lv)
+		if Save.set_stars(play_lv, stars) and old > 0:
+			text += "\n" + tr("New best!")
+	Analytics.log_event("level_end", {"level": play_lv, "mode": mode, "moves": moves, "success": true, "hard": mode == "level" and Puzzle.is_hard(play_lv), "used_hint": _used_hint, "stars": stars})
 	if mode == "daily":
 		if Save.daily_done != daily_date:
 			gain = COIN_DAILY
@@ -1862,7 +1943,11 @@ func _on_win() -> void:
 		text += streak_text
 		Save.complete_level()
 		next_btn.text = "Next level"
+		if Save.all_done():
+			text += "\n" + tr("More levels coming soon")
 		_prefetch_level(Save.level)
+	if mode == "level" and stars < 3 and Save.stars_of(play_lv) < 3:
+		text += "\n" + tr("No hints or undos: 3 stars")
 	_win_gain = gain
 	if gain > 0:
 		_add_coins(gain, "daily" if mode == "daily" else "level")
@@ -1879,7 +1964,10 @@ func _on_win() -> void:
 		return
 	win_title.text = title
 	win_label.text = text
+	win_stars.visible = stars > 0
 	win_layer.show()
+	if stars > 0:
+		win_stars.pop(stars)
 	_refresh()
 	_show_win_coins(_win_gain)
 	_trophy_toasts()
@@ -1944,6 +2032,10 @@ func _tut_update() -> void:
 # ---------- move limit on Hard levels ----------
 
 ## Normal levels: the fewest possible pours plus a little room (25%, at least 3). 0 = no target.
+## Stars for a win: 3 with no help (hint, undo or extra jar), 2 with 1 or 2 helps, 1 otherwise.
+static func stars_for(helps: int) -> int:
+	return 3 if helps <= 0 else (2 if helps <= 2 else 1)
+
 static func _streak_target(best: int, lv: int) -> int:
 	if Puzzle.is_hard(lv) or lv < STREAK_FROM or best <= 0:
 		return 0
@@ -2010,7 +2102,7 @@ func _show_out_of_moves() -> void:
 		retry.custom_minimum_size = Vector2(0, 90)
 		retry.add_theme_font_size_override("font_size", 34)
 		for st in ["normal", "hover", "pressed"]:
-			retry.add_theme_stylebox_override(st, _glass(30, 0.5))
+			retry.add_theme_stylebox_override(st, _glass_kit(30, 0.5))
 		retry.add_theme_color_override("font_color", Color.WHITE)
 		retry.pressed.connect(func():
 			out_layer.hide()
@@ -2159,6 +2251,7 @@ func _grant_rescue(via: String) -> void:
 	if _rescue != "" or won:
 		return
 	Analytics.log_event("reward_choice", {"item": "rescue_jar", "via": via})
+	_helps += 1
 	_rescue = "carrying"
 	_add_jar(state)
 	for h in history:
@@ -2249,7 +2342,7 @@ func _ghost_btn(text: String, cb: Callable) -> Button:
 	b.custom_minimum_size = Vector2(0, 96)
 	b.add_theme_font_size_override("font_size", 36)
 	for st in ["normal", "hover", "pressed"]:
-		b.add_theme_stylebox_override(st, _glass(30, 0.5))
+		b.add_theme_stylebox_override(st, _glass_kit(30, 0.5))
 	# The theme's hover/pressed text is dark (made for gold buttons). On iPhone a tapped button
 	# stays hovered and focused, so ghost buttons turned dark-on-dark and looked switched off.
 	# (Focus keeps the theme's empty style: Godot draws the focus style over the text.)
@@ -2703,6 +2796,7 @@ func _on_extra_tapped() -> void:
 func _start_repair() -> void:
 	if board.extra_state != "cracked" or won:
 		return
+	_helps += 1
 	board.start_repair()
 	_extra_token += 1
 	var tok := _extra_token

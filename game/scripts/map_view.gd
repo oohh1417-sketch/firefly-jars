@@ -19,6 +19,28 @@ var _now := 0.0
 var _flap := 0.0
 var _flies: Array = []
 var _stars := {}   # chapter -> star list
+## Each chapter's moving parts live on their own layer behind the trail and stones, so they can fade:
+## they fade in while that chapter fills a good part of the screen and fade out smoothly as you scroll
+## away (Hatem, 2026-12-03). Two chapters can show theirs at once while both are on screen.
+var _bg: Control
+var _live := {}    # chapter -> its moving-parts layer
+var _alpha := {}   # chapter -> how visible its moving parts are now (0..1)
+const LIVE_FADE := 1.6   # per second
+var _stone_tex := {}   # Hatem's painted level stones (kept here so they stay loaded)
+
+func _pic(name: String) -> Texture2D:
+	if not _stone_tex.has(name):
+		var path := "res://art/map/%s.png" % name
+		_stone_tex[name] = load(path) if ResourceLoader.exists(path) else null
+	return _stone_tex[name]
+
+## Draw a painted stone of radius rr; false when the picture is missing.
+func _stone_pic(name: String, p: Vector2, rr: float) -> bool:
+	var tx := _pic(name)
+	if tx == null:
+		return false
+	draw_texture_rect(tx, Rect2(p - Vector2(rr, rr), Vector2(rr, rr) * 2.0), false)
+	return true
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_STOP
@@ -27,6 +49,52 @@ func _ready() -> void:
 	rng.seed = 23
 	for i in 14:
 		_flies.append({"x": rng.randf(), "y": rng.randf(), "a": rng.randf() * TAU, "b": rng.randf() * TAU, "s": 0.4 + rng.randf() * 0.6, "c": i % 7})
+	_bg = _layer()
+	_bg.draw.connect(_draw_bg)
+
+func _layer() -> Control:
+	var c := Control.new()
+	c.show_behind_parent = true   # under the map's own drawing (trail, signs, stones), in the order added
+	c.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	c.set_anchors_preset(Control.PRESET_FULL_RECT)
+	add_child(c)
+	return c
+
+## How much of chapter i's band is on screen, as a share of the screen.
+func _on_screen(G: Dictionary, i: int) -> float:
+	var y0: float = band_top(G, i) - scroll
+	var y1: float = y0 + G.band
+	return maxf(0.0, minf(y1, size.y) - maxf(y0, 0.0)) / maxf(1.0, size.y)
+
+func _fade_live(G: Dictionary, delta: float) -> void:
+	for i in G.n:
+		var want := 1.0 if _on_screen(G, i) > 0.3 else 0.0
+		var a: float = _alpha.get(i, 0.0)
+		a = move_toward(a, want, delta * LIVE_FADE)
+		_alpha[i] = a
+		if a > 0.0 and not _live.has(i):
+			var L := _layer()
+			L.clip_contents = true
+			L.draw.connect(_draw_live.bind(L, i))
+			_live[i] = L
+		if _live.has(i):
+			var L: Control = _live[i]
+			L.visible = a > 0.0
+			# the layer covers just this chapter's band, so its moving parts never spill into the next scene
+			var bh: float = G.band + (maxf(0.0, scroll + size.y - G.total) + 4.0 if i == 0 else 0.0)
+			L.set_anchors_preset(Control.PRESET_TOP_LEFT)
+			L.position = Vector2(0, band_top(G, i) - scroll)
+			L.size = Vector2(G.W, bh)
+			L.modulate.a = a * a * (3.0 - 2.0 * a)   # eased
+			if L.visible:
+				L.queue_redraw()
+
+func _draw_live(L: Control, i: int) -> void:
+	var G := geom()
+	var T: Dictionary = Art.THEMES[i % Art.THEMES.size()]
+	var bh: float = G.band + (maxf(0.0, scroll + size.y - G.total) + 4.0 if i == 0 else 0.0)
+	Scenes.live(L, T, G.W, bh, _now, "sky")
+	Scenes.live(L, T, G.W, bh, _now, "ground")
 
 ## Layout: each chapter is one band; stones fill its top, its sign sits at the bottom where you enter it.
 func geom() -> Dictionary:
@@ -34,7 +102,7 @@ func geom() -> Dictionary:
 	var step := roundf(clampf(W * 0.2, 62.0, 200.0))
 	var sign_h := roundf(step * 1.3)
 	var band := step * 10.0 + sign_h
-	var n: int = max(Art.CHAPTERS.size(), Art.chapter_of(Save.level).num + 1)
+	var n: int = Save.LAST_LEVEL / 10   # only this version's chapters; a "coming soon" sign sits above the last
 	return {"W": W, "step": step, "sign": sign_h, "band": band, "n": n, "total": band * n, "r": step * 0.27}
 
 func band_top(G: Dictionary, i: int) -> float:
@@ -46,7 +114,7 @@ func stop_pos(G: Dictionary, lv: int) -> Vector2:
 	return Vector2(G.W * (0.5 + 0.3 * sin((lv - 1) * 0.8)), band_top(G, i) + (9 - j + 0.5) * G.step)
 
 func _clamp(G: Dictionary, y: float) -> float:
-	return clampf(y, -170.0, G.total - size.y + 280.0)
+	return clampf(y, -280.0, G.total - size.y + 280.0)   # room above the last chapter for "coming soon"
 
 func _centre(G: Dictionary, lv: int) -> float:
 	return _clamp(G, stop_pos(G, lv).y - size.y * 0.55)
@@ -58,7 +126,7 @@ static func chapter_name(i: int) -> String:
 	return name
 
 func new_chapter_waiting() -> bool:
-	return Art.chapter_of(Save.level).num > maxi(1, Save.map_ch)
+	return not Save.all_done() and Art.chapter_of(Save.level).num > maxi(1, Save.map_ch)
 
 ## Called each time the map opens. Returns true when a new chapter opening is celebrated.
 func open() -> bool:
@@ -68,7 +136,7 @@ func open() -> bool:
 	_burst = []
 	_banner = {}
 	_drag = {}
-	var ch: int = Art.chapter_of(Save.level).num
+	var ch: int = Art.chapter_of(Save.shown_level()).num
 	if Save.map_ch == 0:
 		Save.map_ch = ch
 		Save.save_game()
@@ -79,7 +147,7 @@ func open() -> bool:
 		Save.map_ch = ch
 		Save.save_game()
 		return true
-	scroll = _centre(G, Save.level)
+	scroll = _centre(G, Save.shown_level())
 	return false
 
 func _celebrate(i: int) -> void:
@@ -114,6 +182,8 @@ func _process(delta: float) -> void:
 		scroll += _vel * delta
 		_vel *= pow(0.93, delta * 60.0)
 	scroll = _clamp(G, scroll)
+	_fade_live(G, delta)
+	_bg.queue_redraw()
 	for b in _burst:
 		b.life += delta
 		b.p += b.v * delta
@@ -145,11 +215,11 @@ func _gui_input(event: InputEvent) -> void:
 				_vel = 0.0
 				var G := geom()
 				var tap := mb.position + Vector2(0, scroll)
-				if stop_pos(G, Save.level).distance_to(tap) < G.r * 1.8:
+				if not Save.all_done() and stop_pos(G, Save.level).distance_to(tap) < G.r * 1.8:
 					play_requested.emit()
 				else:
 					var lv := _stone_at(G, tap)
-					if lv > 0 and lv < Save.level:
+					if lv > 0 and lv <= Save.LAST_LEVEL and (lv < Save.level or lv <= Save.TEST_ALL_LEVELS):
 						replay_requested.emit(lv)
 		accept_event()
 	elif event is InputEventMouseMotion and not _drag.is_empty():
@@ -187,6 +257,34 @@ func _star_list(i: int, W: float, H: float) -> Array:
 		_stars[i] = l
 	return _stars[i]
 
+func _draw_bg() -> void:
+	var G := geom()
+	var W: float = G.W
+	var H := size.y
+	var k_scale := W / 390.0
+	var C := _bg
+	C.draw_rect(Rect2(Vector2.ZERO, size), Color("#050716"))
+	for i in _visible(G):
+		var T: Dictionary = Art.THEMES[i % Art.THEMES.size()]
+		var y0: float = band_top(G, i) - scroll
+		if _stars.size() > 40:
+			_stars.clear()
+		# the first chapter reaches below the map's end too, so its scene fills the screen behind the Play button
+		var bh: float = G.band + (maxf(0.0, scroll + H - G.total) + 4.0 if i == 0 else 0.0)
+		C.draw_set_transform(Vector2(0, y0))
+		Scenes.sky(C, T, W, bh, false)
+		for s in ([] if T.has("custom") else _star_list(i, W, G.band)):
+			C.draw_rect(Rect2(s[0], s[1], s[2] * k_scale, s[2] * k_scale), Color(1, 0.98, 0.9, s[3]))
+		Scenes.land(C, T, W, bh)
+		C.draw_set_transform(Vector2.ZERO)
+
+func _visible(G: Dictionary) -> Array:
+	var vis: Array = []
+	var H := size.y
+	for i in range(maxi(0, G.n - 1 - int(floor((scroll + H) / G.band))), mini(G.n - 1, G.n - 1 - int(floor(scroll / G.band))) + 1):
+		vis.append(i)
+	return vis
+
 func _draw() -> void:
 	var G := geom()
 	var W: float = G.W
@@ -195,27 +293,10 @@ func _draw() -> void:
 	var cur := Save.level
 	var cur_ch := (cur - 1) / 10
 	var k_scale := W / 390.0
-	draw_rect(Rect2(Vector2.ZERO, size), Color("#050716"))
-	var vis: Array = []
-	for i in range(maxi(0, G.n - 1 - int(floor((scroll + H) / G.band))), mini(G.n - 1, G.n - 1 - int(floor(scroll / G.band))) + 1):
-		vis.append(i)
-	for i in vis:
-		var T: Dictionary = Art.THEMES[i % Art.THEMES.size()]
-		var y0: float = band_top(G, i) - scroll
-		if _stars.size() > 40:
-			_stars.clear()
-		# the first chapter reaches below the map's end too, so its scene fills the screen behind the Play button
-		var bh: float = G.band + (maxf(0.0, scroll + H - G.total) + 4.0 if i == 0 else 0.0)
-		draw_set_transform(Vector2(0, y0))
-		Scenes.sky(self, T, W, bh, false)
-		for s in ([] if T.has("custom") else _star_list(i, W, G.band)):
-			draw_rect(Rect2(s[0], s[1], s[2] * k_scale, s[2] * k_scale), Color(1, 0.98, 0.9, s[3]))
-		Scenes.live(self, T, W, bh, t, "sky")
-		Scenes.land(self, T, W, bh)
-		Scenes.live(self, T, W, bh, t, "ground")
-		draw_set_transform(Vector2.ZERO)
+	var vis := _visible(G)
+	for i in vis:   # chapters not reached yet are dimmed, over their scene and its moving parts
 		if i > cur_ch:
-			draw_rect(Rect2(0, y0, W, G.band), Color(0.016, 0.024, 0.063, 0.45))
+			draw_rect(Rect2(0, band_top(G, i) - scroll, W, G.band), Color(0.016, 0.024, 0.063, 0.45))
 	for i in vis:   # soften the seam between two scenes
 		var y0: float = band_top(G, i) - scroll
 		var a := Color(0.012, 0.016, 0.047, 0.0)
@@ -226,7 +307,7 @@ func _draw() -> void:
 		draw_polygon(PackedVector2Array([Vector2(0, y0), Vector2(W, y0), Vector2(W, y0 + h2), Vector2(0, y0 + h2)]), PackedColorArray([b, b, a, a]))
 	# the trail: dotted, golden where you've been
 	var lo: int = maxi(1, vis[0] * 10 - 1)
-	var hi: int = (vis[vis.size() - 1] + 1) * 10 + 1
+	var hi: int = mini((vis[vis.size() - 1] + 1) * 10 + 1, Save.LAST_LEVEL)
 	var pts: Array = []
 	for lv in range(lo, hi + 1):
 		pts.append([lv, stop_pos(G, lv) - Vector2(0, scroll)])
@@ -292,27 +373,41 @@ func _draw() -> void:
 		var num_col: Color
 		if lv < cur:
 			Art.glow(self, p, r * 2.4, Color(T.glow), 0.3)
-			draw_circle(p, r, Color("#ff6b4a") if ext else (Color("#ff8fc8") if hard else Color("#ffb830")))
-			draw_circle(p - Vector2(r, r) * 0.12, r * 0.82, Color("#ffb39c") if ext else (Color("#ffc8e4") if hard else Color("#ffd36a")))
-			draw_circle(p - Vector2(r, r) * 0.25, r * 0.45, Color(1, 0.97, 0.8, 0.6))
+			if not _stone_pic("stone_done", p, r * 1.08):
+				draw_circle(p, r, Color("#ff6b4a") if ext else (Color("#ff8fc8") if hard else Color("#ffb830")))
+				draw_circle(p - Vector2(r, r) * 0.12, r * 0.82, Color("#ffb39c") if ext else (Color("#ffc8e4") if hard else Color("#ffd36a")))
+				draw_circle(p - Vector2(r, r) * 0.25, r * 0.45, Color(1, 0.97, 0.8, 0.6))
 			num_col = Color("#3a2205")
 		elif lv == cur:
 			var pu := 0.5 + 0.5 * sin(t * 3.0)
 			Art.glow(self, p, r * (3.0 + pu), Color("#ffd93b"), 0.55)
 			draw_arc(p, r * (1.25 + 0.15 * pu), 0, TAU, 48, Color(1, 0.94, 0.7, 0.35 + 0.4 * pu), 3.0 * k_scale, true)
-			draw_circle(p, r * 1.12, Color("#ff3b2e") if ext else (Color("#ff5ca8") if hard else Color("#ffd93b")))
-			draw_circle(p - Vector2(r, r) * 0.15, r * 0.85, Color("#ff8a70") if ext else (Color("#ff9fcf") if hard else Color("#ffec8a")))
-			draw_circle(p - Vector2(r, r) * 0.3, r * 0.42, Color(1, 1, 1, 0.75))
-			num_col = Color("#3a2205")
+			if _stone_pic("stone_current", p, r * 1.2):
+				num_col = Color("#fffaf0")
+			else:
+				draw_circle(p, r * 1.12, Color("#ff3b2e") if ext else (Color("#ff5ca8") if hard else Color("#ffd93b")))
+				draw_circle(p - Vector2(r, r) * 0.15, r * 0.85, Color("#ff8a70") if ext else (Color("#ff9fcf") if hard else Color("#ffec8a")))
+				draw_circle(p - Vector2(r, r) * 0.3, r * 0.42, Color(1, 1, 1, 0.75))
+				num_col = Color("#3a2205")
 		else:
 			if ext:
 				Art.glow(self, p, r * 1.8, Color("#ff3b2e"), 0.22 + 0.08 * sin(t * 2.0 + lv))
-			draw_circle(p, r, Color(T.get("stone", "#101633e0")))
-			draw_arc(p, r, 0, TAU, 40, Color(1, 0.35, 0.24, 0.7) if ext else (Color(1, 0.47, 0.75, 0.55) if hard else Color(0.78, 0.84, 1, 0.25)), (2.5 if ext else 2.0) * k_scale, true)
-			num_col = Color(0.78, 0.82, 0.94, 0.6)
+			# open (playable, not won yet) is the wooden token; locked is the grey pebble
+			var open_lv := lv <= Save.TEST_ALL_LEVELS
+			if _stone_pic("stone_open" if open_lv else "stone_locked", p, r * 1.05):
+				num_col = Color("#fff3da") if open_lv else Color(0.22, 0.27, 0.36, 0.85)
+			else:
+				draw_circle(p, r, Color(T.get("stone", "#101633e0")))
+				draw_arc(p, r, 0, TAU, 40, Color(1, 0.35, 0.24, 0.7) if ext else (Color(1, 0.47, 0.75, 0.55) if hard else Color(0.78, 0.84, 1, 0.25)), (2.5 if ext else 2.0) * k_scale, true)
+				num_col = Color(0.78, 0.82, 0.94, 0.6)
 		var fs := int(r * (0.72 if lv >= 100 else 0.85))
 		draw_string(NUM_FONT, Vector2(p.x - r * 1.5, p.y + fs * 0.36), str(lv), HORIZONTAL_ALIGNMENT_CENTER, r * 3.0, fs, num_col)
-		if ext:   # a small gold crown marks each Extreme level (the chapter's last)
+		var crown_tex := Art.painted_icon("crown")
+		if ext and crown_tex != null:   # Hatem's painted crown marks each Extreme level (the chapter's last)
+			var cw := r * 1.25
+			var ch := cw * float(crown_tex.get_height()) / float(crown_tex.get_width())
+			draw_texture_rect(crown_tex, Rect2(p.x - cw * 0.5, p.y - r * 0.82 - ch, cw, ch), false)
+		elif ext:   # a small gold crown marks each Extreme level (the chapter's last)
 			var w := r * 0.8
 			var h := w * 0.62
 			var cy := p.y - r * 1.05
@@ -334,9 +429,17 @@ func _draw() -> void:
 		elif hard:
 			var sc := p + Vector2(r, -r) * 0.85
 			draw_colored_polygon(Art.star_points(sc, r * 0.42, r * 0.19), Color("#ff5ca8") if lv < cur else Color("#ff8fc8"))
+		if lv < cur:
+			_stone_stars(p, r, Save.stars_of(lv), k_scale)
 		if lv == cur:
 			Art.fly(self, p + Vector2(sin(t * 1.3) * r * 0.4, -r * 2.0 + sin(t * 2.1) * 4.0), r * 0.42, Art.COLORS[0], _flap, true, true, 7.0, _now)
 			draw_set_transform(Vector2.ZERO)
+	# above the last chapter of this version: more is on the way
+	var top_y := -scroll   # the top edge of the last chapter
+	if top_y > -G.step:
+		var fs := int(30 * k_scale)
+		Art.glow(self, Vector2(W * 0.5, top_y - 70.0), fs * 3.0, Color("#ffc83c"), 0.2)
+		draw_string(NAME_FONT, Vector2(0, top_y - 70.0 + fs * 0.35), tr("More levels coming soon"), HORIZONTAL_ALIGNMENT_CENTER, W, fs, Color("#fff6d0"))
 	# sparkles when a new chapter opens
 	for b in _burst:
 		var a: float = 1.0 - b.life / b.max
@@ -354,6 +457,24 @@ func _draw() -> void:
 		var tw := 0.3 + 0.7 * absf(sin(t * 1.2 * f.s + f.a))
 		Art.glow(self, p, 12.0 * k_scale, Art.COLORS[f.c], 0.3 * tw)
 		draw_circle(p, 1.6 * k_scale, Color(1, 0.98, 0.78, 0.8 * tw))
+
+## Three little stars under a finished stone: gold for each star won (best try), dark for the rest.
+func _stone_stars(p: Vector2, r: float, won: int, k: float) -> void:
+	var sr := r * 0.36
+	var gap := sr * 2.15
+	var cy := p.y + r * 1.42
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = Color(0.02, 0.03, 0.09, 0.55)
+	sb.set_corner_radius_all(int(sr * 1.2))
+	sb.anti_aliasing = true
+	draw_style_box(sb, Rect2(p.x - gap - sr * 1.35, cy - sr * 1.25, (gap + sr * 1.35) * 2.0, sr * 2.45))
+	for i in 3:
+		var c := Vector2(p.x + (i - 1) * gap, cy - (sr * 0.22 if i == 1 else 0.0))
+		var pts := Art.star_points(c, sr, sr * 0.48)
+		var on := i < won
+		draw_colored_polygon(pts, Color("#ffcf3a") if on else Color(0.16, 0.19, 0.33, 0.9))
+		pts.append(pts[0])
+		draw_polyline(pts, Color(0.5, 0.27, 0.02, 0.95) if on else Color(0.78, 0.84, 1, 0.35), maxf(1.0, 1.3 * k), true)
 
 func _lock(c: Vector2, s: float, col: Color) -> void:
 	draw_arc(c + Vector2(0, -s * 0.2), s * 0.3, PI, TAU, 16, col, s * 0.16)
