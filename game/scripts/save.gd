@@ -5,7 +5,7 @@ const PATH := "user://save.cfg"
 
 ## TESTFLIGHT ONLY (Hatem, 2026-12-03): every level up to this one can be played from the map, as a free
 ## replay that never changes progress. MUST be 0 before any App Store build.
-const TEST_ALL_LEVELS := 100
+const TEST_ALL_LEVELS := 0
 
 ## 1.1.0 (Hatem, 2026-12-02): only the painted chapters 1-10 are out. After level 100 the game says
 ## "More levels coming soon" and the map ends at chapter 10. Raise this when new chapters are ready.
