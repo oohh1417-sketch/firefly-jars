@@ -33,6 +33,8 @@ const PAINT := {
 		"ribbon": Rect2(0, 0, 320, 1136), "fly": [1]},
 	"clockwork": {"top": 0.14, "bot": 0.12, "rim": false, "lid_w": 0.7703, "seat": -0.0509, "closed": 150, "flag": false, "floor": 0.24, "ceil": 0.26, "deco": false, "glass": 1.6,
 		"ribbon": Rect2(0, 0, 320, 612), "fly": [1]},   # the wind-up robot flies in on its propeller (pose 1)
+	"rainy": {"top": 0.24, "bot": 0.13, "rim": false, "lid_w": 0.7309, "seat": -0.0373, "closed": 150, "flag": false, "floor": 0.25, "ceil": 0.4, "deco": false, "glass": 1.6,
+		"ribbon": Rect2(0, 0, 320, 740), "fly": [1]},   # the frog leaps in (pose 1)
 }
 static func paint() -> Dictionary:
 	return PAINT.get(Regions.cur().name, PAINT.carnival)
@@ -69,7 +71,7 @@ static func img_neck_front(ci: CanvasItem, cx: float, top: float, w: float, a: f
 	ci.draw_texture_rect_region(tex(Regions.cur().img + "jar_front.png"), Rect2(cx - w * 0.5, top + rows[0] * s, w, (rows[1] - rows[0]) * s), Rect2(0, rows[0], 320, rows[1] - rows[0]), Color(1, 1, 1, a))
 
 ## Painted items' size per item radius (picture width, height).
-const ITEM_SZ := {"sunpetal": Vector2(2.0, 2.0 * 287.0 / 300.0), "farm": Vector2(1.4, 1.4 * 550.0 / 300.0), "tea": Vector2(1.9, 1.9 * 224.0 / 300.0), "grove": Vector2(1.75, 1.75 * 262.0 / 300.0), "clockwork": Vector2(1.7, 1.7 * 304.0 / 300.0)}
+const ITEM_SZ := {"sunpetal": Vector2(2.0, 2.0 * 287.0 / 300.0), "farm": Vector2(1.4, 1.4 * 550.0 / 300.0), "tea": Vector2(1.9, 1.9 * 224.0 / 300.0), "grove": Vector2(1.75, 1.75 * 262.0 / 300.0), "clockwork": Vector2(1.7, 1.7 * 304.0 / 300.0), "rainy": Vector2(2.2, 2.2 * 289.0 / 300.0)}
 
 static var _tex := {}
 ## The closed jar (jar_closed.png): the world's jar drawn with its lid on, cut off below the neck
@@ -263,6 +265,9 @@ static func img_live(ci: CanvasItem, base: String, W: float, H: float, t: float)
 	if base.ends_with("/clockwork/"):
 		_live_clock(ci, base, W, H, t)
 		return
+	if base.ends_with("/rainy/"):
+		_live_rain(ci, base, W, H, t)
+		return
 	var c := _cover(W, H)
 	var s: float = c[0]
 	var o: Vector2 = c[1]
@@ -453,6 +458,9 @@ static func img_ribbon(ci: CanvasItem, r: Rect2, c: Color, _back := false) -> vo
 	ci.draw_texture_rect(tex(Regions.cur().img + "ribbon_front.png"), Rect2(r.position + at.position * k, at.size * k), false, c)
 
 static func _umbrella(ci: CanvasItem, p: Vector2, r: float, col: Color, flap: float, A: float, ph: float) -> void:
+	if art_of("rainy") != "":   # Hatem's painted umbrella, tinted; it rocks a little
+		img_thing(ci, art_of("rainy"), p, r, col, A, ITEM_SZ.rainy, -0.1 + sin(flap * 0.1 + ph) * 0.06)
+		return
 	ci.draw_set_transform(p, -0.18 + sin(flap * 0.1 + ph) * 0.08, Vector2.ONE)
 	var ol := Color(0.08, 0.1, 0.2, 0.4 * A)
 	var lw: float = max(1.0, r * 0.07)
@@ -642,6 +650,9 @@ static func img_shelf(ci: CanvasItem, x: float, y: float, w: float, h: float) ->
 	if Regions.cur().name == "clockwork":
 		_shelf_clock(ci, base, x, y, w, h)
 		return
+	if Regions.cur().name == "rainy":
+		_shelf_rain(ci, base, x, y, w, h)
+		return
 	if Regions.cur().name == "farm":
 		_shelf_farm(ci, base, x, y, w, h)
 		return
@@ -741,7 +752,7 @@ static func cap_shape(ci: CanvasItem, kind: String, cx: float, yb: float, w: flo
 		return
 	var ol: float = max(1.0, w * 0.022)
 	var t := _t()
-	if kind in ["tent", "clock"] and Regions.cur().has("img"):
+	if kind in ["tent", "clock", "roof"] and Regions.cur().has("img"):
 		img_lid(ci, cx, yb, w, A)
 		if kind == "clock":
 			_lid_bell(ci, cx, yb, w, A)
@@ -1075,7 +1086,7 @@ static func helper(ci: CanvasItem, n: String, p: Vector2, r: float, flap: float,
 	var wy := 0.35 + 0.65 * absf(sin(flap))
 	var x := p.x
 	var y := p.y
-	if n == "clockwork" and Regions.cur().has("img"):   # Hatem's painted wind-up robot, in its four poses
+	if n in ["clockwork", "rainy"] and Regions.cur().has("img"):   # Hatem's painted wind-up robot / raincoat frog, in four poses
 		img_crab(ci, p, r, flap, left)
 		return
 	match n:
@@ -1597,6 +1608,83 @@ static func _shelf_clock(ci: CanvasItem, base: String, x: float, y: float, w: fl
 	ci.draw_texture_rect_region(t, Rect2(x + w - ER * k, top, ER * k, hh), Rect2(1100.0 - ER, 0, ER, 189))
 	_clock_hands(ci, Vector2(x + 187.4 * k, top + 130.4 * k), 10.0 * k, false)
 	_clock_hands(ci, Vector2(x + w - (1100.0 - 912.4) * k, top + 130.9 * k), 10.0 * k, false)
+
+# ---------- Rainy Rooftops painted art (res://art/rainy/) ----------
+## Rain falls across the whole scene, rings spread in the puddles, the right drainpipe drips,
+## and a little paper boat drifts on the small puddle in the middle.
+const PUDDLES := [[780.0, 1466.0, 95.0], [250.0, 1432.0, 85.0], [465.0, 1356.0, 38.0], [930.0, 1440.0, 55.0], [600.0, 1500.0, 45.0]]   # centre x, y, half width
+const SPOUT := Vector2(846, 1326)   # the right drainpipe's mouth
+
+static func _h(i: int, k: int) -> float:   # a steady random number in 0..1
+	return fposmod(sin(i * 12.9898 + k * 78.233) * 43758.5453, 1.0)
+
+static func _live_rain(ci: CanvasItem, base: String, W: float, H: float, _tt: float) -> void:
+	var c := _cover(W, H)
+	var s: float = c[0]
+	var o: Vector2 = c[1]
+	var t := _t()
+	# rings in the puddles
+	var rp := tex(base + "ripple.png")
+	for i in PUDDLES.size():
+		var pd: Array = PUDDLES[i]
+		for k in 2:
+			var per := 1.6 + _h(i, 7) * 0.8
+			var ph := t / per + k * 0.5 + _h(i, 3)
+			var n := int(floor(ph))
+			var u := ph - n
+			var cx: float = pd[0] + (_h(n, i) - 0.5) * pd[2] * 0.9
+			var rw: float = pd[2] * (0.25 + 0.55 * u)
+			var p: Vector2 = o + Vector2(cx, pd[1]) * s
+			ci.draw_texture_rect(rp, Rect2(p - Vector2(rw, rw * 72.0 / 307.0) * s, Vector2(rw * 2.0, rw * 2.0 * 72.0 / 307.0) * s), false, Color(1, 1, 1, 0.55 * (1.0 - u)))
+	# the drainpipe drips: a drop falls into a little ring on the cobbles
+	var dr := tex(base + "drop.png")
+	var du := fposmod(t, 1.7) / 1.7
+	if du < 0.35:
+		var dp: Vector2 = o + (SPOUT + Vector2(0, 40.0 * (du / 0.35) * (du / 0.35))) * s
+		ci.draw_circle(dp, 3.2 * s, Color(0.85, 0.93, 1.0, 0.8))
+	else:
+		var v := (du - 0.35) / 0.65
+		var rw2 := 26.0 * (0.3 + 0.7 * v)
+		ci.draw_texture_rect(rp, Rect2(o + (SPOUT + Vector2(-rw2, 40.0 - rw2 * 0.12)) * s, Vector2(rw2 * 2.0, rw2 * 0.47) * s), false, Color(1, 1, 1, 0.5 * (1.0 - v)))
+	# the paper boat drifts back and forth on the big puddle and bobs
+	var bt := tex(base + "boat.png")
+	var bx := 465.0 + sin(t * 0.22) * 24.0   # the small puddle stays clear of the Undo and Hint buttons
+	var bw := 46.0 * s
+	var face := 1.0 if cos(t * 0.22) >= 0.0 else -1.0
+	ci.draw_set_transform(o + Vector2(bx, 1356.0 + sin(t * 1.7) * 1.5) * s, sin(t * 1.3) * 0.07, Vector2(face, 1.0))
+	ci.draw_texture_rect(bt, Rect2(-bw * 0.5, -bw * 119.0 / 207.0 * 0.85, bw, bw * 119.0 / 207.0), false)
+	ci.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+	# the rain, slanting a little like the painted drop
+	var n_drops := 42
+	for i in n_drops:
+		var sp := 1.0 + _h(i, 1) * 0.5
+		var u := fposmod(t * 0.55 * sp + _h(i, 2), 1.0)
+		var x := _h(i, 4) * 1250.0 - 60.0 + u * -230.0 * 0.6
+		var y := -120.0 + u * 1700.0
+		var dh := (60.0 + _h(i, 5) * 30.0) * s
+		var dw := dh * 120.0 / 228.0
+		var p: Vector2 = o + Vector2(x, y) * s
+		ci.draw_texture_rect(dr, Rect2(p - Vector2(dw, dh) * 0.5, Vector2(dw, dh)), false, Color(1, 1, 1, 0.32 + 0.2 * _h(i, 6)))
+
+## A wet slate window ledge on red brick stacks, a little flower pot at each end
+## (shelf.png 1100 x 203; the ledge's top face is at row 89).
+static func _shelf_rain(ci: CanvasItem, base: String, x: float, y: float, w: float, h: float) -> void:
+	var k := h * 1.3 / 72.0
+	var top := y - 89.0 * k
+	var sd := tex(base + "shadow.png")
+	var sw := w * 0.96
+	ci.draw_texture_rect(sd, Rect2(x + (w - sw) * 0.5, top + 168.0 * k, sw, sw * 77.0 / 1100.0), false, Color(1, 1, 1, 0.55))
+	var t := tex(base + "shelf.png")
+	var EL := 135.0
+	var ER := 135.0
+	var hh := 203.0 * k
+	var mid := w - (EL + ER) * k
+	if mid <= 0.0:
+		ci.draw_texture_rect(t, Rect2(x, top, w, hh), false)
+		return
+	ci.draw_texture_rect_region(t, Rect2(x, top, EL * k, hh), Rect2(0, 0, EL, 203))
+	ci.draw_texture_rect_region(t, Rect2(x + EL * k - 0.5, top, mid + 1.0, hh), Rect2(EL, 0, 1100.0 - EL - ER, 203))
+	ci.draw_texture_rect_region(t, Rect2(x + w - ER * k, top, ER * k, hh), Rect2(1100.0 - ER, 0, ER, 203))
 
 # ---------- Lantern Grove painted art (res://art/grove/) ----------
 ## A paper lantern sways on its rope on the left tree, a little moth flutters about the treetops,

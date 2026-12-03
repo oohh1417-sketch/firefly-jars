@@ -56,7 +56,7 @@ const THEMES := [
 	{"name": "clockwork", "stone": "#5a2e14e6", "custom": true, "item": "gear", "jar": "tube", "deco": "copper", "img": "res://art/clockwork/",
 		"sky": ["#0f3b3f", "#24706e", "#e8a86e"], "hills": ["#24484a", "#1a3638", "#102426"], "glow": "#ffb46b",
 		"cap": ["#6a3014", "#c06a34", "#f6b27a"], "shelf": ["#f6b27a", "#c06a34", "#6a3014"]},
-	{"name": "rainy", "stone": "#2c3a4ee6", "custom": true, "item": "umbrella", "jar": "mason", "deco": "rain",
+	{"name": "rainy", "stone": "#2c3a4ee6", "custom": true, "item": "umbrella", "jar": "mason", "deco": "rain", "img": "res://art/rainy/",
 		"sky": ["#4d5d73", "#7a8ba1", "#a9b7c7"], "hills": ["#4b5a6e", "#3c4859", "#2c3644"], "glow": "#ffd98a",
 		"cap": ["#8a3a26", "#e0704e", "#ffd6c4"], "shelf": ["#5e7088", "#38465a", "#9fb0c4"]},
 	{"name": "carnival", "stone": "#1d4f9ae6", "custom": true, "day": true, "item": "balloon", "jar": "mason", "deco": "bulbs", "img": "res://art/carnival/",
