@@ -276,6 +276,7 @@ func _tint_glass() -> void:
 	if w == _glass_world:
 		return
 	_glass_world = w
+	UiKit.set_world(w)
 	Regions.ui_glass = [Color(WORLD_GLASS[w][0]), Color(WORLD_GLASS[w][1])] if WORLD_GLASS.has(w) else []
 	get_tree().call_group("icon_buttons", "queue_redraw")
 	for e in _glass_boxes:
@@ -302,6 +303,13 @@ func _glass(radius := 34, alpha := 0.6) -> StyleBoxFlat:
 	sb.content_margin_bottom = 28
 	return sb
 
+## The painted kit's box (panel for the big boxes, pill for the small ones) over the drawn glass box.
+func _glass_kit(radius := 34, alpha := 0.6) -> StyleBox:
+	return KitBox.new("panel" if radius >= 36 else "pill", _glass(radius, alpha))
+
+func _gold_kit(pressed := false) -> StyleBox:
+	return KitBox.new("btn", _gold(pressed), Color(0.88, 0.85, 0.8) if pressed else Color.WHITE)
+
 func _gold(pressed := false) -> StyleBoxFlat:
 	var sb := StyleBoxFlat.new()
 	sb.bg_color = Color("#ffb938") if pressed else Color("#ffc94a")
@@ -319,17 +327,17 @@ func _make_theme() -> Theme:
 	var t := Theme.new()
 	t.default_font = UI_FONT
 	t.default_font_size = 34
-	t.set_stylebox("normal", "Button", _gold())
-	t.set_stylebox("hover", "Button", _gold())
-	t.set_stylebox("pressed", "Button", _gold(true))
-	t.set_stylebox("disabled", "Button", _gold())
+	t.set_stylebox("normal", "Button", _gold_kit())
+	t.set_stylebox("hover", "Button", _gold_kit())
+	t.set_stylebox("pressed", "Button", _gold_kit(true))
+	t.set_stylebox("disabled", "Button", _gold_kit())
 	t.set_stylebox("focus", "Button", StyleBoxEmpty.new())
 	t.set_color("font_color", "Button", Color("#3a2400"))
 	t.set_color("font_pressed_color", "Button", Color("#3a2400"))
 	t.set_color("font_hover_color", "Button", Color("#3a2400"))
 	t.set_font("font", "Button", UI_FONT_HEAVY)
 	t.set_color("font_color", "Label", INK)
-	t.set_stylebox("panel", "PanelContainer", _glass())
+	t.set_stylebox("panel", "PanelContainer", _glass_kit())
 	return t
 
 func _label(text: String, fs: int, col := INK, font: Font = UI_FONT, align := HORIZONTAL_ALIGNMENT_CENTER) -> Label:
@@ -531,7 +539,7 @@ func _card(layer: Control, width := 600) -> VBoxContainer:
 	sb.content_margin_bottom = 44
 	sb.shadow_color = Color(0, 0, 0, 0.4)
 	sb.shadow_size = 30
-	panel.add_theme_stylebox_override("panel", sb)
+	panel.add_theme_stylebox_override("panel", KitBox.new("panel", sb))
 	panel.custom_minimum_size = Vector2(width, 0)
 	center.add_child(panel)
 	var box := VBoxContainer.new()
@@ -612,7 +620,7 @@ func _build_menu() -> void:
 	ps.content_margin_bottom = 4
 	ps.content_margin_left = 44
 	ps.content_margin_right = 30
-	pill.add_theme_stylebox_override("panel", ps)
+	pill.add_theme_stylebox_override("panel", KitBox.new("pill", ps))
 	pill.set_anchors_preset(Control.PRESET_CENTER_TOP)
 	pill.grow_horizontal = Control.GROW_DIRECTION_BOTH
 	pill.offset_top = 330
@@ -625,7 +633,7 @@ func _build_menu() -> void:
 	var sb := _glass(48, 0.62)
 	sb.content_margin_left = 36
 	sb.content_margin_right = 36
-	panel.add_theme_stylebox_override("panel", sb)
+	panel.add_theme_stylebox_override("panel", KitBox.new("panel", sb))
 	panel.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
 	panel.offset_left = 32
 	panel.offset_right = -32
@@ -683,11 +691,11 @@ func _build_menu() -> void:
 	daily_btn.custom_minimum_size = Vector2(0, 128)
 	var ds := _glass(34, 0.35)
 	ds.border_color = Color(1.0, 0.7, 0.3, 0.5)
-	daily_btn.add_theme_stylebox_override("normal", ds)
-	daily_btn.add_theme_stylebox_override("hover", ds)
+	daily_btn.add_theme_stylebox_override("normal", KitBox.new("pill", ds))
+	daily_btn.add_theme_stylebox_override("hover", KitBox.new("pill", ds))
 	var dp := ds.duplicate()
 	dp.bg_color = Color(0.16, 0.2, 0.39, 0.7)
-	daily_btn.add_theme_stylebox_override("pressed", dp)
+	daily_btn.add_theme_stylebox_override("pressed", KitBox.new("pill", dp, Color(0.85, 0.85, 0.85)))
 	daily_btn.pressed.connect(func():
 		Sound.play("select")
 		_start_daily())
@@ -1074,9 +1082,10 @@ func _side_btn(icon_name: String, text: String) -> Button:
 		var r := 54.0 * (0.94 if b.is_pressed() else 1.0)
 		var hot: bool = b.has_meta("streak") and Save.skill > 0
 		Art.glow(b, c, r * (1.6 + (0.25 * sin(Time.get_ticks_msec() / 280.0) if hot else 0.0)), Color("#ff8a2a") if hot else Color("#ffc83c"), 0.55 if hot else 0.3)
-		b.draw_circle(c, r, Color(0.07, 0.09, 0.22, 0.95))
-		b.draw_circle(c - Vector2(r, r) * 0.18, r * 0.75, Color(0.24, 0.29, 0.59, 0.55))
-		b.draw_arc(c, r, 0, TAU, 48, Color(1.0, 0.85, 0.23, 0.75), 4.0, true)
+		if not UiKit.draw(b.get_canvas_item(), "round", Rect2(c - Vector2(r, r) * 1.08, Vector2(r, r) * 2.16)):
+			b.draw_circle(c, r, Color(0.07, 0.09, 0.22, 0.95))
+			b.draw_circle(c - Vector2(r, r) * 0.18, r * 0.75, Color(0.24, 0.29, 0.59, 0.55))
+			b.draw_arc(c, r, 0, TAU, 48, Color(1.0, 0.85, 0.23, 0.75), 4.0, true)
 		if icon_name == "skins" and Art.painted_icon("skins") == null and ResourceLoader.exists("res://art/home/jar.png"):
 			_skins_jar_icon(b, c, r)
 		else:
@@ -2070,7 +2079,7 @@ func _show_out_of_moves() -> void:
 		retry.custom_minimum_size = Vector2(0, 90)
 		retry.add_theme_font_size_override("font_size", 34)
 		for st in ["normal", "hover", "pressed"]:
-			retry.add_theme_stylebox_override(st, _glass(30, 0.5))
+			retry.add_theme_stylebox_override(st, _glass_kit(30, 0.5))
 		retry.add_theme_color_override("font_color", Color.WHITE)
 		retry.pressed.connect(func():
 			out_layer.hide()
@@ -2310,7 +2319,7 @@ func _ghost_btn(text: String, cb: Callable) -> Button:
 	b.custom_minimum_size = Vector2(0, 96)
 	b.add_theme_font_size_override("font_size", 36)
 	for st in ["normal", "hover", "pressed"]:
-		b.add_theme_stylebox_override(st, _glass(30, 0.5))
+		b.add_theme_stylebox_override(st, _glass_kit(30, 0.5))
 	# The theme's hover/pressed text is dark (made for gold buttons). On iPhone a tapped button
 	# stays hovered and focused, so ghost buttons turned dark-on-dark and looked switched off.
 	# (Focus keeps the theme's empty style: Godot draws the focus style over the text.)

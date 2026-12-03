@@ -48,7 +48,9 @@ func _draw() -> void:
 	sb.shadow_color = Color(0, 0, 0, 0.25)
 	sb.shadow_size = 10
 	sb.shadow_offset = Vector2(0, 6)
-	draw_style_box(sb, r)
+	# the painted kit's round or pill button when this world has one (UiKit), else the drawn glass
+	if not UiKit.draw(get_canvas_item(), "round" if round_shape and size.x < size.y * 1.25 else "pill", r, Color(0.85, 0.85, 0.85) if is_pressed() else Color.WHITE):
+		draw_style_box(sb, r)
 	var a := 0.4 if (disabled or dim) else 1.0
 	var col := Color(icon_color, a)
 	if label == "":
