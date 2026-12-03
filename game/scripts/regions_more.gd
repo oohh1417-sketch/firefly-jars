@@ -15,8 +15,8 @@ const NAMES := ["carnival", "rainy", "clockwork", "volcano"]
 ## deco: the world's drawn jar decorations too (the reef picture has its own coral and bubbles);
 ## glass: how strongly the painted glass shows; ribbon: where the painted ribbon sits on the jar.
 const PAINT := {
-	"carnival": {"top": 0.24, "bot": 0.15, "rim": true, "lid_w": 0.78, "seat": 0.08, "flag": true, "floor": 0.16, "deco": true, "glass": 1.4,
-		"ribbon": Rect2(101.0 * 320.0 / 705.0, 113.0 * 320.0 / 705.0, 537.0 * 320.0 / 705.0, 187.0 * 320.0 / 705.0)},
+	"carnival": {"top": 0.18, "bot": 0.15, "rim": false, "lid_w": 0.9567, "seat": -0.0314, "closed": 150, "flag": false, "floor": 0.25, "ceil": 0.3, "deco": false, "glass": 1.6,
+		"ribbon": Rect2(0, 0, 320, 620), "fly": [1, 2]},   # the carnival popcorn jar (2026-12-03): striped band with bulbs, tent lid with its own pennant
 	"reef": {"top": 0.24, "bot": 0.29, "rim": false, "lid_w": 0.8313, "seat": 0.1072, "closed": 150, "flag": false, "floor": 0.42, "ceil": 0.36, "deco": false, "glass": 1.8,
 		"ribbon": Rect2(57.1, 65.0, 224.2, 74.4), "pearl": true},
 	"pirate": {"top": 0.45, "bot": 0.16, "rim": false, "lid_w": 0.3625, "seat": 0.98, "plug": [36, 150], "closed": 150, "flag": false, "floor": 0.29, "ceil": 0.45, "deco": false, "glass": 1.8,
