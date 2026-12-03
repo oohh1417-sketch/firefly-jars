@@ -394,6 +394,11 @@ S = [
 # replaying an older level from the map
 ["Replay: free, no prizes", "إعادة لعب: مجانًا، بلا جوائز", "Repetición: gratis, sin premios", "Repetição: grátis, sem prêmios", "Rejouer : gratuit, sans prix", "Wiederholung: gratis, ohne Preise", "Tekrar: ücretsiz, ödül yok", "Повтор: бесплатно, без наград", "再プレイ：無料、ごほうびなし", "다시 하기: 무료, 보상 없음", "重玩：免费，没有奖励"],
 ["Try again", "أعد المحاولة", "Reintentar", "Tentar de novo", "Réessayer", "Nochmal", "Tekrar dene", "Ещё раз", "再挑戦", "다시 하기", "再试一次"],
+# stars on the win card (1.1.0)
+["New best!", "رقم قياسي جديد!", "¡Nuevo récord!", "Novo recorde!", "Nouveau record !", "Neuer Rekord!", "Yeni rekor!", "Новый рекорд!", "新記録！", "새 기록!", "进步了！"],
+["No hints or undos: 3 stars", "بلا تلميحات أو تراجع: 3 نجوم", "Sin pistas ni deshacer: 3 estrellas", "Sem dicas nem desfazer: 3 estrelas", "Sans indice ni annulation : 3 étoiles", "Ohne Tipps und Zurück: 3 Sterne", "İpucu ve geri alma yok: 3 yıldız", "Без подсказок и отмен: 3 звезды", "ヒントも戻すもなし：星3つ", "힌트와 되돌리기 없이: 별 3개", "不用提示和撤销：3颗星"],
+# after the last level of this version (1.1.0: level 100)
+["More levels coming soon", "المزيد من المستويات قريبًا", "Más niveles muy pronto", "Mais níveis em breve", "D'autres niveaux arrivent bientôt", "Mehr Level kommen bald", "Yakında yeni bölümler", "Скоро новые уровни", "新しいレベルはもうすぐ", "새 레벨이 금방 나와요", "更多关卡正在准备中"],
 ]
 
 # Month names for the daily puzzle date ("Nov 24"). {0} = month name, {1} = day.
