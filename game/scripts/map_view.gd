@@ -19,6 +19,13 @@ var _now := 0.0
 var _flap := 0.0
 var _flies: Array = []
 var _stars := {}   # chapter -> star list
+## Each chapter's moving parts live on their own layer behind the trail and stones, so they can fade:
+## they fade in while that chapter fills a good part of the screen and fade out smoothly as you scroll
+## away (Hatem, 2026-12-03). Two chapters can show theirs at once while both are on screen.
+var _bg: Control
+var _live := {}    # chapter -> its moving-parts layer
+var _alpha := {}   # chapter -> how visible its moving parts are now (0..1)
+const LIVE_FADE := 1.6   # per second
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_STOP
@@ -27,6 +34,52 @@ func _ready() -> void:
 	rng.seed = 23
 	for i in 14:
 		_flies.append({"x": rng.randf(), "y": rng.randf(), "a": rng.randf() * TAU, "b": rng.randf() * TAU, "s": 0.4 + rng.randf() * 0.6, "c": i % 7})
+	_bg = _layer()
+	_bg.draw.connect(_draw_bg)
+
+func _layer() -> Control:
+	var c := Control.new()
+	c.show_behind_parent = true   # under the map's own drawing (trail, signs, stones), in the order added
+	c.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	c.set_anchors_preset(Control.PRESET_FULL_RECT)
+	add_child(c)
+	return c
+
+## How much of chapter i's band is on screen, as a share of the screen.
+func _on_screen(G: Dictionary, i: int) -> float:
+	var y0: float = band_top(G, i) - scroll
+	var y1: float = y0 + G.band
+	return maxf(0.0, minf(y1, size.y) - maxf(y0, 0.0)) / maxf(1.0, size.y)
+
+func _fade_live(G: Dictionary, delta: float) -> void:
+	for i in G.n:
+		var want := 1.0 if _on_screen(G, i) > 0.3 else 0.0
+		var a: float = _alpha.get(i, 0.0)
+		a = move_toward(a, want, delta * LIVE_FADE)
+		_alpha[i] = a
+		if a > 0.0 and not _live.has(i):
+			var L := _layer()
+			L.clip_contents = true
+			L.draw.connect(_draw_live.bind(L, i))
+			_live[i] = L
+		if _live.has(i):
+			var L: Control = _live[i]
+			L.visible = a > 0.0
+			# the layer covers just this chapter's band, so its moving parts never spill into the next scene
+			var bh: float = G.band + (maxf(0.0, scroll + size.y - G.total) + 4.0 if i == 0 else 0.0)
+			L.set_anchors_preset(Control.PRESET_TOP_LEFT)
+			L.position = Vector2(0, band_top(G, i) - scroll)
+			L.size = Vector2(G.W, bh)
+			L.modulate.a = a * a * (3.0 - 2.0 * a)   # eased
+			if L.visible:
+				L.queue_redraw()
+
+func _draw_live(L: Control, i: int) -> void:
+	var G := geom()
+	var T: Dictionary = Art.THEMES[i % Art.THEMES.size()]
+	var bh: float = G.band + (maxf(0.0, scroll + size.y - G.total) + 4.0 if i == 0 else 0.0)
+	Scenes.live(L, T, G.W, bh, _now, "sky")
+	Scenes.live(L, T, G.W, bh, _now, "ground")
 
 ## Layout: each chapter is one band; stones fill its top, its sign sits at the bottom where you enter it.
 func geom() -> Dictionary:
@@ -114,6 +167,8 @@ func _process(delta: float) -> void:
 		scroll += _vel * delta
 		_vel *= pow(0.93, delta * 60.0)
 	scroll = _clamp(G, scroll)
+	_fade_live(G, delta)
+	_bg.queue_redraw()
 	for b in _burst:
 		b.life += delta
 		b.p += b.v * delta
@@ -187,6 +242,34 @@ func _star_list(i: int, W: float, H: float) -> Array:
 		_stars[i] = l
 	return _stars[i]
 
+func _draw_bg() -> void:
+	var G := geom()
+	var W: float = G.W
+	var H := size.y
+	var k_scale := W / 390.0
+	var C := _bg
+	C.draw_rect(Rect2(Vector2.ZERO, size), Color("#050716"))
+	for i in _visible(G):
+		var T: Dictionary = Art.THEMES[i % Art.THEMES.size()]
+		var y0: float = band_top(G, i) - scroll
+		if _stars.size() > 40:
+			_stars.clear()
+		# the first chapter reaches below the map's end too, so its scene fills the screen behind the Play button
+		var bh: float = G.band + (maxf(0.0, scroll + H - G.total) + 4.0 if i == 0 else 0.0)
+		C.draw_set_transform(Vector2(0, y0))
+		Scenes.sky(C, T, W, bh, false)
+		for s in ([] if T.has("custom") else _star_list(i, W, G.band)):
+			C.draw_rect(Rect2(s[0], s[1], s[2] * k_scale, s[2] * k_scale), Color(1, 0.98, 0.9, s[3]))
+		Scenes.land(C, T, W, bh)
+		C.draw_set_transform(Vector2.ZERO)
+
+func _visible(G: Dictionary) -> Array:
+	var vis: Array = []
+	var H := size.y
+	for i in range(maxi(0, G.n - 1 - int(floor((scroll + H) / G.band))), mini(G.n - 1, G.n - 1 - int(floor(scroll / G.band))) + 1):
+		vis.append(i)
+	return vis
+
 func _draw() -> void:
 	var G := geom()
 	var W: float = G.W
@@ -195,27 +278,10 @@ func _draw() -> void:
 	var cur := Save.level
 	var cur_ch := (cur - 1) / 10
 	var k_scale := W / 390.0
-	draw_rect(Rect2(Vector2.ZERO, size), Color("#050716"))
-	var vis: Array = []
-	for i in range(maxi(0, G.n - 1 - int(floor((scroll + H) / G.band))), mini(G.n - 1, G.n - 1 - int(floor(scroll / G.band))) + 1):
-		vis.append(i)
-	for i in vis:
-		var T: Dictionary = Art.THEMES[i % Art.THEMES.size()]
-		var y0: float = band_top(G, i) - scroll
-		if _stars.size() > 40:
-			_stars.clear()
-		# the first chapter reaches below the map's end too, so its scene fills the screen behind the Play button
-		var bh: float = G.band + (maxf(0.0, scroll + H - G.total) + 4.0 if i == 0 else 0.0)
-		draw_set_transform(Vector2(0, y0))
-		Scenes.sky(self, T, W, bh, false)
-		for s in ([] if T.has("custom") else _star_list(i, W, G.band)):
-			draw_rect(Rect2(s[0], s[1], s[2] * k_scale, s[2] * k_scale), Color(1, 0.98, 0.9, s[3]))
-		Scenes.live(self, T, W, bh, t, "sky")
-		Scenes.land(self, T, W, bh)
-		Scenes.live(self, T, W, bh, t, "ground")
-		draw_set_transform(Vector2.ZERO)
+	var vis := _visible(G)
+	for i in vis:   # chapters not reached yet are dimmed, over their scene and its moving parts
 		if i > cur_ch:
-			draw_rect(Rect2(0, y0, W, G.band), Color(0.016, 0.024, 0.063, 0.45))
+			draw_rect(Rect2(0, band_top(G, i) - scroll, W, G.band), Color(0.016, 0.024, 0.063, 0.45))
 	for i in vis:   # soften the seam between two scenes
 		var y0: float = band_top(G, i) - scroll
 		var a := Color(0.012, 0.016, 0.047, 0.0)
