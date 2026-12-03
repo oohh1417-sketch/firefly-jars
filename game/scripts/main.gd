@@ -359,6 +359,11 @@ func _spaced(font: Font, spacing: int) -> FontVariation:
 	fv.spacing_glyph = spacing
 	return fv
 
+## The daily puzzle visits one of the painted chapters, a different one each day.
+func _daily_world() -> int:
+	var day := int(Time.get_unix_time_from_system() / 86400.0)
+	return Art.chapter_of((day % 10) * 10 + 1).theme
+
 ## Arabic titles line up on the right, so keep them clear of the coin pill and shrink a long one.
 func _fit_titles() -> void:
 	var rtl := I18n.is_rtl()
@@ -1550,7 +1555,7 @@ func _refresh() -> void:
 	var pch := Art.chapter_of(Save.shown_level())   # the menu shows the player's progress, not a replayed level
 	# the board keeps the world of the level being played (or just solved); the menu shows the newest level's world
 	var world: int = pch.theme if (menu_layer.visible or map_layer.visible) else ch.theme
-	backdrop.theme_index = Art.theme_of("candy") if mode == "daily" else world
+	backdrop.theme_index = _daily_world() if mode == "daily" else world
 	Art.region = backdrop.theme_index if (mode == "daily" and not menu_layer.visible and not map_layer.visible) else world
 	if mode == "daily":
 		chapter_label.text = I18n.up(tr("Daily puzzle"))
