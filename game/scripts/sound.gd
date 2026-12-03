@@ -71,6 +71,24 @@ func apply_settings() -> void:
 	elif not Save.music_on and _music.playing:
 		_music.stop()
 
+var _files := {}
+
+## Plays a sound file that is not one of the shared effects (a world's own ambient sound).
+func play_file(path: String, volume_db := 0.0) -> void:
+	if not Save.sfx_on:
+		return
+	if not _files.has(path):
+		_files[path] = load(path) if ResourceLoader.exists(path) else null
+	if _files[path] == null:
+		return
+	for p in _pool:
+		if not p.playing:
+			p.stream = _files[path]
+			p.pitch_scale = 1.0
+			p.volume_db = volume_db
+			p.play()
+			return
+
 func play(name: String, pitch := 1.0, volume_db := 0.0) -> void:
 	if not Save.sfx_on or not _streams.has(name):
 		return
