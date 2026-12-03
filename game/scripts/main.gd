@@ -1324,7 +1324,7 @@ func _show_menu() -> void:
 
 ## Starts a level: the newest one, or an older one (lv > 0) the player tapped on the map to replay.
 func _start_level(lv := 0) -> void:
-	play_lv = clampi(lv, 1, Save.level) if lv > 0 else Save.level
+	play_lv = clampi(lv, 1, maxi(Save.level, Save.TEST_ALL_LEVELS)) if lv > 0 else Save.level
 	if _needs_life(play_lv) and play_lv == Save.level:
 		map_layer.hide()
 		_show_menu()
@@ -1374,7 +1374,7 @@ func _start_level(lv := 0) -> void:
 
 ## True while an older, already finished level is on the board.
 func _replay() -> bool:
-	return mode == "level" and play_lv < Save.level
+	return mode == "level" and play_lv != Save.level and play_lv < maxi(Save.level, Save.TEST_ALL_LEVELS + 1)
 
 func _hard_now() -> bool:
 	return mode == "level" and Puzzle.is_hard(play_lv) and not menu_layer.visible and not won

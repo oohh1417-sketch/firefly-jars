@@ -3,6 +3,10 @@ extends Node
 
 const PATH := "user://save.cfg"
 
+## TESTFLIGHT ONLY (Hatem, 2026-12-03): every level up to this one can be played from the map, as a free
+## replay that never changes progress. MUST be 0 before any App Store build.
+const TEST_ALL_LEVELS := 100
+
 var level: int = 1          # next level to play
 var best_level: int = 1     # highest level reached
 var hints: int = 3          # free hints in the bank

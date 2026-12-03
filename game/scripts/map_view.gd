@@ -149,7 +149,7 @@ func _gui_input(event: InputEvent) -> void:
 					play_requested.emit()
 				else:
 					var lv := _stone_at(G, tap)
-					if lv > 0 and lv < Save.level:
+					if lv > 0 and (lv < Save.level or lv <= Save.TEST_ALL_LEVELS):
 						replay_requested.emit(lv)
 		accept_event()
 	elif event is InputEventMouseMotion and not _drag.is_empty():
