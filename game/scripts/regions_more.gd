@@ -31,6 +31,8 @@ const PAINT := {
 		"ribbon": Rect2(0, 0, 320, 562), "fly": [1]},   # the hedgehog bounces in rolled up (pose 1)
 	"grove": {"top": 0.24, "bot": 0.23, "rim": false, "lid_w": 1.0331, "seat": 0.0259, "closed": 150, "flag": false, "floor": 0.25, "ceil": 0.26, "deco": false, "glass": 1.6,
 		"ribbon": Rect2(0, 0, 320, 1136), "fly": [1]},
+	"clockwork": {"top": 0.14, "bot": 0.12, "rim": false, "lid_w": 0.7703, "seat": -0.0509, "closed": 150, "flag": false, "floor": 0.24, "ceil": 0.26, "deco": false, "glass": 1.6,
+		"ribbon": Rect2(0, 0, 320, 612), "fly": [1]},   # the wind-up robot flies in on its propeller (pose 1)
 }
 static func paint() -> Dictionary:
 	return PAINT.get(Regions.cur().name, PAINT.carnival)
@@ -67,7 +69,7 @@ static func img_neck_front(ci: CanvasItem, cx: float, top: float, w: float, a: f
 	ci.draw_texture_rect_region(tex(Regions.cur().img + "jar_front.png"), Rect2(cx - w * 0.5, top + rows[0] * s, w, (rows[1] - rows[0]) * s), Rect2(0, rows[0], 320, rows[1] - rows[0]), Color(1, 1, 1, a))
 
 ## Painted items' size per item radius (picture width, height).
-const ITEM_SZ := {"sunpetal": Vector2(2.0, 2.0 * 287.0 / 300.0), "farm": Vector2(1.4, 1.4 * 550.0 / 300.0), "tea": Vector2(1.9, 1.9 * 224.0 / 300.0), "grove": Vector2(1.75, 1.75 * 262.0 / 300.0)}
+const ITEM_SZ := {"sunpetal": Vector2(2.0, 2.0 * 287.0 / 300.0), "farm": Vector2(1.4, 1.4 * 550.0 / 300.0), "tea": Vector2(1.9, 1.9 * 224.0 / 300.0), "grove": Vector2(1.75, 1.75 * 262.0 / 300.0), "clockwork": Vector2(1.7, 1.7 * 304.0 / 300.0)}
 
 static var _tex := {}
 ## The closed jar (jar_closed.png): the world's jar drawn with its lid on, cut off below the neck
@@ -85,6 +87,8 @@ static func img_closed(ci: CanvasItem, r: Rect2, a := 1.0) -> bool:
 	var s := r.size.x / t.get_size().x
 	var above: float = t.get_size().y - paint().get("closed", 150)
 	ci.draw_texture_rect(t, Rect2(r.position.x, r.position.y - above * s, r.size.x, t.get_size().y * s), false, Color(1, 1, 1, a))
+	if Regions.cur().name == "clockwork":   # the little bell in the clock-tower lid
+		_bell_at(ci, Vector2(r.position.x, r.position.y - above * s) + CLOSED_BELL * s, s * 0.5405, a, r.position.x)
 	return true
 
 static func tex(path: String) -> Texture2D:
@@ -255,6 +259,9 @@ static func img_live(ci: CanvasItem, base: String, W: float, H: float, t: float)
 		return
 	if base.ends_with("/grove/"):
 		_live_grove(ci, base, W, H, t)
+		return
+	if base.ends_with("/clockwork/"):
+		_live_clock(ci, base, W, H, t)
 		return
 	var c := _cover(W, H)
 	var s: float = c[0]
@@ -473,6 +480,9 @@ static func _umbrella(ci: CanvasItem, p: Vector2, r: float, col: Color, flap: fl
 
 static func _gear_item(ci: CanvasItem, p: Vector2, r: float, col: Color, A: float, ph: float, now: float, awake: bool) -> void:
 	var rot := ph * 0.7 + (now * 0.8 if awake else 0.0)
+	if art_of("clockwork") != "":   # Hatem's painted gear, tinted; it slowly turns while its jar is open
+		img_thing(ci, art_of("clockwork"), p, r, col, A, ITEM_SZ.clockwork, rot * 0.5)
+		return
 	var pts := _move(_gear_pts(r * 0.82, r * 0.64, 8, rot), p)
 	ci.draw_colored_polygon(pts, _a(col, A))
 	ci.draw_polyline(_closed(pts), Color(0.1, 0.07, 0.04, 0.4 * A), max(1.0, r * 0.06), true)
@@ -629,6 +639,9 @@ static func img_shelf(ci: CanvasItem, x: float, y: float, w: float, h: float) ->
 	if Regions.cur().name == "grove":
 		_shelf_grove(ci, base, x, y, w, h)
 		return
+	if Regions.cur().name == "clockwork":
+		_shelf_clock(ci, base, x, y, w, h)
+		return
 	if Regions.cur().name == "farm":
 		_shelf_farm(ci, base, x, y, w, h)
 		return
@@ -728,8 +741,10 @@ static func cap_shape(ci: CanvasItem, kind: String, cx: float, yb: float, w: flo
 		return
 	var ol: float = max(1.0, w * 0.022)
 	var t := _t()
-	if kind == "tent" and Regions.cur().has("img"):
+	if kind in ["tent", "clock"] and Regions.cur().has("img"):
 		img_lid(ci, cx, yb, w, A)
+		if kind == "clock":
+			_lid_bell(ci, cx, yb, w, A)
 		return
 	match kind:
 		"tent":   # a striped circus tent with a waving flag
@@ -1060,6 +1075,9 @@ static func helper(ci: CanvasItem, n: String, p: Vector2, r: float, flap: float,
 	var wy := 0.35 + 0.65 * absf(sin(flap))
 	var x := p.x
 	var y := p.y
+	if n == "clockwork" and Regions.cur().has("img"):   # Hatem's painted wind-up robot, in its four poses
+		img_crab(ci, p, r, flap, left)
+		return
 	match n:
 		"carnival":   # a bunny floating on a balloon
 			if Regions.cur().has("img"):
@@ -1469,6 +1487,116 @@ static func _shelf_farm(ci: CanvasItem, base: String, x: float, y: float, w: flo
 	ci.draw_texture_rect_region(t, Rect2(x, top, EL * k, hh), Rect2(0, 0, EL, 147))
 	ci.draw_texture_rect_region(t, Rect2(x + EL * k - 0.5, top, mid + 1.0, hh), Rect2(EL, 0, 1100.0 - EL - ER, 147))
 	ci.draw_texture_rect_region(t, Rect2(x + w - ER * k, top, ER * k, hh), Rect2(1100.0 - ER, 0, ER, 147))
+
+# ---------- Clockwork Town painted art (res://art/clockwork/) ----------
+## Hatem (2026-12-03): the clocks really work (the player's own time), and the bells on the string
+## stay still until a breeze passes every few seconds: they sway one after another from left to right
+## with a soft chime, and the little bell in each jar's clock-tower lid sways a little later and less.
+const BREEZE := 7.0   # seconds between breezes
+const BG_BELLS := [[190.0, 26.0, 41.0], [324.0, 51.0, 39.0], [415.0, 30.0, 36.0], [677.0, 36.0, 40.0], [785.0, 47.0, 41.0], [872.0, 22.0, 30.0]]   # hook x, y, width (picture px)
+const BG_CLOCKS := [[532.0, 225.0, 1.0, true], [141.5, 744.0, 0.66, false], [864.0, 619.0, 0.66, false]]   # centre x, y, size, second hand
+const LID_BELL := Vector2(121.05, 134.21)     # where the bell hangs in lid.png
+const CLOSED_BELL := Vector2(161.08, 138.65)  # and in jar_closed.png
+static var _last_gust := -1
+
+## The sway of a bell (radians) at time t; delay is how long after the breeze starts it reaches this bell.
+static func _breeze(t: float, delay: float, amp: float) -> float:
+	var c := fposmod(t - delay, BREEZE)
+	if c > 4.5:
+		return 0.0
+	return amp * exp(-c * 0.9) * sin(c * 6.0) * minf(1.0, c * 3.0)
+
+static func _live_clock(ci: CanvasItem, base: String, W: float, H: float, _tt: float) -> void:
+	var c := _cover(W, H)
+	var s: float = c[0]
+	var o: Vector2 = c[1]
+	var t := _t()
+	var gust := int(floor(t / BREEZE))
+	if gust != _last_gust:
+		if _last_gust >= 0 and Regions.cur().name == "clockwork":
+			Sound.play_file("res://audio/clockwork/sfx_chime.wav", -4.0)
+		_last_gust = gust
+	# steam puffs drift up from the copper chimneys
+	var st := tex(base + "steam.png")
+	for src in [Vector2(157, 238), Vector2(905, 172), Vector2(100, 600)]:
+		for k in 3:
+			var u := fmod(t * 0.28 + k / 3.0 + src.x * 0.001, 1.0)
+			var sz := (26.0 + 46.0 * u) * s
+			var p: Vector2 = o + (src + Vector2(30.0 * u + sin(t + k) * 4.0, -110.0 * u)) * s
+			ci.draw_texture_rect(st, Rect2(p - Vector2(sz, sz * 154.0 / 160.0) * 0.5, Vector2(sz, sz * 154.0 / 160.0)), false, Color(1, 1, 1, 0.55 * sin(u * PI)))
+	# the bells on the string
+	var bt := tex(base + "bell.png")
+	for b in BG_BELLS:
+		var bw: float = b[2] * s
+		ci.draw_set_transform(o + Vector2(b[0], b[1]) * s, _breeze(t, b[0] / 1024.0 * 0.6, 0.28), Vector2.ONE)
+		ci.draw_texture_rect(bt, Rect2(-bw * 0.5, -bw * 0.06, bw, bw * 139.0 / 120.0), false)
+	ci.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+	# the tower clock and the two wall clocks show the real time
+	for k in BG_CLOCKS:
+		_clock_hands(ci, o + Vector2(k[0], k[1]) * s, 32.0 * k[2] * s, k[3])
+
+## Clock hands at p showing the time on the player's phone; L is the minute hand's length.
+static func _clock_hands(ci: CanvasItem, p: Vector2, L: float, secs: bool) -> void:
+	var tm := Time.get_time_dict_from_system()
+	var mi: float = tm.minute + tm.second / 60.0
+	var hr: float = (tm.hour % 12) + mi / 60.0
+	var col := Color("#4a2e14")
+	var ha := hr / 12.0 * TAU - PI * 0.5
+	var ma := mi / 60.0 * TAU - PI * 0.5
+	var hd := Vector2(cos(ha), sin(ha))
+	var md := Vector2(cos(ma), sin(ma))
+	ci.draw_line(p - hd * L * 0.12, p + hd * L * 0.62, col, maxf(1.5, L * 0.13), true)
+	ci.draw_line(p - md * L * 0.14, p + md * L, col, maxf(1.2, L * 0.09), true)
+	if secs:
+		var sa: float = tm.second / 60.0 * TAU - PI * 0.5
+		var sd := Vector2(cos(sa), sin(sa))
+		ci.draw_line(p - sd * L * 0.2, p + sd * L * 1.02, Color("#a8442a"), maxf(1.0, L * 0.035), true)
+	ci.draw_circle(p, maxf(1.5, L * 0.12), col)
+	ci.draw_circle(p, maxf(0.8, L * 0.05), Color("#d9a85a"))
+
+## The lid's little bell (lid_bell.png, 120 x 132, hangs from picture point 60, 4), drawn as a turned
+## quad so it keeps any transform the board already set for the lid.
+static func _bell_at(ci: CanvasItem, pivot: Vector2, sc: float, A: float, xkey: float) -> void:
+	var t := tex(Regions.cur().img + "lid_bell.png")
+	var a := _breeze(_t(), 0.6 + xkey * 0.0012, 0.12)
+	var cs := cos(a)
+	var sn := sin(a)
+	var pts := PackedVector2Array()
+	for q in [Vector2(-60, -4), Vector2(60, -4), Vector2(60, 128), Vector2(-60, 128)]:
+		var v: Vector2 = q * sc
+		pts.append(pivot + Vector2(v.x * cs - v.y * sn, v.x * sn + v.y * cs))
+	var uv := PackedVector2Array([Vector2(0, 0), Vector2(1, 0), Vector2(1, 1), Vector2(0, 1)])
+	ci.draw_polygon(pts, PackedColorArray([Color(1, 1, 1, A)]), uv, t)
+
+static func _lid_bell(ci: CanvasItem, cx: float, yb: float, w: float, A: float) -> void:
+	var P := paint()
+	var t := tex(Regions.cur().img + "lid.png")
+	var lw: float = w * P.lid_w
+	var lh := lw * t.get_size().y / t.get_size().x
+	var k := lw / t.get_size().x
+	_bell_at(ci, Vector2(cx - lw * 0.5, yb - lh + lw * P.seat) + LID_BELL * k, k * 0.5263, A, cx)
+
+## A honey plank with a brass trim on two big brass gears, a pocket watch hanging near each end
+## (shelf.png 1100 x 189; the watches tell the real time too).
+static func _shelf_clock(ci: CanvasItem, base: String, x: float, y: float, w: float, h: float) -> void:
+	var k := h * 1.3 / 72.0
+	var top := y - 9.0 * k   # the plank's top face is where the jars stand
+	var sd := tex(base + "shadow.png")
+	var sw := w * 0.94
+	ci.draw_texture_rect(sd, Rect2(x + (w - sw) * 0.5, top + 150.0 * k, sw, sw * 59.0 / 1100.0), false, Color(1, 1, 1, 0.5))
+	var t := tex(base + "shelf.png")
+	var EL := 225.0
+	var ER := 225.0
+	var hh := 189.0 * k
+	var mid := w - (EL + ER) * k
+	if mid <= 0.0:
+		ci.draw_texture_rect(t, Rect2(x, top, w, hh), false)
+		return
+	ci.draw_texture_rect_region(t, Rect2(x, top, EL * k, hh), Rect2(0, 0, EL, 189))
+	ci.draw_texture_rect_region(t, Rect2(x + EL * k - 0.5, top, mid + 1.0, hh), Rect2(EL, 0, 1100.0 - EL - ER, 189))
+	ci.draw_texture_rect_region(t, Rect2(x + w - ER * k, top, ER * k, hh), Rect2(1100.0 - ER, 0, ER, 189))
+	_clock_hands(ci, Vector2(x + 187.4 * k, top + 130.4 * k), 10.0 * k, false)
+	_clock_hands(ci, Vector2(x + w - (1100.0 - 912.4) * k, top + 130.9 * k), 10.0 * k, false)
 
 # ---------- Lantern Grove painted art (res://art/grove/) ----------
 ## A paper lantern sways on its rope on the left tree, a little moth flutters about the treetops,
