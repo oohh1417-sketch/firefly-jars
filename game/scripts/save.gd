@@ -7,6 +7,10 @@ const PATH := "user://save.cfg"
 ## replay that never changes progress. MUST be 0 before any App Store build.
 const TEST_ALL_LEVELS := 100
 
+## 1.1.0 (Hatem, 2026-12-02): only the painted chapters 1-10 are out. After level 100 the game says
+## "More levels coming soon" and the map ends at chapter 10. Raise this when new chapters are ready.
+const LAST_LEVEL := 100
+
 var level: int = 1          # next level to play
 var best_level: int = 1     # highest level reached
 var hints: int = 3          # free hints in the bank
@@ -91,6 +95,14 @@ static func _fix_stars(v) -> Dictionary:
 			if lv > 0 and n > 0:
 				out[str(lv)] = n
 	return out
+
+## The newest level the player can reach in this version (level, but never past LAST_LEVEL).
+func shown_level() -> int:
+	return mini(level, LAST_LEVEL)
+
+## True when every level in this version is finished.
+func all_done() -> bool:
+	return level > LAST_LEVEL
 
 ## Best stars won on a level (0 = none yet).
 func stars_of(lv: int) -> int:

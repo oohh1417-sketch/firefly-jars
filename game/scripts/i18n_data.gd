@@ -302,6 +302,7 @@ const DATA := {
 		"Try again": "أعد المحاولة",
 		"New best!": "رقم قياسي جديد!",
 		"No hints or undos: 3 stars": "بلا تلميحات أو تراجع: 3 نجوم",
+		"More levels coming soon": "المزيد من المستويات قريبًا",
 	},
 	"es": {
 		"Undo": "Deshacer",
@@ -600,6 +601,7 @@ const DATA := {
 		"Try again": "Reintentar",
 		"New best!": "¡Nuevo récord!",
 		"No hints or undos: 3 stars": "Sin pistas ni deshacer: 3 estrellas",
+		"More levels coming soon": "Más niveles muy pronto",
 	},
 	"pt": {
 		"Undo": "Desfazer",
@@ -898,6 +900,7 @@ const DATA := {
 		"Try again": "Tentar de novo",
 		"New best!": "Novo recorde!",
 		"No hints or undos: 3 stars": "Sem dicas nem desfazer: 3 estrelas",
+		"More levels coming soon": "Mais níveis em breve",
 	},
 	"fr": {
 		"Undo": "Annuler",
@@ -1196,6 +1199,7 @@ const DATA := {
 		"Try again": "Réessayer",
 		"New best!": "Nouveau record !",
 		"No hints or undos: 3 stars": "Sans indice ni annulation : 3 étoiles",
+		"More levels coming soon": "D'autres niveaux arrivent bientôt",
 	},
 	"de": {
 		"Undo": "Zurück",
@@ -1494,6 +1498,7 @@ const DATA := {
 		"Try again": "Nochmal",
 		"New best!": "Neuer Rekord!",
 		"No hints or undos: 3 stars": "Ohne Tipps und Zurück: 3 Sterne",
+		"More levels coming soon": "Mehr Level kommen bald",
 	},
 	"tr": {
 		"Undo": "Geri al",
@@ -1792,6 +1797,7 @@ const DATA := {
 		"Try again": "Tekrar dene",
 		"New best!": "Yeni rekor!",
 		"No hints or undos: 3 stars": "İpucu ve geri alma yok: 3 yıldız",
+		"More levels coming soon": "Yakında yeni bölümler",
 	},
 	"ru": {
 		"Undo": "Отмена",
@@ -2090,6 +2096,7 @@ const DATA := {
 		"Try again": "Ещё раз",
 		"New best!": "Новый рекорд!",
 		"No hints or undos: 3 stars": "Без подсказок и отмен: 3 звезды",
+		"More levels coming soon": "Скоро новые уровни",
 	},
 	"ja": {
 		"Undo": "戻す",
@@ -2388,6 +2395,7 @@ const DATA := {
 		"Try again": "再挑戦",
 		"New best!": "新記録！",
 		"No hints or undos: 3 stars": "ヒントも戻すもなし：星3つ",
+		"More levels coming soon": "新しいレベルはもうすぐ",
 	},
 	"ko": {
 		"Undo": "되돌리기",
@@ -2686,6 +2694,7 @@ const DATA := {
 		"Try again": "다시 하기",
 		"New best!": "새 기록!",
 		"No hints or undos: 3 stars": "힌트와 되돌리기 없이: 별 3개",
+		"More levels coming soon": "새 레벨이 금방 나와요",
 	},
 	"zh": {
 		"Undo": "撤销",
@@ -2984,5 +2993,6 @@ const DATA := {
 		"Try again": "再试一次",
 		"New best!": "进步了！",
 		"No hints or undos: 3 stars": "不用提示和撤销：3颗星",
+		"More levels coming soon": "更多关卡正在准备中",
 	},
 }

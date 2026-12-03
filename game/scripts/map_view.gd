@@ -34,7 +34,7 @@ func geom() -> Dictionary:
 	var step := roundf(clampf(W * 0.2, 62.0, 200.0))
 	var sign_h := roundf(step * 1.3)
 	var band := step * 10.0 + sign_h
-	var n: int = max(Art.CHAPTERS.size(), Art.chapter_of(Save.level).num + 1)
+	var n: int = Save.LAST_LEVEL / 10   # only this version's chapters; a "coming soon" sign sits above the last
 	return {"W": W, "step": step, "sign": sign_h, "band": band, "n": n, "total": band * n, "r": step * 0.27}
 
 func band_top(G: Dictionary, i: int) -> float:
@@ -46,7 +46,7 @@ func stop_pos(G: Dictionary, lv: int) -> Vector2:
 	return Vector2(G.W * (0.5 + 0.3 * sin((lv - 1) * 0.8)), band_top(G, i) + (9 - j + 0.5) * G.step)
 
 func _clamp(G: Dictionary, y: float) -> float:
-	return clampf(y, -170.0, G.total - size.y + 280.0)
+	return clampf(y, -280.0, G.total - size.y + 280.0)   # room above the last chapter for "coming soon"
 
 func _centre(G: Dictionary, lv: int) -> float:
 	return _clamp(G, stop_pos(G, lv).y - size.y * 0.55)
@@ -58,7 +58,7 @@ static func chapter_name(i: int) -> String:
 	return name
 
 func new_chapter_waiting() -> bool:
-	return Art.chapter_of(Save.level).num > maxi(1, Save.map_ch)
+	return not Save.all_done() and Art.chapter_of(Save.level).num > maxi(1, Save.map_ch)
 
 ## Called each time the map opens. Returns true when a new chapter opening is celebrated.
 func open() -> bool:
@@ -68,7 +68,7 @@ func open() -> bool:
 	_burst = []
 	_banner = {}
 	_drag = {}
-	var ch: int = Art.chapter_of(Save.level).num
+	var ch: int = Art.chapter_of(Save.shown_level()).num
 	if Save.map_ch == 0:
 		Save.map_ch = ch
 		Save.save_game()
@@ -79,7 +79,7 @@ func open() -> bool:
 		Save.map_ch = ch
 		Save.save_game()
 		return true
-	scroll = _centre(G, Save.level)
+	scroll = _centre(G, Save.shown_level())
 	return false
 
 func _celebrate(i: int) -> void:
@@ -145,11 +145,11 @@ func _gui_input(event: InputEvent) -> void:
 				_vel = 0.0
 				var G := geom()
 				var tap := mb.position + Vector2(0, scroll)
-				if stop_pos(G, Save.level).distance_to(tap) < G.r * 1.8:
+				if not Save.all_done() and stop_pos(G, Save.level).distance_to(tap) < G.r * 1.8:
 					play_requested.emit()
 				else:
 					var lv := _stone_at(G, tap)
-					if lv > 0 and (lv < Save.level or lv <= Save.TEST_ALL_LEVELS):
+					if lv > 0 and lv <= Save.LAST_LEVEL and (lv < Save.level or lv <= Save.TEST_ALL_LEVELS):
 						replay_requested.emit(lv)
 		accept_event()
 	elif event is InputEventMouseMotion and not _drag.is_empty():
@@ -226,7 +226,7 @@ func _draw() -> void:
 		draw_polygon(PackedVector2Array([Vector2(0, y0), Vector2(W, y0), Vector2(W, y0 + h2), Vector2(0, y0 + h2)]), PackedColorArray([b, b, a, a]))
 	# the trail: dotted, golden where you've been
 	var lo: int = maxi(1, vis[0] * 10 - 1)
-	var hi: int = (vis[vis.size() - 1] + 1) * 10 + 1
+	var hi: int = mini((vis[vis.size() - 1] + 1) * 10 + 1, Save.LAST_LEVEL)
 	var pts: Array = []
 	for lv in range(lo, hi + 1):
 		pts.append([lv, stop_pos(G, lv) - Vector2(0, scroll)])
@@ -339,6 +339,12 @@ func _draw() -> void:
 		if lv == cur:
 			Art.fly(self, p + Vector2(sin(t * 1.3) * r * 0.4, -r * 2.0 + sin(t * 2.1) * 4.0), r * 0.42, Art.COLORS[0], _flap, true, true, 7.0, _now)
 			draw_set_transform(Vector2.ZERO)
+	# above the last chapter of this version: more is on the way
+	var top_y := -scroll   # the top edge of the last chapter
+	if top_y > -G.step:
+		var fs := int(30 * k_scale)
+		Art.glow(self, Vector2(W * 0.5, top_y - 70.0), fs * 3.0, Color("#ffc83c"), 0.2)
+		draw_string(NAME_FONT, Vector2(0, top_y - 70.0 + fs * 0.35), tr("More levels coming soon"), HORIZONTAL_ALIGNMENT_CENTER, W, fs, Color("#fff6d0"))
 	# sparkles when a new chapter opens
 	for b in _burst:
 		var a: float = 1.0 - b.life / b.max

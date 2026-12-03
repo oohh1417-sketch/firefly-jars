@@ -177,7 +177,7 @@ func _ready() -> void:
 	Art.jar_skin = Save.jar_skin
 	Art.fly_skin = Save.fly_skin
 	play_lv = Save.level
-	Art.region = Art.chapter_of(Save.level).theme
+	Art.region = Art.chapter_of(Save.shown_level()).theme
 	theme = _make_theme()
 	_build_game_ui()
 	_build_menu()
@@ -1290,7 +1290,7 @@ func _show_map(from: String) -> void:
 	map_play_sub.add_theme_color_override("font_color", Color("#b3121f") if Puzzle.is_extreme(Save.level) else (Color("#a3165f") if hard else Color("#6b4200")))
 	map_coin_chip.label = str(Save.coins)
 	_refresh_lives()
-	Art.region = Art.chapter_of(Save.level).theme
+	Art.region = Art.chapter_of(Save.shown_level()).theme
 	map_layer.show()
 	if not Save.seen.has("map"):
 		get_tree().create_timer(3.4 if from == "win" else 0.5).timeout.connect(func():
@@ -1324,7 +1324,15 @@ func _show_menu() -> void:
 
 ## Starts a level: the newest one, or an older one (lv > 0) the player tapped on the map to replay.
 func _start_level(lv := 0) -> void:
-	play_lv = clampi(lv, 1, maxi(Save.level, Save.TEST_ALL_LEVELS)) if lv > 0 else Save.level
+	var want := clampi(lv, 1, maxi(Save.level, Save.TEST_ALL_LEVELS)) if lv > 0 else Save.level
+	if want > Save.LAST_LEVEL:
+		# every level of this version is done: no unpainted levels, just the news that more are coming
+		map_layer.hide()
+		win_layer.hide()
+		_show_menu()
+		_say("More levels coming soon")
+		return
+	play_lv = want
 	if _needs_life(play_lv) and play_lv == Save.level:
 		map_layer.hide()
 		_show_menu()
@@ -1493,7 +1501,7 @@ func _load_state(new_state: Dictionary, fly_in: bool) -> void:
 
 func _refresh() -> void:
 	var ch := Art.chapter_of(play_lv)
-	var pch := Art.chapter_of(Save.level)   # the menu shows the player's progress, not a replayed level
+	var pch := Art.chapter_of(Save.shown_level())   # the menu shows the player's progress, not a replayed level
 	# the board keeps the world of the level being played (or just solved); the menu shows the newest level's world
 	var world: int = pch.theme if (menu_layer.visible or map_layer.visible) else ch.theme
 	backdrop.theme_index = Art.theme_of("candy") if mode == "daily" else world
@@ -1561,8 +1569,9 @@ func _refresh() -> void:
 	sound_btn.icon_name = "sound_on" if (Save.music_on or Save.sfx_on) else "sound_off"
 	chapter_num.text = I18n.up(I18n.t("Chapter {0}", [pch.num]))
 	chapter_name.text = pch.name
-	chapter_count.text = "%d / 10" % pch.done
-	chapter_bar.value = pch.done
+	var done: int = 10 if Save.all_done() else pch.done   # the last chapter shows full once it's finished
+	chapter_count.text = "%d / 10" % done
+	chapter_bar.value = done
 	play_sub.text = _level_text(Save.level)
 	play_sub.add_theme_color_override("font_color", Color("#b3121f") if Puzzle.is_extreme(Save.level) else (Color("#a3165f") if Puzzle.is_hard(Save.level) else Color("#6b4200")))
 	var done_today := Save.daily_done == Save.today()
@@ -1583,6 +1592,8 @@ func _until_midnight() -> String:
 
 ## "Level 5" or "Level 5 · Hard", in the player's language.
 func _level_text(lv: int) -> String:
+	if lv > Save.LAST_LEVEL:
+		return tr("More levels coming soon")
 	if Puzzle.is_hard(lv):
 		return I18n.t("Level {0} · {1}", [lv, tr(Puzzle.tier_name(lv))])
 	return I18n.t("Level {0}", [lv])
@@ -1880,6 +1891,8 @@ func _on_win() -> void:
 		text += streak_text
 		Save.complete_level()
 		next_btn.text = "Next level"
+		if Save.all_done():
+			text += "\n" + tr("More levels coming soon")
 		_prefetch_level(Save.level)
 	if mode == "level" and stars < 3 and Save.stars_of(play_lv) < 3:
 		text += "\n" + tr("No hints or undos: 3 stars")
