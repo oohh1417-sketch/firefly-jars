@@ -14,6 +14,28 @@ static func tex(kind: String) -> Texture2D:
 		_tex[path] = load(path) if ResourceLoader.exists(path) else null
 	return _tex[path]
 
+## Text and line icons on this kit's pill and round buttons: white, or deep teal on a light kit (Tea Garden's mint).
+static var _ink := {}
+static func ink(kind := "pill") -> Color:
+	var t := tex(kind)
+	if t == null:
+		return Color("#f3f5ff")
+	var key := "%s/%s" % [world, kind]
+	if not _ink.has(key):
+		var img := t.get_image()
+		if img.is_compressed():
+			img.decompress()
+		var sum := 0.0
+		var n := 0
+		var sz := img.get_size()
+		for i in 9:   # the middle band, away from the rim
+			for j in 5:
+				var c := img.get_pixel(int(sz.x * (0.3 + i * 0.05)), int(sz.y * (0.35 + j * 0.075)))
+				sum += c.get_luminance()
+				n += 1
+		_ink[key] = Color("#1f4a46") if sum / n > 0.62 else Color("#f3f5ff")
+	return _ink[key]
+
 static func set_world(w: String) -> void:
 	if w == world:
 		return

@@ -52,7 +52,8 @@ func _draw() -> void:
 	if not UiKit.draw(get_canvas_item(), "round" if round_shape and size.x < size.y * 1.25 else "pill", r, Color(0.85, 0.85, 0.85) if is_pressed() else Color.WHITE):
 		draw_style_box(sb, r)
 	var a := 0.4 if (disabled or dim) else 1.0
-	var col := Color(icon_color, a)
+	var kit_ink := UiKit.ink("round" if round_shape and size.x < size.y * 1.25 else "pill")
+	var col := Color(icon_color if kit_ink.get_luminance() > 0.5 else kit_ink, a)
 	if label == "":
 		Art.icon(self, icon_name, size * 0.5, size.y * 0.5, col)
 		return
@@ -81,7 +82,7 @@ func _draw() -> void:
 		ic = Color(Color("#ffd93b"), a)
 	Art.icon(self, icon_name, Vector2(x + isz * 0.5, size.y * 0.5), isz, ic)
 	x += isz + 18.0
-	draw_string(font, Vector2(x, size.y * 0.5 + font.get_ascent(fs) * 0.5 - fs * 0.12), txt, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, Color(Color("#f3f5ff"), a))
+	draw_string(font, Vector2(x, size.y * 0.5 + font.get_ascent(fs) * 0.5 - fs * 0.12), txt, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, Color(kit_ink, a))
 	if bdg != "":
 		var bh := 52.0 * bfs / 30.0
 		var br := Rect2(x + tw + 16.0 * bfs / 30.0, size.y * 0.5 - bh * 0.5, bw - 16.0 * bfs / 30.0, bh)
