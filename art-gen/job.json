@@ -1,0 +1,9 @@
+{
+ "model": ["gpt-image-2.5-sunburst", "gpt-image-2.5-flare", "gpt-image-2", "gpt-image-1.5", "gpt-image-1"],
+ "budget_usd": 0.6,
+ "price": {"text_in": 5, "image_in": 10, "image_out": 40},
+ "steps": [
+  {"id": "ch11_closed", "op": "edit", "images": ["art-gen/refs/style_jars.png"], "size": "1024x1536", "quality": "high", "background": "transparent", "est_usd": 0.35,
+   "prompt": "The attached picture shows five jars from my mobile puzzle game. Paint a NEW sixth jar in EXACTLY the same whimsical picture-book gouache style (soft painted brush texture, warm storybook colors, clear see-through glass with soft blue-white edge highlights, NOT realistic, NOT 3D, NOT glossy plastic). Do not copy any of the five jars.\n\nTheme: Treetop Village, a cozy village of little wooden houses high up in giant trees.\n\nThe jar is a 'treehouse jar': ONE tall clear glass jar, about 2.2 times taller than it is wide, standing upright, centered, front view, filling most of the picture height. The middle of the glass is clear, empty and see-through so things inside can be seen. Its base is a small round wooden treehouse deck made of warm honey-colored planks with a tiny rope railing, resting on a short sturdy tree-branch stub with two small fresh green leaves. A little rope ladder with wooden rungs hangs down the LEFT side of the glass from the neck to the deck.\n\nThe jar is CLOSED with its lid on: the lid is a tiny round treehouse hut with a cone roof of overlapping brown-orange bark shingles, a little round blue door and a round window with a warm yellow glow, and a tiny wooden sign-less flag pole on top. The lid sits snugly on the rim.\n\nOnly ONE jar. Fully transparent background, nothing inside the jar, no text, no ground shadow."}
+ ]
+}

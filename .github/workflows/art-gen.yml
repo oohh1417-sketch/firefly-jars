@@ -1,0 +1,23 @@
+name: Painted art generator
+on:
+  push:
+    branches: ["claude/project-thread-jari3t"]
+    paths: ["art-gen/job.json"]
+  workflow_dispatch:
+concurrency: art-gen
+jobs:
+  gen:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install requests
+      - env:
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+        run: python3 tools/art_gen.py
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: art-out
+          path: art-gen/out/
+          if-no-files-found: warn
