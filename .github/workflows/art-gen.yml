@@ -5,10 +5,12 @@ on:
     paths: ["art-gen/job.json"]
   workflow_dispatch:
 concurrency: art-gen
+permissions:
+  contents: write
 jobs:
   gen:
     runs-on: ubuntu-latest
-    timeout-minutes: 90
+    timeout-minutes: 120
     steps:
       - uses: actions/checkout@v4
       - run: pip install requests
@@ -16,8 +18,9 @@ jobs:
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
         run: python3 tools/art_gen.py
       - if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: art-out
-          path: art-gen/out/
-          if-no-files-found: warn
+        run: |
+          git config user.name "art-bot"; git config user.email "art-bot@users.noreply.github.com"
+          git add art-gen/out
+          git diff --cached --quiet && exit 0
+          git commit -m "Art generator output"
+          for i in 1 2 3 4; do git pull --rebase -q origin "$GITHUB_REF_NAME" && git push origin "HEAD:$GITHUB_REF_NAME" && break; sleep 5; done

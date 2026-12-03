@@ -105,6 +105,8 @@ def main():
     job = json.load(open(os.path.join(ROOT, "art-gen", "job.json")))
     os.makedirs(OUT, exist_ok=True)
     report = {"steps": [], "spent_usd_est": 0.0}
+    logp = os.path.join(OUT, "log.json")
+    total_before = json.load(open(logp)).get("all_runs_usd_est", 0.0) if os.path.exists(logp) else 0.0
     models = list_models()
     image_models = [m for m in models if "image" in m or "dall" in m]
     report["image_models"] = image_models
@@ -125,11 +127,15 @@ def main():
             log(f"skip {sid}: budget ({report['spent_usd_est']:.3f} spent of {budget})")
             report["steps"].append({"id": sid, "status": "skipped_budget"})
             continue
+        if os.path.exists(os.path.join(OUT, sid + ".png")) and not step.get("force"):
+            log(f"skip {sid}: already made")
+            done[sid] = os.path.join(OUT, sid + ".png")
+            continue
         inputs = []
         missing = False
         for p in step.get("images", []):
             if p.startswith("@"):
-                q = done.get(p[1:]) or os.path.join(ROOT, "art-gen", "keep", p[1:] + ".png")
+                q = done.get(p[1:]) or os.path.join(OUT, p[1:] + ".png")
                 if not os.path.exists(q):
                     missing = True
                 inputs.append(q)
@@ -141,7 +147,7 @@ def main():
             continue
         log(f"step {sid} ({step.get('op','generate')}, {step.get('size')}, {step.get('quality')})")
         t0 = time.time()
-        res, sent = call(step, model, inputs)
+        res, sent = call(step, step.get("model", model), inputs)
         entry = {"id": sid, "params": {k: v for k, v in sent.items() if k != "prompt"}}
         if not res:
             entry["status"] = "failed"
@@ -159,8 +165,8 @@ def main():
         entry.update(status="ok", usage=usage, cost_usd_est=round(c, 4), seconds=round(time.time() - t0, 1))
         report["steps"].append(entry)
         log(f"  ok, est ${c:.3f}, total ${report['spent_usd_est']:.3f}, usage {json.dumps(usage)}")
-        json.dump(report, open(os.path.join(OUT, "log.json"), "w"), indent=1)
-    json.dump(report, open(os.path.join(OUT, "log.json"), "w"), indent=1)
+    report["all_runs_usd_est"] = round(total_before + report["spent_usd_est"], 4)
+    json.dump(report, open(logp, "w"), indent=1)
     log(f"DONE est spend ${report['spent_usd_est']:.3f}")
 
 
