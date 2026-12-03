@@ -1043,6 +1043,23 @@ func _needs_life(lv: int) -> bool:
 	return Puzzle.is_hard(lv) and Save.lives_now() <= 0
 
 ## The round glowing buttons on the right of the menu: No ads, and Daily rewards.
+## The Skins button shows the painted home-screen jar with its gold lid on, and a twinkle (Hatem, 2026-12-03).
+func _skins_jar_icon(ci: CanvasItem, c: Vector2, r: float) -> void:
+	var jt: Texture2D = load("res://art/home/jar.png")
+	var lt: Texture2D = load("res://art/home/lid.png")
+	var jh := r * 1.18
+	var jw := jh * 480.0 / 663.0
+	var jr := Rect2(c.x - jw * 0.5, c.y - jh * 0.42, jw, jh)
+	Art.glow(ci, c + Vector2(0, jh * 0.12), jw * 0.6, Color("#ffcf4a"), 0.35)
+	ci.draw_texture_rect(jt, jr, false)
+	var lw := jw * 0.72
+	var lh := lw * 120.0 / 320.0
+	ci.draw_texture_rect(lt, Rect2(c.x - lw * 0.5 + jw * 0.01, jr.position.y - lh * 0.62, lw, lh), false)
+	var sp := c + Vector2(jw * 0.62, -jh * 0.38)
+	var tw := 0.75 + 0.25 * sin(Time.get_ticks_msec() * 0.004)
+	var k := r * 0.16 * tw
+	ci.draw_colored_polygon(PackedVector2Array([sp + Vector2(0, -k * 1.6), sp + Vector2(k * 0.35, -k * 0.35), sp + Vector2(k * 1.6, 0), sp + Vector2(k * 0.35, k * 0.35), sp + Vector2(0, k * 1.6), sp + Vector2(-k * 0.35, k * 0.35), sp + Vector2(-k * 1.6, 0), sp + Vector2(-k * 0.35, -k * 0.35)]), Color("#ffe27a"))
+
 func _side_btn(icon_name: String, text: String) -> Button:
 	var b := Button.new()
 	b.flat = true
@@ -1060,7 +1077,10 @@ func _side_btn(icon_name: String, text: String) -> Button:
 		b.draw_circle(c, r, Color(0.07, 0.09, 0.22, 0.95))
 		b.draw_circle(c - Vector2(r, r) * 0.18, r * 0.75, Color(0.24, 0.29, 0.59, 0.55))
 		b.draw_arc(c, r, 0, TAU, 48, Color(1.0, 0.85, 0.23, 0.75), 4.0, true)
-		Art.icon(b, icon_name, c, r * 1.15, Color("#ff9f43") if b.has_meta("streak") else Color.WHITE)
+		if icon_name == "skins" and ResourceLoader.exists("res://art/home/jar.png"):
+			_skins_jar_icon(b, c, r)
+		else:
+			Art.icon(b, icon_name, c, r * 1.15, Color("#ff9f43") if b.has_meta("streak") else Color.WHITE)
 		var fs := 26
 		var txt: String = str(b.get_meta("label", tr(text)))
 		var tw := UI_FONT_HEAVY.get_string_size(txt, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x

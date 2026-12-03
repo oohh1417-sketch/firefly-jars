@@ -38,12 +38,43 @@ func _draw() -> void:
 	var J := hero
 	var ground := J.end.y - J.size.y * 0.03
 	Regions.hub = true
-	Regions.hub_sky(self, W, H, T, ground - H * 0.05)
-	Regions.hub_land(self, W, H, ground)
+	if not _painted_bg(W, H, ground):
+		Regions.hub_sky(self, W, H, T, ground - H * 0.05)
+		Regions.hub_land(self, W, H, ground)
 	Art.glow(self, Vector2(J.get_center().x, J.position.y + J.size.y * 0.55), J.size.x * 1.9, Color("#ffcf4a"), 0.2 + 0.04 * sin(T * 2.0))
 	Regions.hub_orbs(self, W, H, T, ORBS, min(W * 0.055, 34.0))
 	_draw_jar(W, T)
 	Regions.hub = false
+
+# ---------- Hatem's painted home screen (res://art/home/, 2026-12-03) ----------
+const HOME := "res://art/home/"
+const BG_GROUND := 1625.0   # the picture row (of 1774) on the hill where the jar stands
+
+func _ht(n: String) -> Texture2D:
+	var path := HOME + n
+	if not _tex.has(path):
+		_tex[path] = load(path) if ResourceLoader.exists(path) else null
+	return _tex[path]
+
+## The painted night sky and hills (bg.jpg, 887 x 1774), scaled so the hill meets the jar's foot.
+func _painted_bg(W: float, H: float, ground: float) -> bool:
+	var t := _ht("bg.jpg")
+	if t == null:
+		return false
+	var s: float = max(W / 887.0, ground / BG_GROUND)
+	var o := Vector2((W - 887.0 * s) * 0.5, ground - BG_GROUND * s)
+	draw_texture_rect(t, Rect2(o, Vector2(887, 1774) * s), false)
+	var bottom := o.y + 1774.0 * s
+	if bottom < H:   # the grass at the very bottom continues under the menu card
+		draw_texture_rect_region(t, Rect2(o.x, bottom - 1.0, 887.0 * s, H - bottom + 1.0), Rect2(0, 1764, 887, 10))
+	return true
+
+## The painted jar (jar.png, 480 x 663): it fills the jar's body, its foot on the ground.
+func _jar_rect(J: Rect2) -> Rect2:
+	var b := _hero_body(J)
+	var jw := b.size.x * 1.1
+	var jh := jw * 663.0 / 480.0
+	return Rect2(b.get_center().x - jw * 0.5, b.end.y + b.size.x * 0.02 - jh, jw, jh)
 
 func _draw_jar(W: float, T: float) -> void:
 	var J := hero
@@ -138,6 +169,11 @@ func _hero_body(J: Rect2) -> Rect2:
 func _hero_back(J: Rect2, T: float, ground: float) -> void:
 	var b := _hero_body(J)
 	var cx := b.get_center().x
+	if _ht("jar.png") != null:   # the painted jar: only its shadow and the warm light inside go behind
+		draw_colored_polygon(_ell(Vector2(cx, ground + 2), b.size.x * 0.6, b.size.x * 0.08), Color(0, 0, 0.04, 0.4))
+		Art.glow(self, Vector2(cx, ground), b.size.x * 1.1, Color("#ffc94a"), 0.2 + 0.03 * sin(T * 2.0))
+		Art.glow(self, Vector2(cx, b.position.y + b.size.y * 0.62), b.size.x * 0.75, Color("#ffcf4a"), 0.3 + 0.05 * sin(T * 1.6))
+		return
 	# shadow and warm light pooling on the ground
 	draw_colored_polygon(_ell(Vector2(cx, ground + 2), b.size.x * 0.62, b.size.x * 0.09), Color(0, 0, 0.04, 0.45))
 	Art.glow(self, Vector2(cx, ground), b.size.x * 1.1, Color("#ffc94a"), 0.2 + 0.03 * sin(T * 2.0))
@@ -156,6 +192,20 @@ func _hero_back(J: Rect2, T: float, ground: float) -> void:
 
 func _hero_front(J: Rect2, T: float) -> void:
 	var b := _hero_body(J)
+	var jt := _ht("jar.png")
+	if jt != null:
+		var r := _jar_rect(J)
+		draw_texture_rect(jt, r, false)
+		# the gold lid, propped open against the rim's right side so the things can float out
+		var lt := _ht("lid.png")
+		var lw := r.size.x * 0.68
+		var lh := lw * 120.0 / 320.0
+		var pivot := r.position + Vector2(r.size.x * 0.83, r.size.y * 0.035)
+		draw_set_transform(pivot, 0.4 + 0.03 * sin(T * 1.3), Vector2.ONE)
+		Art.glow(self, Vector2(-lw * 0.5, -lh * 0.4), lw * 0.6, Color("#ffd36a"), 0.25)
+		draw_texture_rect(lt, Rect2(-lw * 0.97, -lh * 0.92, lw, lh), false)
+		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+		return
 	var x := b.position.x
 	var w := b.size.x
 	var top := b.position.y
