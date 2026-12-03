@@ -120,6 +120,13 @@ def upload_shot(set_id, path):
 
 def replace_shots(loc_id, lang):
     have = {s["attributes"]["screenshotDisplayType"]: s["id"] for s in shot_sets(loc_id)}
+    # older iPhone sizes (e.g. the 6.1"/6.3" set) still hold the old pictures; without them Apple
+    # shrinks the new 6.9" ones for those phones
+    for dtype, sid in list(have.items()):
+        if dtype.startswith("APP_IPHONE_") and dtype not in SETS:
+            must(a.api("DELETE", f"/appScreenshotSets/{sid}"), "removing old set " + dtype)
+            print("  ", dtype, "old set removed")
+            del have[dtype]
     for dtype, part in SETS.items():
         files = [os.path.join(SHOTS, f"{lang}-{part}-{i}.jpg") for i in range(1, 9)]
         files = [f for f in files if os.path.exists(f)]
