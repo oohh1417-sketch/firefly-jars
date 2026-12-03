@@ -118,8 +118,9 @@ var win_total_label: Label
 var double_btn: Button
 var _win_gain := 0
 var _used_hint := false
-# Stars (1.1.0): 3 = won without a hint or undo, 2 = used 1 or 2, 1 = any other win. Best per level is saved.
-var _helps := 0                 # hints + undos used on this try of the level
+# Stars (1.1.0): 3 = won with no help, 2 = 1 or 2 helps, 1 = any other win. Best per level is saved.
+# A help is a hint, an undo, or an extra jar (the mended cracked jar or the helpers' rescue jar, by video or coins).
+var _helps := 0                 # helps used on this try of the level
 var win_stars: Control          # the three stars on the win card
 # Skill streak: on normal levels (from level 3) finish within `target` pours and without a hint.
 # On Hard/Extreme levels, win with 3+ pours to spare and without losing a heart on that level.
@@ -1471,6 +1472,8 @@ func _load_state(new_state: Dictionary, fly_in: bool) -> void:
 		stuck_layer.hide()
 	_used_hint = false
 	_helps = 0
+	# an extra jar stays on a restart (see above), so it still counts as a help
+	_helps += int(board.extra_state == "fixed") + int(_rescue == "done")
 	state = new_state
 	won = false
 	moves_max = move_limit
@@ -1964,7 +1967,7 @@ func _tut_update() -> void:
 # ---------- move limit on Hard levels ----------
 
 ## Normal levels: the fewest possible pours plus a little room (25%, at least 3). 0 = no target.
-## Stars for a win: 3 with no hint or undo, 2 with 1 or 2 of them, 1 otherwise.
+## Stars for a win: 3 with no help (hint, undo or extra jar), 2 with 1 or 2 helps, 1 otherwise.
 static func stars_for(helps: int) -> int:
 	return 3 if helps <= 0 else (2 if helps <= 2 else 1)
 
@@ -2183,6 +2186,7 @@ func _grant_rescue(via: String) -> void:
 	if _rescue != "" or won:
 		return
 	Analytics.log_event("reward_choice", {"item": "rescue_jar", "via": via})
+	_helps += 1
 	_rescue = "carrying"
 	_add_jar(state)
 	for h in history:
@@ -2727,6 +2731,7 @@ func _on_extra_tapped() -> void:
 func _start_repair() -> void:
 	if board.extra_state != "cracked" or won:
 		return
+	_helps += 1
 	board.start_repair()
 	_extra_token += 1
 	var tok := _extra_token

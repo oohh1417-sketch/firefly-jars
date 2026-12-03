@@ -111,6 +111,33 @@ func _ready():
 	n = await _play(0, 0)
 	if n != 3 or S.stars_of(8) != 3 or not "New best!" in main.win_label.text: bad.append("better replay %d %d %s" % [n, S.stars_of(8), main.win_label.text])
 	await _shot("stars_newbest")
+	# an extra jar counts as a help: the mended cracked jar and the helpers' rescue jar (video or coins),
+	# and it still counts after a Restart, because the jar stays
+	await _tap_stone(4)
+	await _ready_board()
+	main._start_repair()
+	await get_tree().create_timer(4.0).timeout
+	if main.board.extra_state != "fixed": bad.append("mend did not finish: %s" % main.board.extra_state)
+	n = await _play(0, 0)
+	if n != 2: bad.append("mended jar win -> %d" % n)
+	await _tap_stone(24)
+	await _ready_board()
+	main._grant_rescue("ad")
+	await get_tree().create_timer(4.0).timeout
+	main._load_state(Puzzle.copy(main.start_state), true)
+	n = await _play(0, 0)
+	if n != 2: bad.append("rescue jar + restart win -> %d" % n)
+	if main._rescue != "done": bad.append("rescue state %s" % main._rescue)
+	await _tap_stone(4)
+	await _ready_board()
+	main._start_repair()
+	await get_tree().create_timer(4.0).timeout
+	n = await _play(2, 0)
+	if n != 1: bad.append("mended jar + 2 undos -> %d" % n)
+	# the next level starts fresh: no jar help carried over
+	main.next_btn.pressed.emit()
+	await get_tree().create_timer(0.8).timeout
+	if main._helps != 0: bad.append("helps carried to next level: %d" % main._helps)
 	# Restart wipes the helps used so far
 	await _tap_stone(20)
 	await _ready_board()
