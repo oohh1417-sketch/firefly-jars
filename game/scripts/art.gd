@@ -390,7 +390,7 @@ static func _spark(c: Vector2, ro: float, ri: float) -> PackedVector2Array:
 ## Simple line icons for the buttons, so no emoji font is needed on the phone.
 ## Hatem's painted icons (res://art/ui/<name>.png, square): used instead of the drawn ones when present.
 ## The picture keeps its painted colours; only the icon colour's transparency is used.
-const PAINTED_ICONS := ["bulb", "coin", "heart", "trophy", "gear", "gift", "flame", "skins"]
+const PAINTED_ICONS := ["bulb", "coin", "heart", "trophy", "gear", "gift", "flame", "skins", "noads", "adplay"]
 static var _icon_tex := {}
 
 static func painted_icon(name: String) -> Texture2D:
