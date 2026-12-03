@@ -334,6 +334,8 @@ func _draw() -> void:
 		elif hard:
 			var sc := p + Vector2(r, -r) * 0.85
 			draw_colored_polygon(Art.star_points(sc, r * 0.42, r * 0.19), Color("#ff5ca8") if lv < cur else Color("#ff8fc8"))
+		if lv < cur:
+			_stone_stars(p, r, Save.stars_of(lv), k_scale)
 		if lv == cur:
 			Art.fly(self, p + Vector2(sin(t * 1.3) * r * 0.4, -r * 2.0 + sin(t * 2.1) * 4.0), r * 0.42, Art.COLORS[0], _flap, true, true, 7.0, _now)
 			draw_set_transform(Vector2.ZERO)
@@ -354,6 +356,24 @@ func _draw() -> void:
 		var tw := 0.3 + 0.7 * absf(sin(t * 1.2 * f.s + f.a))
 		Art.glow(self, p, 12.0 * k_scale, Art.COLORS[f.c], 0.3 * tw)
 		draw_circle(p, 1.6 * k_scale, Color(1, 0.98, 0.78, 0.8 * tw))
+
+## Three little stars under a finished stone: gold for each star won (best try), dark for the rest.
+func _stone_stars(p: Vector2, r: float, won: int, k: float) -> void:
+	var sr := r * 0.36
+	var gap := sr * 2.15
+	var cy := p.y + r * 1.42
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = Color(0.02, 0.03, 0.09, 0.55)
+	sb.set_corner_radius_all(int(sr * 1.2))
+	sb.anti_aliasing = true
+	draw_style_box(sb, Rect2(p.x - gap - sr * 1.35, cy - sr * 1.25, (gap + sr * 1.35) * 2.0, sr * 2.45))
+	for i in 3:
+		var c := Vector2(p.x + (i - 1) * gap, cy - (sr * 0.22 if i == 1 else 0.0))
+		var pts := Art.star_points(c, sr, sr * 0.48)
+		var on := i < won
+		draw_colored_polygon(pts, Color("#ffcf3a") if on else Color(0.16, 0.19, 0.33, 0.9))
+		pts.append(pts[0])
+		draw_polyline(pts, Color(0.5, 0.27, 0.02, 0.95) if on else Color(0.78, 0.84, 1, 0.35), maxf(1.0, 1.3 * k), true)
 
 func _lock(c: Vector2, s: float, col: Color) -> void:
 	draw_arc(c + Vector2(0, -s * 0.2), s * 0.3, PI, TAU, 16, col, s * 0.16)

@@ -118,6 +118,9 @@ var win_total_label: Label
 var double_btn: Button
 var _win_gain := 0
 var _used_hint := false
+# Stars (1.1.0): 3 = won without a hint or undo, 2 = used 1 or 2, 1 = any other win. Best per level is saved.
+var _helps := 0                 # hints + undos used on this try of the level
+var win_stars: Control          # the three stars on the win card
 # Skill streak: on normal levels (from level 3) finish within `target` pours and without a hint.
 # On Hard/Extreme levels, win with 3+ pours to spare and without losing a heart on that level.
 const STREAK_FROM := 3
@@ -757,6 +760,9 @@ func _build_win() -> void:
 	win_label = _label("", 32, INK)
 	win_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	box.add_child(win_label)
+	win_stars = preload("res://scripts/star_row.gd").new()
+	box.add_child(win_stars)
+	box.move_child(win_stars, 1)   # right under the title
 	var cr := HBoxContainer.new()
 	cr.alignment = BoxContainer.ALIGNMENT_CENTER
 	cr.add_theme_constant_override("separation", 28)
@@ -1464,6 +1470,7 @@ func _load_state(new_state: Dictionary, fly_in: bool) -> void:
 	if stuck_layer:
 		stuck_layer.hide()
 	_used_hint = false
+	_helps = 0
 	state = new_state
 	won = false
 	moves_max = move_limit
@@ -1718,6 +1725,7 @@ func _undo() -> void:
 		_offer("undo")
 		return
 	undos_left -= 1
+	_helps += 1
 	moves = maxi(0, moves - 1)   # undo gives the move back
 	var h: Dictionary = history.pop_back()
 	state = h.snap
@@ -1784,6 +1792,7 @@ func _use_hint() -> void:
 	Save.hints -= 1
 	Save.save_game()
 	_used_hint = true
+	_helps += 1
 	board.selected = -1
 	board.hint_move = path[0]
 	Sound.play("hint")
@@ -1802,7 +1811,13 @@ func _on_win() -> void:
 	var text := I18n.t("Solved in {0} moves", [moves])
 	var sfx := "win"
 	var gain := 0
-	Analytics.log_event("level_end", {"level": play_lv, "mode": mode, "moves": moves, "success": true, "hard": mode == "level" and Puzzle.is_hard(play_lv), "used_hint": _used_hint})
+	var stars := 0
+	if mode == "level":
+		stars = stars_for(_helps)
+		var old := Save.stars_of(play_lv)
+		if Save.set_stars(play_lv, stars) and old > 0:
+			text += "\n" + tr("New best!")
+	Analytics.log_event("level_end", {"level": play_lv, "mode": mode, "moves": moves, "success": true, "hard": mode == "level" and Puzzle.is_hard(play_lv), "used_hint": _used_hint, "stars": stars})
 	if mode == "daily":
 		if Save.daily_done != daily_date:
 			gain = COIN_DAILY
@@ -1863,6 +1878,8 @@ func _on_win() -> void:
 		Save.complete_level()
 		next_btn.text = "Next level"
 		_prefetch_level(Save.level)
+	if mode == "level" and stars < 3 and Save.stars_of(play_lv) < 3:
+		text += "\n" + tr("No hints or undos: 3 stars")
 	_win_gain = gain
 	if gain > 0:
 		_add_coins(gain, "daily" if mode == "daily" else "level")
@@ -1879,7 +1896,10 @@ func _on_win() -> void:
 		return
 	win_title.text = title
 	win_label.text = text
+	win_stars.visible = stars > 0
 	win_layer.show()
+	if stars > 0:
+		win_stars.pop(stars)
 	_refresh()
 	_show_win_coins(_win_gain)
 	_trophy_toasts()
@@ -1944,6 +1964,10 @@ func _tut_update() -> void:
 # ---------- move limit on Hard levels ----------
 
 ## Normal levels: the fewest possible pours plus a little room (25%, at least 3). 0 = no target.
+## Stars for a win: 3 with no hint or undo, 2 with 1 or 2 of them, 1 otherwise.
+static func stars_for(helps: int) -> int:
+	return 3 if helps <= 0 else (2 if helps <= 2 else 1)
+
 static func _streak_target(best: int, lv: int) -> int:
 	if Puzzle.is_hard(lv) or lv < STREAK_FROM or best <= 0:
 		return 0
