@@ -174,6 +174,9 @@ var stuck_title: Label
 var stuck_keep_btn: Button
 
 func _ready() -> void:
+	# keep the screen layout the same in every language: Arabic text still reads right to left,
+	# but Godot's automatic mirroring pushed the Home button off screen and the level title onto the coins
+	layout_direction = Control.LAYOUT_DIRECTION_LTR
 	Art.jar_skin = Save.jar_skin
 	Art.fly_skin = Save.fly_skin
 	play_lv = Save.level
@@ -355,6 +358,20 @@ func _spaced(font: Font, spacing: int) -> FontVariation:
 	fv.base_font = font
 	fv.spacing_glyph = spacing
 	return fv
+
+## Arabic titles line up on the right, so keep them clear of the coin pill and shrink a long one.
+func _fit_titles() -> void:
+	var rtl := I18n.is_rtl()
+	var right := -312.0
+	if rtl and level_coins.size.x > 0:
+		right = -(size.x - level_coins.position.x) - 14.0
+	chapter_label.offset_right = right
+	level_label.offset_right = right
+	var avail := size.x + right - level_label.offset_left
+	var fs := 60
+	while rtl and fs > 34 and LOGO_FONT.get_string_size(level_label.text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x > avail:
+		fs -= 2
+	level_label.add_theme_font_size_override("font_size", fs)
 
 func _icon_btn(icon_name: String, pos: Vector2, sz := Vector2(92, 92)) -> Button:
 	var b: Button = IconButton.new()
@@ -1542,6 +1559,7 @@ func _refresh() -> void:
 	else:
 		chapter_label.text = I18n.up(tr(Puzzle.tier_name(play_lv) + " level")) if _hard_now() else I18n.up(str(ch.name))
 		level_label.text = tr("Tutorial") if mode == "practice" else I18n.t("Level {0}", [play_lv])
+	_fit_titles()
 	var hard := _hard_now()
 	var ext := hard and Puzzle.is_extreme(play_lv)
 	chapter_label.add_theme_color_override("font_color", Color("#ff6b5c") if ext else (Color("#ff8fc8") if hard else MUTED))
