@@ -1077,7 +1077,7 @@ func _side_btn(icon_name: String, text: String) -> Button:
 		b.draw_circle(c, r, Color(0.07, 0.09, 0.22, 0.95))
 		b.draw_circle(c - Vector2(r, r) * 0.18, r * 0.75, Color(0.24, 0.29, 0.59, 0.55))
 		b.draw_arc(c, r, 0, TAU, 48, Color(1.0, 0.85, 0.23, 0.75), 4.0, true)
-		if icon_name == "skins" and ResourceLoader.exists("res://art/home/jar.png"):
+		if icon_name == "skins" and Art.painted_icon("skins") == null and ResourceLoader.exists("res://art/home/jar.png"):
 			_skins_jar_icon(b, c, r)
 		else:
 			Art.icon(b, icon_name, c, r * 1.15, Color("#ff9f43") if b.has_meta("streak") else Color.WHITE)

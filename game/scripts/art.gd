@@ -388,7 +388,25 @@ static func _spark(c: Vector2, ro: float, ri: float) -> PackedVector2Array:
 	return pts
 
 ## Simple line icons for the buttons, so no emoji font is needed on the phone.
+## Hatem's painted icons (res://art/ui/<name>.png, square): used instead of the drawn ones when present.
+## The picture keeps its painted colours; only the icon colour's transparency is used.
+const PAINTED_ICONS := ["bulb", "coin", "heart", "trophy", "gear", "gift", "flame", "skins"]
+static var _icon_tex := {}
+
+static func painted_icon(name: String) -> Texture2D:
+	if not name in PAINTED_ICONS:
+		return null
+	if not _icon_tex.has(name):
+		var path := "res://art/ui/%s.png" % name
+		_icon_tex[name] = load(path) if ResourceLoader.exists(path) else null
+	return _icon_tex[name]
+
 static func icon(ci: CanvasItem, name: String, c: Vector2, s: float, col: Color) -> void:
+	var pt := painted_icon(name)
+	if pt != null:
+		var k := s * 1.0
+		ci.draw_texture_rect(pt, Rect2(c - Vector2(k, k) * 0.5, Vector2(k, k)), false, Color(1, 1, 1, col.a))
+		return
 	var w: float = max(2.0, s * 0.11)
 	match name:
 		"home":
