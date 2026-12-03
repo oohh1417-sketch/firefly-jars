@@ -2,7 +2,7 @@
  "model": [
   "gpt-image-2.5-sunburst"
  ],
- "budget_usd": 1.2,
+ "budget_usd": 1.3,
  "price": {
   "text_in": 5,
   "image_in": 10,
@@ -10,73 +10,106 @@
  },
  "steps": [
   {
-   "id": "ch11_open",
-   "op": "edit",
-   "images": [
-    "@ch11_closed_a"
-   ],
-   "size": "1024x1536",
-   "quality": "high",
-   "prompt": "Edit the attached image. Keep every pixel of the jar exactly the same: same size, same position, same canvas, same glass, same rope ladder, same wooden deck base with rope railing, same branch and leaves, same style.\n\nRemove ONLY the tiny treehouse hut lid (roof, door, window, flag pole). Where it was, show the jar's open top: the clear glass opening with a soft round glass rim, seen slightly from above, so the jar looks open and empty inside. The top of the rope ladder now hooks over the glass rim. Fully transparent background, no shadow, nothing else added.",
-   "est_usd": 0.09
-  },
-  {
-   "id": "ch11_lid",
-   "op": "edit",
-   "images": [
-    "@ch11_closed_a"
-   ],
-   "size": "1024x1536",
-   "quality": "high",
-   "prompt": "Edit the attached image. Keep ONLY the tiny treehouse hut lid (cone bark-shingle roof, blue door, glowing round window, flag pole, its wooden ring base) exactly as it is: same size, same position on the same canvas, same colors, same style.\n\nRemove everything else: the glass jar, the rope ladder, the wooden deck, the branch and the leaves below. Fully transparent background, no shadow, nothing added. The bottom edge of the lid should be clean and flat, as if it was lifted straight off the jar.",
-   "est_usd": 0.09
-  },
-  {
-   "id": "ch11_cracked",
+   "id": "ch11_cracked2",
    "op": "edit",
    "images": [
     "@ch11_open"
    ],
    "size": "1024x1536",
    "quality": "high",
-   "prompt": "Edit the attached image. Keep every pixel of the jar exactly the same: same size, same position, same canvas, same glass, same rope ladder, same wooden deck base with rope railing, same branch and leaves, same style. Transparent background.\n\nAdd cartoon-style glass cracks, drawn like a children's picture book: a small V-shaped chip missing from the glass rim on the upper right, and from it three bold zig-zag cracks running down the upper-right third of the glass. The cracks are WHITE lines with a thin GREY outline, clearly visible. NOT dark or black cracks.\n\nThe cracks are ONLY on the glass. Do not draw on the ladder, deck, railing or branch. Nothing else changes.",
+   "prompt": "Edit the attached image. Keep every pixel of the jar exactly the same: same size, same position, same canvas, same glass, same rope ladder, same wooden deck base with rope railing, same branch and leaves, same style. The glass stays CLEAR and SEE-THROUGH exactly like in the attached image: the inside of the jar is transparent (alpha), not white, not milky, not filled. Transparent background.\n\nAdd cartoon-style glass cracks, drawn like a children's picture book: a small V-shaped chip missing from the glass rim on the upper right, and from it three bold zig-zag cracks running down the upper-right third of the glass. The cracks are thick WHITE lines with a thin GREY outline, clearly visible. NOT dark or black.\n\nThe cracks are ONLY on the glass. Nothing else changes.",
    "est_usd": 0.09
   },
   {
-   "id": "ch11_ribbon",
+   "id": "ch11_ribbon2",
    "op": "edit",
    "images": [
     "@ch11_open"
    ],
    "size": "1024x1536",
    "quality": "high",
-   "prompt": "Edit the attached image. Keep every pixel of the jar exactly the same: same size, same position, same canvas, same glass, same rope ladder, same wooden deck base with rope railing, same branch and leaves, same style. Transparent background.\n\nAdd ONE thin plain WHITE satin ribbon wrapped snugly around the glass a little below the rim, with a small neat white bow on the front right. The ribbon hugs the glass and follows its curve: it must NOT stick out past the left or right edge of the glass. Pure white ribbon only, no other colors, nothing else changes.",
+   "prompt": "Edit the attached image. Keep every pixel of the jar exactly the same: same size, same position, same canvas, same glass, same rope ladder, same wooden deck base with rope railing, same branch and leaves, same style. The glass stays CLEAR and SEE-THROUGH exactly like in the attached image: the inside of the jar is transparent (alpha), not white, not milky, not filled. Transparent background.\n\nAdd ONE thin plain WHITE satin ribbon wrapped snugly around the glass a little below the rim, with a small neat white bow on the front right. The ribbon hugs the glass and must NOT stick out past the left or right edge of the glass. Pure white ribbon only, nothing else changes.",
    "est_usd": 0.09
   },
   {
-   "id": "ch11_item",
+   "id": "ch12_closed",
+   "op": "edit",
+   "images": [
+    "art-gen/refs/style_jars.png"
+   ],
+   "size": "1024x1536",
+   "quality": "high",
+   "prompt": "The attached picture shows five jars from my mobile puzzle game. Paint a NEW sixth jar in EXACTLY the same whimsical picture-book gouache style (soft painted brush texture, warm storybook colors, clear see-through glass with soft blue-white edge highlights, NOT realistic, NOT 3D, NOT glossy plastic). Do not copy any of the five jars.\n\nTheme: Jungle Ruins, a lost stone temple hidden in a warm green jungle.\n\nThe jar is a 'temple jar': ONE tall clear glass jar, about 2.2 times taller than it is wide, standing upright, centered, front view, filling most of the picture height. The middle of the glass is clear, empty and see-through so things inside can be seen. Its base is a small stepped stone temple platform (three chunky sandy-grey carved stone steps with soft green moss and two tiny orange jungle flowers). One thin brown liana hangs down the RIGHT side of the glass with ONE big glossy monstera leaf near the bottom.\n\nThe jar is CLOSED with its lid on: the lid is a tiny carved stone temple shrine roof, stepped like a little pyramid, with a round golden sun disc on its top and a small tuft of moss. The lid sits snugly on the rim.\n\nOnly ONE jar. Fully transparent background, nothing inside the jar, no text, no ground shadow.",
+   "est_usd": 0.09
+  },
+  {
+   "id": "ch12_open",
+   "op": "edit",
+   "images": [
+    "@ch12_closed"
+   ],
+   "size": "1024x1536",
+   "quality": "high",
+   "prompt": "Edit the attached image. Keep every pixel of the jar exactly the same: same size, same position, same canvas, same glass, same stone temple base, same liana and leaf, same style. The glass stays CLEAR and SEE-THROUGH exactly like in the attached image: the inside of the jar is transparent (alpha), not white, not milky, not filled.\n\nRemove ONLY the tiny stone temple shrine lid (with its golden sun disc and moss). Where it was, show the jar's open top: the clear glass opening with a soft round glass rim, seen slightly from above, so the jar looks open and empty inside. Fully transparent background, no shadow, nothing else added.",
+   "est_usd": 0.09
+  },
+  {
+   "id": "ch12_lid",
+   "op": "edit",
+   "images": [
+    "@ch12_closed"
+   ],
+   "size": "1024x1536",
+   "quality": "high",
+   "prompt": "Edit the attached image. Keep ONLY the tiny stone temple shrine lid (stepped stone roof, golden sun disc, moss) exactly as it is: same size, same position on the same canvas, same colors, same style.\n\nRemove everything else: the glass jar, the liana and leaf, and the stone temple base. Fully transparent background, no shadow, nothing added. The bottom edge of the lid should be clean and flat, as if it was lifted straight off the jar.",
+   "est_usd": 0.09
+  },
+  {
+   "id": "ch12_cracked",
+   "op": "edit",
+   "images": [
+    "@ch12_open"
+   ],
+   "size": "1024x1536",
+   "quality": "high",
+   "prompt": "Edit the attached image. Keep every pixel of the jar exactly the same: same size, same position, same canvas, same glass, same stone temple base, same liana and leaf, same style. The glass stays CLEAR and SEE-THROUGH exactly like in the attached image: the inside of the jar is transparent (alpha), not white, not milky, not filled. Transparent background.\n\nAdd cartoon-style glass cracks, drawn like a children's picture book: a small V-shaped chip missing from the glass rim on the upper right, and from it three bold zig-zag cracks running down the upper-right third of the glass. The cracks are thick WHITE lines with a thin GREY outline, clearly visible. NOT dark or black.\n\nThe cracks are ONLY on the glass. Nothing else changes.",
+   "est_usd": 0.09
+  },
+  {
+   "id": "ch12_ribbon",
+   "op": "edit",
+   "images": [
+    "@ch12_open"
+   ],
+   "size": "1024x1536",
+   "quality": "high",
+   "prompt": "Edit the attached image. Keep every pixel of the jar exactly the same: same size, same position, same canvas, same glass, same stone temple base, same liana and leaf, same style. The glass stays CLEAR and SEE-THROUGH exactly like in the attached image: the inside of the jar is transparent (alpha), not white, not milky, not filled. Transparent background.\n\nAdd ONE thin plain WHITE satin ribbon wrapped snugly around the glass a little below the rim, with a small neat white bow on the front left. The ribbon hugs the glass and must NOT stick out past the left or right edge of the glass. Pure white ribbon only, nothing else changes.",
+   "est_usd": 0.09
+  },
+  {
+   "id": "ch12_item",
    "op": "edit",
    "images": [
     "art-gen/refs/style_chars.png"
    ],
    "size": "1024x1024",
    "quality": "high",
-   "prompt": "The attached picture shows helpers (top row) and the white items players sort (bottom row) from my mobile puzzle game. Paint ONE new item in the same whimsical picture-book gouache style (soft painted brush texture, warm storybook colors, NOT realistic, NOT 3D, NOT glossy plastic), matching the white bottom-row items exactly in style and shading.\n\nThe item: ONE chubby friendly ACORN, front view, round nut with a little textured cap and a short curly stem on top. No face.\n\nPaint it in PURE WHITE and soft light grey shading only (no other colors at all), so it can be recolored in the game. Centered, filling about 80% of the picture. Fully transparent background, no shadow, no text.",
+   "prompt": "The attached picture shows helpers (top row) and the white items players sort (bottom row) from my mobile puzzle game. Paint ONE new item in the same whimsical picture-book gouache style (soft painted brush texture, warm storybook colors, NOT realistic, NOT 3D, NOT glossy plastic), matching the white bottom-row items exactly in style and shading.\n\nThe item: ONE plump friendly MANGO fruit, a soft kidney-bean shape, with a short stem and ONE small leaf on top. No face.\n\nPaint it in PURE WHITE and soft light grey shading only (no other colors at all, the leaf is white too), so it can be recolored in the game. Centered, filling about 80% of the picture. Fully transparent background, no shadow, no text.",
    "est_usd": 0.09
   },
   {
-   "id": "ch11_helper",
+   "id": "ch12_helper",
    "op": "edit",
    "images": [
     "art-gen/refs/style_chars.png"
    ],
    "size": "1536x1024",
    "quality": "high",
-   "prompt": "The attached picture shows the helper characters (top row) from my mobile puzzle game. Paint a character sheet for a NEW helper in the same whimsical picture-book gouache style (soft painted brush texture, warm storybook colors, NOT realistic, NOT 3D, NOT glossy plastic), matching them exactly in style, cuteness and level of detail.\n\nThe character: a tiny round friendly baby KOALA with big fluffy grey ears, a big dark nose, rosy cheeks and shiny eyes, wearing a little green leaf-shaped explorer scarf.\n\nShow the SAME koala in 4 poses side by side, left to right, evenly spaced, all the same size, not touching:\nPose 1: leaping through the air, arms and legs stretched out.\nPose 2: landing, knees bent, a small puff of dust under its feet.\nPose 3: standing and holding up a small clear square glass patch with both hands.\nPose 4: cheering with both arms up, happy closed eyes.\n\nFully transparent background, no ground shadow, no text.",
+   "prompt": "The attached picture shows the helper characters (top row) from my mobile puzzle game. Paint a character sheet for a NEW helper in the same whimsical picture-book gouache style (soft painted brush texture, warm storybook colors, NOT realistic, NOT 3D, NOT glossy plastic), matching them exactly in style, cuteness and level of detail.\n\nThe character: a tiny friendly baby MONKEY with warm brown fur, a peachy face, big shiny eyes, round ears, a long curly tail and one small orange jungle flower tucked behind its ear.\n\nShow the SAME monkey in 4 poses side by side, left to right, evenly spaced, all the same size, not touching:\nPose 1: swinging/leaping through the air, arms and legs stretched out, tail curled.\nPose 2: landing, knees bent, a small puff of dust under its feet.\nPose 3: standing and holding up a small clear square glass patch with both hands.\nPose 4: cheering with both arms up, happy closed eyes.\n\nFully transparent background, no ground shadow, no text.",
    "est_usd": 0.09
   },
   {
-   "id": "ch11_bg",
+   "id": "ch12_bg",
    "op": "edit",
    "images": [
     "art-gen/refs/style_bg_rainy.png"
@@ -84,40 +117,40 @@
    "size": "1024x1536",
    "quality": "high",
    "background": "opaque",
-   "prompt": "The attached picture is a background from my mobile puzzle game. Paint a NEW background in the same whimsical picture-book gouache style (soft painted brush texture, warm storybook colors, NOT realistic, NOT 3D, NOT glossy plastic), matching its painting style, softness and color richness exactly, but with a completely different place.\n\nScene: Treetop Village on a bright sunny morning, high up in giant trees. On the left and right edges, huge thick tree trunks with cozy little wooden treehouses (round windows, cone roofs of bark shingles, tiny balconies), wooden platforms wrapped around the trunks and little rope ladders. Far behind, soft distant tree canopies in misty green-blue. At the top, a canopy of big leaves framing a soft warm sky with gentle sunbeams. A thin rope bridge crosses far in the background. At the bottom, a big wooden plank platform with leafy branches.\n\nKeep the whole middle of the picture calm and simple (soft misty sky and blurred distant leaves) so game jars can sit on top of it. No characters, no animals, no birds, no text. Full image, no transparent areas.",
+   "prompt": "The attached picture is a background from my mobile puzzle game. Paint a NEW background in the same whimsical picture-book gouache style (soft painted brush texture, warm storybook colors, NOT realistic, NOT 3D, NOT glossy plastic), matching its painting style, softness and color richness exactly, but with a completely different place.\n\nScene: Jungle Ruins on a warm golden afternoon. On the left and right edges, old mossy carved stone temple pillars and crumbling stepped stone walls, wrapped in hanging lianas, with huge monstera and banana leaves and a few orange and pink jungle flowers. Far behind, a soft misty stepped stone temple and a thin gentle waterfall in blue-green haze. At the top, big jungle leaves framing a warm hazy sky with soft sunbeams. At the bottom, mossy stone temple steps.\n\nKeep the whole middle of the picture calm and simple (soft misty haze and blurred distant jungle) so game jars can sit on top of it. No characters, no animals, no birds, no text. Full image, no transparent areas.",
    "est_usd": 0.09
   },
   {
-   "id": "ch11_shelf",
+   "id": "ch12_shelf",
    "op": "edit",
    "images": [
     "art-gen/refs/style_jars.png"
    ],
    "size": "1536x1024",
    "quality": "high",
-   "prompt": "The attached picture shows jars from my mobile puzzle game. Paint ONE long game shelf in the same whimsical picture-book gouache style (soft painted brush texture, warm storybook colors, NOT realistic, NOT 3D, NOT glossy plastic), matching it.\n\nThe shelf: a long thick tree branch, cut flat on top and made into a cozy wooden walkway: honey-colored planks on top held by little rope ties, a few small fresh green leaves sprouting from each end. Front view, centered, about 95% of the picture width and about 1/6 of its height. The middle of the shelf is plain and even so it can be stretched. The top face is flat and visible so jars can stand on it.\n\nFully transparent background, no shadow, no text.",
+   "prompt": "The attached picture shows jars from my mobile puzzle game. Paint ONE long game shelf in the same whimsical picture-book gouache style (soft painted brush texture, warm storybook colors, NOT realistic, NOT 3D, NOT glossy plastic), matching it.\n\nThe shelf: a long carved sandy-grey stone slab from an old jungle temple, with a simple carved zig-zag pattern along its front edge, soft green moss on top at both ends and a small orange jungle flower at each end. Front view, centered, about 95% of the picture width and about 1/6 of its height. The middle of the shelf is plain and even so it can be stretched. The top face is flat and visible so jars can stand on it.\n\nFully transparent background, no shadow, no text.",
    "est_usd": 0.09
   },
   {
-   "id": "ch11_ui",
+   "id": "ch12_ui",
    "op": "edit",
    "images": [
     "art-gen/refs/style_ui.png"
    ],
    "size": "1536x1024",
    "quality": "high",
-   "prompt": "The attached picture is the UI kit from one chapter of my mobile puzzle game: a big panel at the top, a wide button in the middle, a round button at bottom-left and a pill bar at bottom-right. Paint a NEW UI kit with EXACTLY the same 4 pieces in the same layout, positions and sizes, in the same whimsical picture-book gouache style (soft painted brush texture, warm storybook colors, NOT realistic, NOT 3D, NOT glossy plastic), matching its painted texture.\n\nTheme: Treetop Village. Panel: a warm honey-colored wooden board with soft wood grain, a frame of thin rope around its edge, a few small green leaves and one tiny acorn at each corner. Wide button: a chunky glossy leaf-green painted button with a soft highlight. Round button: a round wood-slice (tree ring) frame with a dark forest-green middle. Pill bar: a long rounded bar with the same wood-slice frame and dark forest-green middle.\n\nThe middles must be plain and even, with NO text, NO icons, NO symbols. Fully transparent background around the pieces, no shadow.",
+   "prompt": "The attached picture is the UI kit from one chapter of my mobile puzzle game: a big panel at the top, a wide button in the middle, a round button at bottom-left and a pill bar at bottom-right. Paint a NEW UI kit with EXACTLY the same 4 pieces in the same layout, positions and sizes, in the same whimsical picture-book gouache style (soft painted brush texture, warm storybook colors, NOT realistic, NOT 3D, NOT glossy plastic), matching its painted texture.\n\nTheme: Jungle Ruins. Panel: a smooth sandy-grey carved stone tablet with a thin carved zig-zag border, soft green moss and a small orange jungle flower at each corner. Wide button: a chunky glossy sunny mango-orange painted button with a soft highlight. Round button: a carved sandy stone ring frame with a deep jungle-teal middle. Pill bar: a long rounded bar with the same carved stone frame and deep jungle-teal middle.\n\nThe middles must be plain and even, with NO text, NO icons, NO symbols. Fully transparent background around the pieces, no shadow.",
    "est_usd": 0.09
   },
   {
-   "id": "ch11_parts",
+   "id": "ch12_parts",
    "op": "edit",
    "images": [
     "art-gen/refs/style_chars.png"
    ],
    "size": "1536x1024",
    "quality": "high",
-   "prompt": "Paint a sprite sheet in the same whimsical picture-book gouache style (soft painted brush texture, warm storybook colors, NOT realistic, NOT 3D, NOT glossy plastic), matching the attached picture's style, with 3 separate small objects side by side, evenly spaced, not touching:\n1. ONE single falling green leaf, slightly curled.\n2. ONE small wooden rope swing (a plank seat hanging from two ropes), front view.\n3. ONE small round woven acorn-cap basket hanging from a short rope, like a tiny zip-line basket.\nFully transparent background, no shadow, no text.",
+   "prompt": "Paint a sprite sheet in the same whimsical picture-book gouache style (soft painted brush texture, warm storybook colors, NOT realistic, NOT 3D, NOT glossy plastic), matching the attached picture's style, with 3 separate small objects side by side, evenly spaced, not touching:\n1. ONE small cute toucan flying, side view, wings open, big orange beak.\n2. ONE tiny turquoise dragonfly, top view, wings open.\n3. ONE swinging liana vine segment, a short hanging brown vine with a single orange jungle flower at its end.\nFully transparent background, no shadow, no text.",
    "est_usd": 0.09
   }
  ]
