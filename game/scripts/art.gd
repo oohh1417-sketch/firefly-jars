@@ -370,6 +370,12 @@ static func fly_extra(ci: CanvasItem, pos: Vector2, r: float, col: Color, now: f
 			ci.draw_colored_polygon(_spark(sp, r * 0.3 * tw, r * 0.06 * tw), Color(1, 1, 0.9, 0.85 * a * tw))
 		"royal":
 			var b := pos.y - r * 0.6
+			var ct := painted_icon("crown")
+			if ct != null:   # Hatem's painted crown, sitting on the firefly's head
+				var cw2 := r * 1.0
+				var chh := cw2 * float(ct.get_height()) / float(ct.get_width())
+				ci.draw_texture_rect(ct, Rect2(pos.x - cw2 * 0.5, b - chh + r * 0.12, cw2, chh), false, Color(1, 1, 1, a))
+				return
 			var cw := r * 0.42
 			var pts := PackedVector2Array([Vector2(pos.x - cw, b), Vector2(pos.x - cw, b - r * 0.3), Vector2(pos.x - cw * 0.5, b - r * 0.12),
 				Vector2(pos.x, b - r * 0.42), Vector2(pos.x + cw * 0.5, b - r * 0.12), Vector2(pos.x + cw, b - r * 0.3), Vector2(pos.x + cw, b)])
@@ -390,7 +396,7 @@ static func _spark(c: Vector2, ro: float, ri: float) -> PackedVector2Array:
 ## Simple line icons for the buttons, so no emoji font is needed on the phone.
 ## Hatem's painted icons (res://art/ui/<name>.png, square): used instead of the drawn ones when present.
 ## The picture keeps its painted colours; only the icon colour's transparency is used.
-const PAINTED_ICONS := ["bulb", "coin", "heart", "trophy", "gear", "gift", "flame", "skins", "noads", "adplay"]
+const PAINTED_ICONS := ["bulb", "coin", "heart", "trophy", "gear", "gift", "flame", "skins", "noads", "adplay", "home", "restart", "crown"]
 static var _icon_tex := {}
 
 static func painted_icon(name: String) -> Texture2D:

@@ -26,6 +26,21 @@ var _bg: Control
 var _live := {}    # chapter -> its moving-parts layer
 var _alpha := {}   # chapter -> how visible its moving parts are now (0..1)
 const LIVE_FADE := 1.6   # per second
+var _stone_tex := {}   # Hatem's painted level stones (kept here so they stay loaded)
+
+func _pic(name: String) -> Texture2D:
+	if not _stone_tex.has(name):
+		var path := "res://art/map/%s.png" % name
+		_stone_tex[name] = load(path) if ResourceLoader.exists(path) else null
+	return _stone_tex[name]
+
+## Draw a painted stone of radius rr; false when the picture is missing.
+func _stone_pic(name: String, p: Vector2, rr: float) -> bool:
+	var tx := _pic(name)
+	if tx == null:
+		return false
+	draw_texture_rect(tx, Rect2(p - Vector2(rr, rr), Vector2(rr, rr) * 2.0), false)
+	return true
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_STOP
@@ -358,27 +373,41 @@ func _draw() -> void:
 		var num_col: Color
 		if lv < cur:
 			Art.glow(self, p, r * 2.4, Color(T.glow), 0.3)
-			draw_circle(p, r, Color("#ff6b4a") if ext else (Color("#ff8fc8") if hard else Color("#ffb830")))
-			draw_circle(p - Vector2(r, r) * 0.12, r * 0.82, Color("#ffb39c") if ext else (Color("#ffc8e4") if hard else Color("#ffd36a")))
-			draw_circle(p - Vector2(r, r) * 0.25, r * 0.45, Color(1, 0.97, 0.8, 0.6))
+			if not _stone_pic("stone_done", p, r * 1.08):
+				draw_circle(p, r, Color("#ff6b4a") if ext else (Color("#ff8fc8") if hard else Color("#ffb830")))
+				draw_circle(p - Vector2(r, r) * 0.12, r * 0.82, Color("#ffb39c") if ext else (Color("#ffc8e4") if hard else Color("#ffd36a")))
+				draw_circle(p - Vector2(r, r) * 0.25, r * 0.45, Color(1, 0.97, 0.8, 0.6))
 			num_col = Color("#3a2205")
 		elif lv == cur:
 			var pu := 0.5 + 0.5 * sin(t * 3.0)
 			Art.glow(self, p, r * (3.0 + pu), Color("#ffd93b"), 0.55)
 			draw_arc(p, r * (1.25 + 0.15 * pu), 0, TAU, 48, Color(1, 0.94, 0.7, 0.35 + 0.4 * pu), 3.0 * k_scale, true)
-			draw_circle(p, r * 1.12, Color("#ff3b2e") if ext else (Color("#ff5ca8") if hard else Color("#ffd93b")))
-			draw_circle(p - Vector2(r, r) * 0.15, r * 0.85, Color("#ff8a70") if ext else (Color("#ff9fcf") if hard else Color("#ffec8a")))
-			draw_circle(p - Vector2(r, r) * 0.3, r * 0.42, Color(1, 1, 1, 0.75))
-			num_col = Color("#3a2205")
+			if _stone_pic("stone_current", p, r * 1.2):
+				num_col = Color("#fffaf0")
+			else:
+				draw_circle(p, r * 1.12, Color("#ff3b2e") if ext else (Color("#ff5ca8") if hard else Color("#ffd93b")))
+				draw_circle(p - Vector2(r, r) * 0.15, r * 0.85, Color("#ff8a70") if ext else (Color("#ff9fcf") if hard else Color("#ffec8a")))
+				draw_circle(p - Vector2(r, r) * 0.3, r * 0.42, Color(1, 1, 1, 0.75))
+				num_col = Color("#3a2205")
 		else:
 			if ext:
 				Art.glow(self, p, r * 1.8, Color("#ff3b2e"), 0.22 + 0.08 * sin(t * 2.0 + lv))
-			draw_circle(p, r, Color(T.get("stone", "#101633e0")))
-			draw_arc(p, r, 0, TAU, 40, Color(1, 0.35, 0.24, 0.7) if ext else (Color(1, 0.47, 0.75, 0.55) if hard else Color(0.78, 0.84, 1, 0.25)), (2.5 if ext else 2.0) * k_scale, true)
-			num_col = Color(0.78, 0.82, 0.94, 0.6)
+			# open (playable, not won yet) is the wooden token; locked is the grey pebble
+			var open_lv := lv <= Save.TEST_ALL_LEVELS
+			if _stone_pic("stone_open" if open_lv else "stone_locked", p, r * 1.05):
+				num_col = Color("#fff3da") if open_lv else Color(0.22, 0.27, 0.36, 0.85)
+			else:
+				draw_circle(p, r, Color(T.get("stone", "#101633e0")))
+				draw_arc(p, r, 0, TAU, 40, Color(1, 0.35, 0.24, 0.7) if ext else (Color(1, 0.47, 0.75, 0.55) if hard else Color(0.78, 0.84, 1, 0.25)), (2.5 if ext else 2.0) * k_scale, true)
+				num_col = Color(0.78, 0.82, 0.94, 0.6)
 		var fs := int(r * (0.72 if lv >= 100 else 0.85))
 		draw_string(NUM_FONT, Vector2(p.x - r * 1.5, p.y + fs * 0.36), str(lv), HORIZONTAL_ALIGNMENT_CENTER, r * 3.0, fs, num_col)
-		if ext:   # a small gold crown marks each Extreme level (the chapter's last)
+		var crown_tex := Art.painted_icon("crown")
+		if ext and crown_tex != null:   # Hatem's painted crown marks each Extreme level (the chapter's last)
+			var cw := r * 1.25
+			var ch := cw * float(crown_tex.get_height()) / float(crown_tex.get_width())
+			draw_texture_rect(crown_tex, Rect2(p.x - cw * 0.5, p.y - r * 0.82 - ch, cw, ch), false)
+		elif ext:   # a small gold crown marks each Extreme level (the chapter's last)
 			var w := r * 0.8
 			var h := w * 0.62
 			var cy := p.y - r * 1.05
