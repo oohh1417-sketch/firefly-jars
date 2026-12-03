@@ -300,6 +300,9 @@ const DATA := {
 		"Your helpers brought a jar!": "أحضر لك المساعدان جرة!",
 		"Replay: free, no prizes": "إعادة لعب: مجانًا، بلا جوائز",
 		"Try again": "أعد المحاولة",
+		"New best!": "رقم قياسي جديد!",
+		"No hints or undos: 3 stars": "بلا تلميحات أو تراجع: 3 نجوم",
+		"More levels coming soon": "المزيد من المستويات قريبًا",
 	},
 	"es": {
 		"Undo": "Deshacer",
@@ -596,6 +599,9 @@ const DATA := {
 		"Your helpers brought a jar!": "¡Tus ayudantes trajeron un frasco!",
 		"Replay: free, no prizes": "Repetición: gratis, sin premios",
 		"Try again": "Reintentar",
+		"New best!": "¡Nuevo récord!",
+		"No hints or undos: 3 stars": "Sin pistas ni deshacer: 3 estrellas",
+		"More levels coming soon": "Más niveles muy pronto",
 	},
 	"pt": {
 		"Undo": "Desfazer",
@@ -892,6 +898,9 @@ const DATA := {
 		"Your helpers brought a jar!": "Seus ajudantes trouxeram um pote!",
 		"Replay: free, no prizes": "Repetição: grátis, sem prêmios",
 		"Try again": "Tentar de novo",
+		"New best!": "Novo recorde!",
+		"No hints or undos: 3 stars": "Sem dicas nem desfazer: 3 estrelas",
+		"More levels coming soon": "Mais níveis em breve",
 	},
 	"fr": {
 		"Undo": "Annuler",
@@ -1188,6 +1197,9 @@ const DATA := {
 		"Your helpers brought a jar!": "Tes petits aides t'ont apporté un bocal !",
 		"Replay: free, no prizes": "Rejouer : gratuit, sans prix",
 		"Try again": "Réessayer",
+		"New best!": "Nouveau record !",
+		"No hints or undos: 3 stars": "Sans indice ni annulation : 3 étoiles",
+		"More levels coming soon": "D'autres niveaux arrivent bientôt",
 	},
 	"de": {
 		"Undo": "Zurück",
@@ -1484,6 +1496,9 @@ const DATA := {
 		"Your helpers brought a jar!": "Deine Helfer haben ein Glas gebracht!",
 		"Replay: free, no prizes": "Wiederholung: gratis, ohne Preise",
 		"Try again": "Nochmal",
+		"New best!": "Neuer Rekord!",
+		"No hints or undos: 3 stars": "Ohne Tipps und Zurück: 3 Sterne",
+		"More levels coming soon": "Mehr Level kommen bald",
 	},
 	"tr": {
 		"Undo": "Geri al",
@@ -1780,6 +1795,9 @@ const DATA := {
 		"Your helpers brought a jar!": "Yardımcıların bir kavanoz getirdi!",
 		"Replay: free, no prizes": "Tekrar: ücretsiz, ödül yok",
 		"Try again": "Tekrar dene",
+		"New best!": "Yeni rekor!",
+		"No hints or undos: 3 stars": "İpucu ve geri alma yok: 3 yıldız",
+		"More levels coming soon": "Yakında yeni bölümler",
 	},
 	"ru": {
 		"Undo": "Отмена",
@@ -2076,6 +2094,9 @@ const DATA := {
 		"Your helpers brought a jar!": "Помощники принесли банку!",
 		"Replay: free, no prizes": "Повтор: бесплатно, без наград",
 		"Try again": "Ещё раз",
+		"New best!": "Новый рекорд!",
+		"No hints or undos: 3 stars": "Без подсказок и отмен: 3 звезды",
+		"More levels coming soon": "Скоро новые уровни",
 	},
 	"ja": {
 		"Undo": "戻す",
@@ -2372,6 +2393,9 @@ const DATA := {
 		"Your helpers brought a jar!": "お手伝いがびんを運んできた！",
 		"Replay: free, no prizes": "再プレイ：無料、ごほうびなし",
 		"Try again": "再挑戦",
+		"New best!": "新記録！",
+		"No hints or undos: 3 stars": "ヒントも戻すもなし：星3つ",
+		"More levels coming soon": "新しいレベルはもうすぐ",
 	},
 	"ko": {
 		"Undo": "되돌리기",
@@ -2668,6 +2692,9 @@ const DATA := {
 		"Your helpers brought a jar!": "도우미들이 병을 가져왔어요!",
 		"Replay: free, no prizes": "다시 하기: 무료, 보상 없음",
 		"Try again": "다시 하기",
+		"New best!": "새 기록!",
+		"No hints or undos: 3 stars": "힌트와 되돌리기 없이: 별 3개",
+		"More levels coming soon": "새 레벨이 금방 나와요",
 	},
 	"zh": {
 		"Undo": "撤销",
@@ -2964,5 +2991,8 @@ const DATA := {
 		"Your helpers brought a jar!": "小帮手送来了一个罐子！",
 		"Replay: free, no prizes": "重玩：免费，没有奖励",
 		"Try again": "再试一次",
+		"New best!": "进步了！",
+		"No hints or undos: 3 stars": "不用提示和撤销：3颗星",
+		"More levels coming soon": "更多关卡正在准备中",
 	},
 }
