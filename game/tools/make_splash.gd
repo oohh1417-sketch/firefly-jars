@@ -21,6 +21,9 @@ func _ready() -> void:
 	loading.queue_redraw()
 	for i in 3:
 		await RenderingServer.frame_post_draw
+	loading.queue_redraw()   # once more, now that the painted pictures are on the graphics card
+	for i in 3:
+		await RenderingServer.frame_post_draw
 	var img := get_viewport().get_texture().get_image()
 	img.convert(Image.FORMAT_RGB8)
 	img.save_png(ProjectSettings.globalize_path("res://splash.png"))

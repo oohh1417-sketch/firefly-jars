@@ -66,7 +66,9 @@ func _painted_bg(W: float, H: float, ground: float) -> bool:
 	draw_texture_rect(t, Rect2(o, Vector2(887, 1774) * s), false)
 	var bottom := o.y + 1774.0 * s
 	if bottom < H:   # the grass at the very bottom continues under the menu card
-		draw_texture_rect_region(t, Rect2(o.x, bottom - 1.0, 887.0 * s, H - bottom + 1.0), Rect2(0, 1764, 887, 10))
+		var gc := Color8(79, 73, 95)   # the dark grass at the picture's foot, fading darker down the screen
+		draw_polygon(PackedVector2Array([Vector2(0, bottom - 1.0), Vector2(W, bottom - 1.0), Vector2(W, H), Vector2(0, H)]), PackedColorArray([gc, gc, Color8(22, 18, 44), Color8(22, 18, 44)]))
+		draw_polygon(PackedVector2Array([Vector2(0, bottom - 60.0 * s), Vector2(W, bottom - 60.0 * s), Vector2(W, bottom), Vector2(0, bottom)]), PackedColorArray([Color(gc, 0.0), Color(gc, 0.0), gc, gc]))
 	return true
 
 ## The painted jar (jar.png, 480 x 663): it fills the jar's body, its foot on the ground.

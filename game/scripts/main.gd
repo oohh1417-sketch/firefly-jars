@@ -1053,8 +1053,8 @@ func _needs_life(lv: int) -> bool:
 ## The round glowing buttons on the right of the menu: No ads, and Daily rewards.
 ## The Skins button shows the painted home-screen jar with its gold lid on, and a twinkle (Hatem, 2026-12-03).
 func _skins_jar_icon(ci: CanvasItem, c: Vector2, r: float) -> void:
-	var jt: Texture2D = load("res://art/home/jar.png")
-	var lt: Texture2D = load("res://art/home/lid.png")
+	var jt: Texture2D = RegionsMore.tex("res://art/home/jar.png")
+	var lt: Texture2D = RegionsMore.tex("res://art/home/lid.png")
 	var jh := r * 1.18
 	var jw := jh * 480.0 / 663.0
 	var jr := Rect2(c.x - jw * 0.5, c.y - jh * 0.42, jw, jh)
