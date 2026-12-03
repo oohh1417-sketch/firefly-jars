@@ -15,7 +15,7 @@ func _ready() -> void:
 	rng.seed = 5
 	for i in 90:
 		_stars.append([rng.randf(), rng.randf() * 0.7, rng.randf() * TAU, 1.0 + rng.randf() * 2.0])
-	for i in 9:
+	for i in 10:
 		_in_jar.append({"c": i % 7, "a": rng.randf() * TAU, "b": rng.randf() * TAU, "sp": 0.5 + rng.randf() * 0.6, "flap": rng.randf() * 6.0})
 	for i in 12:
 		_out.append({"c": (i * 3) % 7, "t": float(i) / 12.0, "seed": rng.randf() * 20.0, "flap": rng.randf() * 6.0})
@@ -27,6 +27,9 @@ func _process(delta: float) -> void:
 ## Jar World: the menu shows every world (a bubble for each, mixed things in the jar), not just one.
 const ORBS := [Vector2(0.13, 0.2), Vector2(0.88, 0.47), Vector2(0.23, 0.31), Vector2(0.75, 0.56), Vector2(0.2, 0.45), Vector2(0.27, 0.56),
 	Vector2(0.75, 0.22), Vector2(0.92, 0.6), Vector2(0.08, 0.59), Vector2(0.66, 0.15)]
+
+## The things in the jar and floating out of it: one from each painted chapter (1 to 10) only (Hatem, 2026-12-03).
+const MENU_MIX := ["fish", "chest", "beachball", "flower", "carrot", "teacup", "gem", "gear", "umbrella", "balloon"]
 
 func _draw() -> void:
 	var W := size.x
@@ -52,7 +55,7 @@ func _draw_jar(W: float, T: float) -> void:
 		var f: Dictionary = _in_jar[k]
 		var p := Vector2(J.get_center().x + sin(T * f.sp + f.a) * J.size.x * 0.3, J.position.y + J.size.y * 0.6 + sin(T * f.sp * 1.4 + f.b) * J.size.y * 0.26)
 		f.flap += 0.25
-		Regions.mix_fly(self, Regions.MIX[k % Regions.MIX.size()], p, R, Art.COLORS[f.c], f.flap, true, f.a * 10.0, T)
+		Regions.mix_fly(self, MENU_MIX[k % MENU_MIX.size()], p, R, Art.COLORS[f.c], f.flap, true, f.a * 10.0, T)
 	_hero_front(J, T)
 	for k in _out.size():
 		var f: Dictionary = _out[k]
@@ -61,7 +64,7 @@ func _draw_jar(W: float, T: float) -> void:
 		var y: float = J.position.y + J.size.y * 0.08 - e * (J.position.y + J.size.y * 0.1 + 40.0) + cos(T * 1.3 + f.seed) * 5.0
 		var alpha: float = min(1.0, min(e * 6.0, (1.0 - e) * 4.0))
 		f.flap += 0.3
-		Regions.mix_fly(self, Regions.MIX[k % Regions.MIX.size()], Vector2(x, y), R * (0.55 + 0.45 * (1.0 - e)), Color(Art.COLORS[f.c], alpha), f.flap, true, f.seed * 7.0, _now)
+		Regions.mix_fly(self, MENU_MIX[k % MENU_MIX.size()], Vector2(x, y), R * (0.55 + 0.45 * (1.0 - e)), Color(Art.COLORS[f.c], alpha), f.flap, true, f.seed * 7.0, _now)
 
 func modulate_fly(p: Vector2, r: float, c: Color, flap: float, phase: float, alpha: float) -> void:
 	# fade a firefly in and out by fading its color
