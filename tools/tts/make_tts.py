@@ -5,7 +5,7 @@ os.makedirs("tools/tts/out", exist_ok=True)
 key = os.environ["OPENAI_API_KEY"]
 for v in cfg["voices"]:
     for k, text in cfg["lines"].items():
-        path = f"tools/tts/out/{v}_{k}.wav"
+        path = f"tools/tts/out/{cfg.get('tag', '')}{v}_{k}.wav"
         if os.path.exists(path):
             continue
         body = json.dumps({"model": "gpt-4o-mini-tts", "voice": v, "input": text, "instructions": cfg["instructions"], "response_format": "wav"}).encode()
