@@ -550,11 +550,11 @@ func _draw() -> void:
 			var r := _jar_rect(i)
 			var closed: bool = corks.has(i) and not jars[i].is_empty() and _now - float(corks[i]) >= Art.CAP_TOTAL + 0.22
 			var lid_late: bool = corks.has(i) and not jars[i].is_empty() and RegionsMore.lid_only()
+			RegionsMore.img_deco(self, r, closed)
 			if lid_late:
 				if state.only[i] >= 0:
 					RegionsMore.img_ribbon(self, r, COLORS[state.only[i]])   # the ribbon stays on the neck, under the lid
-				_draw_cap(r, _now - float(corks[i]))   # the lid is solid: in front of the things, behind the jar's decorations
-			RegionsMore.img_deco(self, r, closed)
+				_draw_cap(r, _now - float(corks[i]))   # the lid is solid and on top of everything: the glass rim lines in the decorations must not show over it (Hatem)
 			if state.only[i] >= 0 and not lid_late:
 				RegionsMore.img_ribbon(self, r, COLORS[state.only[i]])
 	var xi := extra_index()
