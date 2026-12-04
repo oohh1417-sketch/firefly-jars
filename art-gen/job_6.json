@@ -1,1 +1,61 @@
-{"model": ["gpt-image-2.5-sunburst"], "budget_usd": 0.1, "steps": []}
+{
+ "model": [
+  "gpt-image-2.5-sunburst"
+ ],
+ "budget_usd": 0.6,
+ "price": {
+  "text_in": 5,
+  "image_in": 10,
+  "image_out": 40
+ },
+ "steps": [
+  {
+   "id": "ch11_open_r2",
+   "op": "edit",
+   "images": [
+    "@ch11_closed_r"
+   ],
+   "size": "1024x1536",
+   "quality": "high",
+   "prompt": "Edit the attached image. Keep every pixel of the jar exactly the same: same size, same position, same canvas, same glass, same rope ladder, same wooden deck base with rope railing, same branch and leaves, same style.\n\nRemove ONLY the tiny treehouse hut lid (roof, door, window, flag pole). Where it was, show the jar's open top: the clear glass opening with a soft round glass rim, seen slightly from above, so the jar looks open and empty inside. The top of the rope ladder now hooks over the glass rim. The glass stays CLEAR and SEE-THROUGH exactly like in the attached image: the inside of the jar is transparent (alpha), not white, not milky, not filled. Fully transparent background, no shadow, nothing else added.\n\nVery important: do NOT move, resize, stretch or redraw the jar. The jar, its base and its decorations stay pixel for pixel in exactly the same place and size on the same canvas as in the attached image.",
+   "est_usd": 0.09,
+   "input_fidelity": "high"
+  },
+  {
+   "id": "ch11_open_r3",
+   "op": "edit",
+   "images": [
+    "@ch11_closed_r"
+   ],
+   "size": "1024x1536",
+   "quality": "high",
+   "prompt": "Edit the attached image. Keep every pixel of the jar exactly the same: same size, same position, same canvas, same glass, same rope ladder, same wooden deck base with rope railing, same branch and leaves, same style.\n\nRemove ONLY the tiny treehouse hut lid (roof, door, window, flag pole). Where it was, show the jar's open top: the clear glass opening with a soft round glass rim, seen slightly from above, so the jar looks open and empty inside. The top of the rope ladder now hooks over the glass rim. The glass stays CLEAR and SEE-THROUGH exactly like in the attached image: the inside of the jar is transparent (alpha), not white, not milky, not filled. Fully transparent background, no shadow, nothing else added.\n\nVery important: do NOT move, resize, stretch or redraw the jar. The jar, its base and its decorations stay pixel for pixel in exactly the same place and size on the same canvas as in the attached image.",
+   "est_usd": 0.09,
+   "input_fidelity": "high"
+  },
+  {
+   "id": "ch11_cracked_r4",
+   "op": "edit",
+   "images": [
+    "@ch11_open_r2"
+   ],
+   "size": "1024x1536",
+   "quality": "high",
+   "prompt": "Edit the attached image. Keep every pixel of the jar exactly the same: same size, same position, same canvas, same glass, same rope ladder, same wooden deck base with rope railing, same branch and leaves, same style. Transparent background.\n\nAdd cartoon-style glass cracks, drawn like a children's picture book: a small V-shaped chip missing from the glass rim on the upper right, and from it three bold zig-zag cracks running down the upper-right third of the glass. The cracks are WHITE lines with a thin GREY outline, clearly visible. NOT dark or black cracks.\n\nThe cracks are ONLY on the glass. Do not draw on the ladder, deck, railing or branch. Nothing else changes. The glass stays CLEAR and SEE-THROUGH exactly like in the attached image: the inside of the jar is transparent (alpha), not white, not milky, not filled.\n\nVery important: do NOT move, resize, stretch or redraw the jar. The jar, its base and its decorations stay pixel for pixel in exactly the same place and size on the same canvas as in the attached image. The jar must stay exactly the same size; only thin crack lines are added.",
+   "est_usd": 0.09,
+   "input_fidelity": "high"
+  },
+  {
+   "id": "ch11_cracked_r5",
+   "op": "edit",
+   "images": [
+    "@ch11_open_r3"
+   ],
+   "size": "1024x1536",
+   "quality": "high",
+   "prompt": "Edit the attached image. Keep every pixel of the jar exactly the same: same size, same position, same canvas, same glass, same rope ladder, same wooden deck base with rope railing, same branch and leaves, same style. Transparent background.\n\nAdd cartoon-style glass cracks, drawn like a children's picture book: a small V-shaped chip missing from the glass rim on the upper right, and from it three bold zig-zag cracks running down the upper-right third of the glass. The cracks are WHITE lines with a thin GREY outline, clearly visible. NOT dark or black cracks.\n\nThe cracks are ONLY on the glass. Do not draw on the ladder, deck, railing or branch. Nothing else changes. The glass stays CLEAR and SEE-THROUGH exactly like in the attached image: the inside of the jar is transparent (alpha), not white, not milky, not filled.\n\nVery important: do NOT move, resize, stretch or redraw the jar. The jar, its base and its decorations stay pixel for pixel in exactly the same place and size on the same canvas as in the attached image. The jar must stay exactly the same size; only thin crack lines are added.",
+   "est_usd": 0.09,
+   "input_fidelity": "high"
+  }
+ ]
+}

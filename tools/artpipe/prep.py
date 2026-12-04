@@ -13,12 +13,15 @@ ch, world = sys.argv[1], sys.argv[2]
 OUT = GAME + world + '/'
 import os; os.makedirs(OUT, exist_ok=True)
 
+SUF = os.environ.get('SUFFIX', '')   # '_r': the 2026-12-04 redo pieces (chNN_open_r.png ...)
 def load(n):
-    return np.array(Image.open(SRC + ch + '_' + n + '.png').convert('RGBA')).astype(np.float32)
+    return np.array(Image.open(SRC + ch + '_' + n + SUF + '.png').convert('RGBA')).astype(np.float32)
 
-def interior(A):
+def interior(A, close=0):
     a = A[:, :, 3]
     low = a < 60
+    if close:   # seal small gaps in the glass outline (e.g. where a rope ladder hooks over the rim)
+        low = ~nd.binary_closing(~low, iterations=close)
     lab, n = nd.label(low)
     border = set(np.unique(np.concatenate([lab[0], lab[-1], lab[:, 0], lab[:, -1]])))
     sizes = nd.sum(low, lab, range(1, n + 1))
@@ -72,6 +75,10 @@ def register(Mv, Fx, rows, s0=1.0, dx0=0.0, dy0=0.0, srange=0.12, trange=60):
 O = load('open')
 H, W = O.shape[:2]
 inner = interior(O)
+for cl in (4, 8, 14):   # the glass is far wider than the hole found: the inside leaked out through a gap
+    if inner.any(axis=0).sum() > 0.25 * (np.ptp(np.where(O[:, :, 3].max(0) > 100)[0]) + 1):
+        break
+    inner = interior(O, cl)
 ys, xs = np.where(inner)
 iy0, iy1 = ys.min(), ys.max()
 ix0, ix1 = xs.min(), xs.max()
@@ -205,6 +212,7 @@ lid_cx = ((lxs.min() + lxs.max()) / 2 - cx) / unit
 
 floor = (bot - iy1) / unit + 0.04
 ceil = (iy0 - top) / unit + 0.12
+ceil = max(ceil, y_lb + 0.12)   # the top thing sits clearly below the landed lid (Hatem)
 tfrac = min(0.45, max(((iy0 - top) + 30) / (bot - top), (ry.max() - top + 12) / (bot - top), (ROWS / sc + 10) / (bot - top)))
 bfrac = min(0.45, ((bot - iy1) + 30) / (bot - top))
 P = {"top": round(tfrac, 3), "bot": round(bfrac, 3), "rim": False, "lid_w": round(lid_w, 4), "seat": round(seat, 4), "closed": ROWS,
