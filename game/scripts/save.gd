@@ -104,6 +104,15 @@ func shown_level() -> int:
 func all_done() -> bool:
 	return level > LAST_LEVEL
 
+## True when an older level can be played again from the map as a free replay: any level before the
+## player's progress, any level already won (it has stars), and every level while the TestFlight unlock is on.
+## Levels won during the TestFlight all-levels unlock (build 233) are past the player's progress, and must
+## stay replayable after the unlock is turned off (Hatem's sister, 2026-12-04).
+func can_replay(lv: int) -> bool:
+	if lv < 1 or lv > LAST_LEVEL or lv == level:
+		return false
+	return lv < level or lv <= TEST_ALL_LEVELS or stars_of(lv) > 0
+
 ## Best stars won on a level (0 = none yet).
 func stars_of(lv: int) -> int:
 	return int(stars.get(str(lv), 0))
