@@ -205,6 +205,14 @@ lid_w_src = lxs.max() + 1 - lxs.min()
 lid_bottom_src = lys.max() - 600          # in the open frame
 lid = lid.resize((240, int(round(lid.height * 240 / lid.width))), Image.LANCZOS)
 lid.save(OUT + 'lid.png')
+# the decoration layer is drawn in front of the things inside, and so in front of a locked jar's lid too:
+# leave out whatever the lid covers (as on the closed jar, where the lid hides the rim and the glass under it)
+under = nd.binary_erosion(Lw[600:, :, 3] > 40, iterations=2)
+Om = O.copy(); Om[..., 3] = np.where(under, 0, 255)
+keep = np.array(crop(Om))[:, :, 3] > 128
+d[~keep, 3] = 0
+Image.fromarray(d.astype(np.uint8)).save(OUT + 'jar_deco.png')
+print('deco pixels under the lid removed', int((~keep & (np.array(Image.open(OUT + 'jar_deco.png'))[..., 3] >= 0)).sum()))
 lid_w = lid_w_src / unit
 y_lb = (lid_bottom_src - top) / unit       # per jar width, below the art's top row
 seat = (y_lb - 0.1) / lid_w
