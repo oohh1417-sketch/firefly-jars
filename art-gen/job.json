@@ -1,11 +1,9 @@
 {
  "model": [
   "gpt-image-2.5-sunburst",
-  "gpt-image-2",
-  "gpt-image-1.5",
-  "gpt-image-1"
+  "gpt-image-2"
  ],
- "budget_usd": 0.45,
+ "budget_usd": 0.25,
  "price": {
   "text_in": 5,
   "image_in": 10,
@@ -13,52 +11,30 @@
  },
  "steps": [
   {
-   "id": "rs_a_dune_jar",
+   "id": "rs_banner_a",
    "op": "edit",
    "images": [
+    "art-gen/refs/rs_fox.png",
     "art-gen/refs/style_bg_grove.png"
    ],
-   "size": "1024x1024",
+   "size": "1536x1024",
    "quality": "high",
    "background": "opaque",
-   "prompt": "This is the PROFILE PICTURE / LOGO for my small indie game studio called \"Red Sands Studios\" (I am from Saudi Arabia). Paint it in EXACTLY the same whimsical picture-book gouache style as the attached painting from my game (soft painted brush texture, warm storybook colors, gentle glow, NOT realistic, NOT 3D, NOT glossy, NOT photo). Square image. It will be shown as a SMALL CIRCLE on TikTok, so: one big clear simple subject, bold readable shapes, strong contrast, and keep everything important inside the CENTER CIRCLE (nothing important near the corners). No border, no frame. Scene: rolling RED-ORANGE Saudi desert sand dunes (deep warm red sand like the Red Sands near Riyadh) with soft wind ripples, under a big warm glowing golden sunset sun and a peach-pink sky. On the top of the front dune sits ONE small cute glass jar glowing softly with tiny fireflies inside, casting a warm light on the red sand. A few tiny stars appear in the sky. No text.",
-   "est_usd": 0.1
+   "prompt": "The FIRST attached picture is the profile picture of my indie game studio \"Red Sands Studios\" (a cute baby fennec fox with a paintbrush on red Saudi sand dunes). The SECOND is a painting from my game. Paint a WIDE BANNER for the studio's TikTok profile in EXACTLY the same whimsical picture-book gouache style (soft painted brush texture, warm storybook colors, NOT realistic, NOT 3D). Use the SAME fox character, same look. IMPORTANT LAYOUT: this picture will be cropped to a thin wide strip, so put ALL the important things (the fox and the words) inside the MIDDLE HORIZONTAL BAND, between 30% and 70% of the image height. The top 30% is only sky and the bottom 30% is only red sand dunes, nothing important there. The words \"RED SANDS STUDIOS\" in friendly chunky hand-painted storybook lettering, cream colored with a dark red outline, spelled exactly R-E-D S-A-N-D-S S-T-U-D-I-O-S, on ONE line, big and very legible. Layout: the fox sits on a red dune on the LEFT side, happily painting with its brush; the words \"RED SANDS STUDIOS\" on one line in the CENTER-RIGHT, as if just painted. Behind: rolling red-orange dunes, a big warm golden sunset sun, peach-pink sky with a few soft stars. A tiny glowing firefly jar sits in the sand next to the fox.",
+   "est_usd": 0.11
   },
   {
-   "id": "rs_b_badge",
+   "id": "rs_banner_b",
    "op": "edit",
    "images": [
+    "art-gen/refs/rs_fox.png",
     "art-gen/refs/style_bg_grove.png"
    ],
-   "size": "1024x1024",
+   "size": "1536x1024",
    "quality": "high",
    "background": "opaque",
-   "prompt": "This is the PROFILE PICTURE / LOGO for my small indie game studio called \"Red Sands Studios\" (I am from Saudi Arabia). Paint it in EXACTLY the same whimsical picture-book gouache style as the attached painting from my game (soft painted brush texture, warm storybook colors, gentle glow, NOT realistic, NOT 3D, NOT glossy, NOT photo). Square image. It will be shown as a SMALL CIRCLE on TikTok, so: one big clear simple subject, bold readable shapes, strong contrast, and keep everything important inside the CENTER CIRCLE (nothing important near the corners). No border, no frame. A round painted emblem badge that fills the square: inside the circle, layered red-orange sand dunes under a golden sun, sky fading from peach to soft purple. Along the top curve of the badge, the words \"RED SANDS\" and along the bottom curve the word \"STUDIOS\", in a friendly chunky hand-painted storybook lettering, cream colored with a dark red outline, spelled exactly R-E-D S-A-N-D-S and S-T-U-D-I-O-S, very legible. Outside the badge: plain deep red background.",
-   "est_usd": 0.1
-  },
-  {
-   "id": "rs_c_fox",
-   "op": "edit",
-   "images": [
-    "art-gen/refs/style_bg_grove.png"
-   ],
-   "size": "1024x1024",
-   "quality": "high",
-   "background": "opaque",
-   "prompt": "This is the PROFILE PICTURE / LOGO for my small indie game studio called \"Red Sands Studios\" (I am from Saudi Arabia). Paint it in EXACTLY the same whimsical picture-book gouache style as the attached painting from my game (soft painted brush texture, warm storybook colors, gentle glow, NOT realistic, NOT 3D, NOT glossy, NOT photo). Square image. It will be shown as a SMALL CIRCLE on TikTok, so: one big clear simple subject, bold readable shapes, strong contrast, and keep everything important inside the CENTER CIRCLE (nothing important near the corners). No border, no frame. Studio mascot: a tiny cute fluffy baby FENNEC FOX (big ears, big shiny eyes, rosy cheeks, cream-sand fur) sitting happily on top of a soft RED sand dune, holding a little paintbrush with a dab of red paint. Behind it: a big warm golden sun and more rolling red dunes, soft peach sky. Character big and centered, facing the viewer. No text.",
-   "est_usd": 0.1
-  },
-  {
-   "id": "rs_d_hourglass",
-   "op": "edit",
-   "images": [
-    "art-gen/refs/style_bg_grove.png"
-   ],
-   "size": "1024x1024",
-   "quality": "high",
-   "background": "opaque",
-   "prompt": "This is the PROFILE PICTURE / LOGO for my small indie game studio called \"Red Sands Studios\" (I am from Saudi Arabia). Paint it in EXACTLY the same whimsical picture-book gouache style as the attached painting from my game (soft painted brush texture, warm storybook colors, gentle glow, NOT realistic, NOT 3D, NOT glossy, NOT photo). Square image. It will be shown as a SMALL CIRCLE on TikTok, so: one big clear simple subject, bold readable shapes, strong contrast, and keep everything important inside the CENTER CIRCLE (nothing important near the corners). No border, no frame. A charming hand-painted glass HOURGLASS with a warm golden wooden frame, standing in the center. Inside the top bulb: a tiny night sky with a crescent moon and stars. Inside the bottom bulb: little rolling RED sand dunes with a tiny palm tree, red sand gently trickling down from the top bulb. The hourglass stands on a red sand dune. Background: soft warm sunset gradient, deep red to peach. No text.",
-   "est_usd": 0.1
+   "prompt": "The FIRST attached picture is the profile picture of my indie game studio \"Red Sands Studios\" (a cute baby fennec fox with a paintbrush on red Saudi sand dunes). The SECOND is a painting from my game. Paint a WIDE BANNER for the studio's TikTok profile in EXACTLY the same whimsical picture-book gouache style (soft painted brush texture, warm storybook colors, NOT realistic, NOT 3D). Use the SAME fox character, same look. IMPORTANT LAYOUT: this picture will be cropped to a thin wide strip, so put ALL the important things (the fox and the words) inside the MIDDLE HORIZONTAL BAND, between 30% and 70% of the image height. The top 30% is only sky and the bottom 30% is only red sand dunes, nothing important there. The words \"RED SANDS STUDIOS\" in friendly chunky hand-painted storybook lettering, cream colored with a dark red outline, spelled exactly R-E-D S-A-N-D-S S-T-U-D-I-O-S, on ONE line, big and very legible. Layout: the words \"RED SANDS STUDIOS\" on one line in the exact CENTER over a soft warm sunset glow; the fox runs happily along the dune crest on the RIGHT, leaving little paw prints, trailing a ribbon of red paint from its brush. Rolling red-orange dunes, a few tiny palm trees far away, golden sun low on the horizon on the left, peach-to-lavender sky.",
+   "est_usd": 0.11
   }
  ]
 }
