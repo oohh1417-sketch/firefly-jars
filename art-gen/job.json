@@ -2,157 +2,13 @@
  "model": [
   "gpt-image-2.5-sunburst"
  ],
- "budget_usd": 2.0,
+ "budget_usd": 0.4,
  "price": {
   "text_in": 5,
   "image_in": 10,
   "image_out": 40
  },
  "steps": [
-  {
-   "id": "ch13_closed",
-   "op": "edit",
-   "images": [
-    "art-gen/refs/style_jars.png"
-   ],
-   "size": "1024x1536",
-   "quality": "high",
-   "prompt": "The attached picture shows five jars from my mobile puzzle game. Paint a NEW sixth jar in EXACTLY the same whimsical picture-book gouache style (soft painted brush texture, warm storybook colors, clear see-through glass with soft blue-white edge highlights, NOT realistic, NOT 3D, NOT glossy plastic). Do not copy any of the five jars.\n\nTheme: Dino Valley, a sunny prehistoric valley with giant ferns and friendly baby dinosaurs.\n\nThe jar is a 'fossil jar': its base is a chunky round sandstone rock with a big three-toed dinosaur footprint pressed into its front and two small curly fern fronds sprouting from it. One smooth ivory dinosaur rib bone curves up the LEFT side of the glass like a handle.\n\nThe jar is CLOSED with its lid on: the lid is a round soft-green dinosaur-skin cap with a row of three rounded orange back plates standing on top (like a cute stegosaurus back) and tiny freckles. The lid sits snugly on the rim.\n\nOnly ONE jar, about 2.2 times taller than it is wide, standing upright, centered, front view, filling most of the picture height. The middle of the glass is clear, empty and see-through. Fully transparent background, nothing inside the jar, no text, no ground shadow.",
-   "est_usd": 0.09
-  },
-  {
-   "id": "ch13_open",
-   "op": "edit",
-   "images": [
-    "@ch13_closed"
-   ],
-   "size": "1024x1536",
-   "quality": "high",
-   "prompt": "Edit the attached image. Keep every pixel of the jar exactly the same: same size, same position, same canvas, same glass, same sandstone footprint rock base, same ferns, same ivory rib bone, same style. The glass stays CLEAR and SEE-THROUGH exactly like in the attached image: the inside of the jar is transparent (alpha), not white, not milky, not filled.\n\nRemove ONLY the lid (the green dinosaur cap with orange back plates). Where it was, show the jar's open top: the clear glass opening with a soft round glass rim, seen slightly from above, so the jar looks open and empty inside. Fully transparent background, no shadow, nothing else added.",
-   "est_usd": 0.09
-  },
-  {
-   "id": "ch13_lid",
-   "op": "edit",
-   "images": [
-    "@ch13_closed"
-   ],
-   "size": "1024x1536",
-   "quality": "high",
-   "prompt": "Edit the attached image. Keep ONLY the lid (the green dinosaur cap with orange back plates) exactly as it is: same size, same position on the same canvas, same colors, same style.\n\nRemove everything else: the glass jar and everything around and below it. Fully transparent background, no shadow, nothing added. The bottom edge of the lid should be clean and flat, as if it was lifted straight off the jar.",
-   "est_usd": 0.09
-  },
-  {
-   "id": "ch13_cracked",
-   "op": "edit",
-   "images": [
-    "@ch13_open"
-   ],
-   "size": "1024x1536",
-   "quality": "high",
-   "prompt": "Edit the attached image. Keep every pixel of the jar exactly the same: same size, same position, same canvas, same glass, same sandstone footprint rock base, same ferns, same ivory rib bone, same style. The glass stays CLEAR and SEE-THROUGH exactly like in the attached image: the inside of the jar is transparent (alpha), not white, not milky, not filled. Transparent background.\n\nAdd cartoon-style glass cracks, drawn like a children's picture book: a small V-shaped chip missing from the glass rim on the upper right, and from it three bold zig-zag cracks running down the upper-right third of the glass. The cracks are thick WHITE lines with a thin GREY outline, clearly visible. NOT dark or black.\n\nThe cracks are ONLY on the glass. Nothing else changes.",
-   "est_usd": 0.09
-  },
-  {
-   "id": "ch13_ribbon",
-   "op": "edit",
-   "images": [
-    "@ch13_open"
-   ],
-   "size": "1024x1536",
-   "quality": "high",
-   "prompt": "Edit the attached image. Keep every pixel of the jar exactly the same: same size, same position, same canvas, same glass, same sandstone footprint rock base, same ferns, same ivory rib bone, same style. The glass stays CLEAR and SEE-THROUGH exactly like in the attached image: the inside of the jar is transparent (alpha), not white, not milky, not filled. Transparent background.\n\nAdd ONE thin plain WHITE satin ribbon wrapped snugly around the glass a little below the rim, with a small neat white bow on the front. The ribbon hugs the glass and must NOT stick out past the left or right edge of the glass. Pure white ribbon only, nothing else changes.",
-   "est_usd": 0.09
-  },
-  {
-   "id": "ch13_item",
-   "op": "edit",
-   "images": [
-    "art-gen/refs/style_chars.png"
-   ],
-   "size": "1024x1024",
-   "quality": "high",
-   "prompt": "The attached picture shows helpers (top row) and the white items players sort (bottom row) from my mobile puzzle game. Paint ONE new item in the same whimsical picture-book gouache style (soft painted brush texture, warm storybook colors, NOT realistic, NOT 3D, NOT glossy plastic), matching the white bottom-row items exactly in style and shading.\n\nThe item: ONE classic chunky cartoon dinosaur BONE, lying sideways, with two round knobby ends. No face.\n\nPaint it in PURE WHITE and soft light grey shading only (no other colors at all), so it can be recolored in the game. Centered, filling about 80% of the picture. Fully transparent background, no shadow, no text.",
-   "est_usd": 0.09
-  },
-  {
-   "id": "ch13_helper",
-   "op": "edit",
-   "images": [
-    "art-gen/refs/style_chars.png"
-   ],
-   "size": "1536x1024",
-   "quality": "high",
-   "prompt": "The attached picture shows the helper characters (top row) from my mobile puzzle game. Paint a character sheet for a NEW helper in the same whimsical picture-book gouache style (soft painted brush texture, warm storybook colors, NOT realistic, NOT 3D, NOT glossy plastic), matching them exactly in style, cuteness and level of detail.\n\nThe character: a tiny friendly baby TRICERATOPS, soft teal-green with a peach belly, a small round cheek frill with little dots, three short rounded horns, big shiny eyes and rosy cheeks.\n\nShow the SAME character in 4 poses side by side, left to right, evenly spaced, all the same size, not touching:\nPose 1: hopping through the air, legs stretched out, tail up.\nPose 2: landing, knees bent, a small puff of dust under its feet.\nPose 3: standing and holding up a small clear square glass patch.\nPose 4: cheering happily, happy closed eyes.\n\nFully transparent background, no ground shadow, no text.",
-   "est_usd": 0.09
-  },
-  {
-   "id": "ch13_bg",
-   "op": "edit",
-   "images": [
-    "art-gen/refs/style_bg_rainy.png"
-   ],
-   "size": "1024x1536",
-   "quality": "high",
-   "background": "opaque",
-   "prompt": "The attached picture is a background from my mobile puzzle game. Paint a NEW background in the same whimsical picture-book gouache style (soft painted brush texture, warm storybook colors, NOT realistic, NOT 3D, NOT glossy plastic), matching its painting style, softness and color richness exactly, but with a completely different place.\n\nScene: Dino Valley on a bright warm morning. On the left and right edges, giant curly tree ferns, tall cycad palms and warm sandstone cliffs with layered stripes. Far behind, a calm misty lake, soft rounded mesa rocks and gentle green hills in blue haze. At the top, big fern fronds framing a warm pale-turquoise sky with soft clouds. At the bottom, sandy ground with round pebbles, small ferns and a few giant dinosaur footprints. NO volcano, no smoke, no fire.\n\nKeep the whole middle of the picture calm and simple (soft hazy sky and blurred distance) so game jars can sit on top of it. No characters, no animals, no text. Full image, no transparent areas.",
-   "est_usd": 0.09
-  },
-  {
-   "id": "ch13_shelf",
-   "op": "edit",
-   "images": [
-    "art-gen/refs/style_jars.png"
-   ],
-   "size": "1536x1024",
-   "quality": "high",
-   "prompt": "The attached picture shows jars from my mobile puzzle game. Paint ONE long game shelf in the same whimsical picture-book gouache style (soft painted brush texture, warm storybook colors, NOT realistic, NOT 3D, NOT glossy plastic), matching it.\n\nThe shelf: a long warm sandstone ledge with soft layered stripes, a small spiral ammonite fossil pressed into the front at each end, and little curly ferns sprouting at both ends. Front view, centered, about 95% of the picture width and about 1/6 of its height. The middle of the shelf is plain and even so it can be stretched. The top face is flat and visible so jars can stand on it.\n\nFully transparent background, no shadow, no text.",
-   "est_usd": 0.09
-  },
-  {
-   "id": "ch13_ui",
-   "op": "edit",
-   "images": [
-    "art-gen/refs/style_ui.png"
-   ],
-   "size": "1536x1024",
-   "quality": "high",
-   "prompt": "The attached picture is the UI kit from one chapter of my mobile puzzle game: a big panel at the top, a wide button in the middle, a round button at bottom-left and a pill bar at bottom-right. Paint a NEW UI kit with EXACTLY the same 4 pieces in the same layout, positions and sizes, in the same whimsical picture-book gouache style (soft painted brush texture, warm storybook colors, NOT realistic, NOT 3D, NOT glossy plastic), matching its painted texture.\n\nTheme: Dino Valley. Panel: a warm layered sandstone tablet with a soft rounded edge, little curly ferns at each corner and one tiny three-toed footprint near the bottom-left corner. Wide button: a chunky glossy turquoise-teal painted button with a soft highlight. Round button: a sandstone ring frame with a deep rusty-brown middle. Pill bar: a long rounded bar with the same sandstone frame and deep rusty-brown middle.\n\nThe middles must be plain and even, with NO text, NO icons, NO symbols. Fully transparent background around the pieces, no shadow.",
-   "est_usd": 0.09
-  },
-  {
-   "id": "ch13_parts",
-   "op": "edit",
-   "images": [
-    "art-gen/refs/style_chars.png"
-   ],
-   "size": "1536x1024",
-   "quality": "high",
-   "prompt": "Paint a sprite sheet in the same whimsical picture-book gouache style (soft painted brush texture, warm storybook colors, NOT realistic, NOT 3D, NOT glossy plastic), matching the attached picture's style, with 3 separate small objects side by side, evenly spaced, not touching:\n1. ONE cute baby pterosaur flying, side view, wings open, soft lilac color.\n2. ONE small spiral ammonite fossil shell, side view.\n3. ONE soft little puff of sandy dust cloud.\nFully transparent background, no shadow, no text.",
-   "est_usd": 0.09
-  },
-  {
-   "id": "ch14_closed",
-   "op": "edit",
-   "images": [
-    "art-gen/refs/style_jars.png"
-   ],
-   "size": "1024x1536",
-   "quality": "high",
-   "prompt": "The attached picture shows five jars from my mobile puzzle game. Paint a NEW sixth jar in EXACTLY the same whimsical picture-book gouache style (soft painted brush texture, warm storybook colors, clear see-through glass with soft blue-white edge highlights, NOT realistic, NOT 3D, NOT glossy plastic). Do not copy any of the five jars.\n\nTheme: Pumpkin Patch, a cozy autumn pumpkin field at golden sunset.\n\nThe jar is a 'pumpkin jar': its base is a big round orange pumpkin cut open at the top, cradling the bottom of the glass, with soft ribbed sides. One curly green pumpkin vine with ONE big pumpkin leaf and a little curly tendril winds up the LEFT side of the glass.\n\nThe jar is CLOSED with its lid on: the lid is the cut-off TOP of an orange pumpkin, used as a cap, with a thick curly brown stem and one small green leaf on top. The lid sits snugly on the rim.\n\nOnly ONE jar, about 2.2 times taller than it is wide, standing upright, centered, front view, filling most of the picture height. The middle of the glass is clear, empty and see-through. Fully transparent background, nothing inside the jar, no text, no ground shadow.",
-   "est_usd": 0.09
-  },
-  {
-   "id": "ch14_open",
-   "op": "edit",
-   "images": [
-    "@ch14_closed"
-   ],
-   "size": "1024x1536",
-   "quality": "high",
-   "prompt": "Edit the attached image. Keep every pixel of the jar exactly the same: same size, same position, same canvas, same glass, same orange pumpkin base, same curly green vine and leaf, same style. The glass stays CLEAR and SEE-THROUGH exactly like in the attached image: the inside of the jar is transparent (alpha), not white, not milky, not filled.\n\nRemove ONLY the lid (the orange pumpkin top cap with the brown stem and leaf). Where it was, show the jar's open top: the clear glass opening with a soft round glass rim, seen slightly from above, so the jar looks open and empty inside. Fully transparent background, no shadow, nothing else added.",
-   "est_usd": 0.09
-  },
   {
    "id": "ch14_lid",
    "op": "edit",
@@ -161,40 +17,7 @@
    ],
    "size": "1024x1536",
    "quality": "high",
-   "prompt": "Edit the attached image. Keep ONLY the lid (the orange pumpkin top cap with the brown stem and leaf) exactly as it is: same size, same position on the same canvas, same colors, same style.\n\nRemove everything else: the glass jar and everything around and below it. Fully transparent background, no shadow, nothing added. The bottom edge of the lid should be clean and flat, as if it was lifted straight off the jar.",
-   "est_usd": 0.09
-  },
-  {
-   "id": "ch14_cracked",
-   "op": "edit",
-   "images": [
-    "@ch14_open"
-   ],
-   "size": "1024x1536",
-   "quality": "high",
-   "prompt": "Edit the attached image. Keep every pixel of the jar exactly the same: same size, same position, same canvas, same glass, same orange pumpkin base, same curly green vine and leaf, same style. The glass stays CLEAR and SEE-THROUGH exactly like in the attached image: the inside of the jar is transparent (alpha), not white, not milky, not filled. Transparent background.\n\nAdd cartoon-style glass cracks, drawn like a children's picture book: a small V-shaped chip missing from the glass rim on the upper right, and from it three bold zig-zag cracks running down the upper-right third of the glass. The cracks are thick WHITE lines with a thin GREY outline, clearly visible. NOT dark or black.\n\nThe cracks are ONLY on the glass. Nothing else changes.",
-   "est_usd": 0.09
-  },
-  {
-   "id": "ch14_ribbon",
-   "op": "edit",
-   "images": [
-    "@ch14_open"
-   ],
-   "size": "1024x1536",
-   "quality": "high",
-   "prompt": "Edit the attached image. Keep every pixel of the jar exactly the same: same size, same position, same canvas, same glass, same orange pumpkin base, same curly green vine and leaf, same style. The glass stays CLEAR and SEE-THROUGH exactly like in the attached image: the inside of the jar is transparent (alpha), not white, not milky, not filled. Transparent background.\n\nAdd ONE thin plain WHITE satin ribbon wrapped snugly around the glass a little below the rim, with a small neat white bow on the front. The ribbon hugs the glass and must NOT stick out past the left or right edge of the glass. Pure white ribbon only, nothing else changes.",
-   "est_usd": 0.09
-  },
-  {
-   "id": "ch14_item",
-   "op": "edit",
-   "images": [
-    "art-gen/refs/style_chars.png"
-   ],
-   "size": "1024x1024",
-   "quality": "high",
-   "prompt": "The attached picture shows helpers (top row) and the white items players sort (bottom row) from my mobile puzzle game. Paint ONE new item in the same whimsical picture-book gouache style (soft painted brush texture, warm storybook colors, NOT realistic, NOT 3D, NOT glossy plastic), matching the white bottom-row items exactly in style and shading.\n\nThe item: ONE chubby round mini PUMPKIN with soft ribs and a short curly stem on top. No face.\n\nPaint it in PURE WHITE and soft light grey shading only (no other colors at all), so it can be recolored in the game. Centered, filling about 80% of the picture. Fully transparent background, no shadow, no text.",
+   "prompt": "Edit the attached image. Keep ONLY the lid (the orange pumpkin top cap with the brown stem and leaf) exactly as it is, at EXACTLY the same small size as in the attached picture (do NOT enlarge it, do NOT redraw it bigger): same size, same position on the same canvas, same colors, same style.\n\nRemove everything else: the glass jar and everything around and below it. Fully transparent background, no shadow, nothing added. The bottom edge of the lid should be clean and flat, as if it was lifted straight off the jar.",
    "est_usd": 0.09
   },
   {
@@ -205,7 +28,7 @@
    ],
    "size": "1536x1024",
    "quality": "high",
-   "prompt": "The attached picture shows the helper characters (top row) from my mobile puzzle game. Paint a character sheet for a NEW helper in the same whimsical picture-book gouache style (soft painted brush texture, warm storybook colors, NOT realistic, NOT 3D, NOT glossy plastic), matching them exactly in style, cuteness and level of detail.\n\nThe character: a tiny friendly fluffy baby BAT, soft lavender-grey fur, big round ears, little wings with soft pink inner skin, big shiny eyes, rosy cheeks and a tiny knitted orange beanie hat.\n\nShow the SAME character in 4 poses side by side, left to right, evenly spaced, all the same size, not touching:\nPose 1: flying, wings spread wide.\nPose 2: landing, knees bent, a small puff of dust under its feet.\nPose 3: standing and holding up a small clear square glass patch.\nPose 4: cheering happily, happy closed eyes.\n\nFully transparent background, no ground shadow, no text.",
+   "prompt": "The attached picture shows the helper characters (top row) from my mobile puzzle game. Paint a character sheet for a NEW helper in the same whimsical picture-book gouache style (soft painted brush texture, warm storybook colors, NOT realistic, NOT 3D, NOT glossy plastic), matching them exactly in style, cuteness and level of detail.\n\nThe character: a tiny friendly fluffy baby BAT, soft lavender-grey fur, big round ears, little wings with soft pink inner skin, big shiny eyes, a tiny dark round button nose (NOT a pink snout, NOT pig-like), rosy cheeks and a tiny knitted orange beanie hat.\n\nShow the SAME character in 4 poses side by side, left to right, evenly spaced, all the same size, not touching:\nPose 1: flying, wings spread wide.\nPose 2: landing, knees bent, a small puff of dust under its feet.\nPose 3: standing and holding up a small clear square glass patch.\nPose 4: cheering happily, happy closed eyes.\n\nFully transparent background, no ground shadow, no text.",
    "est_usd": 0.09
   },
   {
@@ -217,40 +40,7 @@
    "size": "1024x1536",
    "quality": "high",
    "background": "opaque",
-   "prompt": "The attached picture is a background from my mobile puzzle game. Paint a NEW background in the same whimsical picture-book gouache style (soft painted brush texture, warm storybook colors, NOT realistic, NOT 3D, NOT glossy plastic), matching its painting style, softness and color richness exactly, but with a completely different place.\n\nScene: Pumpkin Patch at golden sunset. On the left and right edges, tall golden corn stalks, stacked hay bales and a crooked old wooden fence with curly pumpkin vines and lots of orange pumpkins of different sizes. Far behind, rolling autumn hills with orange and red trees and a little red barn-free wooden windmill in soft haze. At the top, a warm peach-pink and lilac sunset sky with soft clouds and a few orange leaves drifting. At the bottom, a soft earthy field with pumpkins and fallen leaves.\n\nKeep the whole middle of the picture calm and simple (soft hazy sky and blurred distance) so game jars can sit on top of it. No characters, no animals, no text. Full image, no transparent areas.",
-   "est_usd": 0.09
-  },
-  {
-   "id": "ch14_shelf",
-   "op": "edit",
-   "images": [
-    "art-gen/refs/style_jars.png"
-   ],
-   "size": "1536x1024",
-   "quality": "high",
-   "prompt": "The attached picture shows jars from my mobile puzzle game. Paint ONE long game shelf in the same whimsical picture-book gouache style (soft painted brush texture, warm storybook colors, NOT realistic, NOT 3D, NOT glossy plastic), matching it.\n\nThe shelf: a long chunky golden hay bale tied with two twine strings, with a small orange pumpkin and a curly vine leaf at each end. Front view, centered, about 95% of the picture width and about 1/6 of its height. The middle of the shelf is plain and even so it can be stretched. The top face is flat and visible so jars can stand on it.\n\nFully transparent background, no shadow, no text.",
-   "est_usd": 0.09
-  },
-  {
-   "id": "ch14_ui",
-   "op": "edit",
-   "images": [
-    "art-gen/refs/style_ui.png"
-   ],
-   "size": "1536x1024",
-   "quality": "high",
-   "prompt": "The attached picture is the UI kit from one chapter of my mobile puzzle game: a big panel at the top, a wide button in the middle, a round button at bottom-left and a pill bar at bottom-right. Paint a NEW UI kit with EXACTLY the same 4 pieces in the same layout, positions and sizes, in the same whimsical picture-book gouache style (soft painted brush texture, warm storybook colors, NOT realistic, NOT 3D, NOT glossy plastic), matching its painted texture.\n\nTheme: Pumpkin Patch. Panel: a soft woven golden straw board with a curly green pumpkin-vine border and a tiny orange pumpkin at each corner. Wide button: a chunky glossy plum-purple painted button with a soft highlight. Round button: a woven golden straw ring frame with a deep plum middle. Pill bar: a long rounded bar with the same woven straw frame and deep plum middle.\n\nThe middles must be plain and even, with NO text, NO icons, NO symbols. Fully transparent background around the pieces, no shadow.",
-   "est_usd": 0.09
-  },
-  {
-   "id": "ch14_parts",
-   "op": "edit",
-   "images": [
-    "art-gen/refs/style_chars.png"
-   ],
-   "size": "1536x1024",
-   "quality": "high",
-   "prompt": "Paint a sprite sheet in the same whimsical picture-book gouache style (soft painted brush texture, warm storybook colors, NOT realistic, NOT 3D, NOT glossy plastic), matching the attached picture's style, with 3 separate small objects side by side, evenly spaced, not touching:\n1. ONE falling orange maple leaf.\n2. ONE small fluffy dandelion seed.\n3. ONE short curly green pumpkin vine tendril with one small leaf.\nFully transparent background, no shadow, no text.",
+   "prompt": "The attached picture is a background from my mobile puzzle game. Paint a NEW background in the same whimsical picture-book gouache style (soft painted brush texture, warm storybook colors, NOT realistic, NOT 3D, NOT glossy plastic), matching its painting style, softness and color richness exactly, but with a completely different place.\n\nScene: Pumpkin Patch at golden sunset. On the left and right edges, tall golden corn stalks, stacked hay bales and a crooked old wooden fence with curly pumpkin vines and lots of orange pumpkins of different sizes. Far behind, rolling autumn hills with orange and red trees and a small wooden windmill in soft haze (NO barn, NO farm buildings). At the top, a warm peach-pink and lilac sunset sky with soft clouds and a few orange leaves drifting. At the bottom, a soft earthy field with pumpkins and fallen leaves.\n\nKeep the whole middle of the picture calm and simple (soft hazy sky and blurred distance) so game jars can sit on top of it. No characters, no animals, no text. Full image, no transparent areas.",
    "est_usd": 0.09
   }
  ]
