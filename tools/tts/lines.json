@@ -1,36 +1,16 @@
 {
- "instructions": "You are a super excited, bubbly young woman reacting to a cute puzzle game on TikTok. HIGH energy, big smile in your voice, playful and expressive, fast lively pace, rising excited intonation, little gasps of delight. Like you just can't wait to show your best friend. Never flat or calm, never like a narrator or an advert.",
+ "instructions": "Talk like a real, friendly person recommending a cozy game you genuinely love to a friend on TikTok. Warm and smiling, relaxed but lively and bright, natural conversational rhythm with a little playful energy, like you're grinning while you talk. Never sleepy, flat or bored, and never like a narrator or a TV advert.",
  "voices": [
-  "coral"
+  "nova",
+  "shimmer",
+  "verse"
  ],
  "lines": {
-  "end": "Jar World! It's FREE on the App Store!",
-  "v1_a": "Okay, wait for it... the LAST jar is the best part!",
-  "v1_b": "Click, click, click... ooh, so satisfying!",
-  "v1_c": "Yes! Three stars!",
-  "v2_a": "Ten worlds! In ONE puzzle game!",
-  "v2_w1": "Bubble Reef!",
-  "v2_w2": "Pirate Cove!",
-  "v2_w3": "Sandcastle Beach!",
-  "v2_w4": "Sunpetal Meadow!",
-  "v2_w5": "Barnyard Farm!",
-  "v2_w6": "Tea Garden!",
-  "v2_w7": "Lantern Grove!",
-  "v2_w8": "Clockwork Town!",
-  "v2_w9": "Rainy Rooftops!",
-  "v2_w10": "Balloon Carnival!",
-  "v2_b": "Which one's YOUR favorite?",
-  "v3_a": "Extreme level! Forty moves! Can YOU solve it?",
-  "v3_b": "Pause and try! ...Okay, here's the answer!",
-  "v3_c": "Did you get it? Tell me in the comments!",
-  "v4_a": "From the bottom of the sea...",
-  "v4_b": "all the way up to the SKY!",
-  "v4_c": "A hundred levels! And more coming soon!",
-  "v5_a": "Oh no! A cracked jar!",
-  "v5_b": "Wait... tiny robots to the rescue!",
-  "v5_c": "Every world has its own little helper!",
-  "v5_d": "Aww, two stars!",
-  "end2": "Search Jar World on the App Store! It's free!"
+  "c1": "Okay, this is one puzzle game... but every world feels like a whole new game!",
+  "c2": "Every world has its own jars, its own cute little helpers, and its own cozy scene.",
+  "c3": "No timers, no stress. Just sort, chill, and relax.",
+  "c4": "So which world would you play first?",
+  "end2": "Search Jar World on the App Store. It's free!"
  },
- "tag": "hype"
+ "tag": "chill"
 }
