@@ -1,0 +1,125 @@
+{
+ "steps": [
+  {
+   "id": "rs_a_dune_jar",
+   "params": {
+    "model": "gpt-image-2.5-sunburst",
+    "n": 1,
+    "size": "1024x1024",
+    "quality": "high",
+    "background": "opaque",
+    "output_format": "png"
+   },
+   "status": "ok",
+   "usage": {
+    "input_tokens": 1768,
+    "input_tokens_details": {
+     "image_tokens": 1536,
+     "text_tokens": 232
+    },
+    "output_tokens": 1756,
+    "output_tokens_details": {
+     "image_tokens": 1756,
+     "text_tokens": 0
+    },
+    "total_tokens": 3524
+   },
+   "cost_usd_est": 0.0868,
+   "seconds": 40.6
+  },
+  {
+   "id": "rs_b_badge",
+   "params": {
+    "model": "gpt-image-2.5-sunburst",
+    "n": 1,
+    "size": "1024x1024",
+    "quality": "high",
+    "background": "opaque",
+    "output_format": "png"
+   },
+   "status": "ok",
+   "usage": {
+    "input_tokens": 1790,
+    "input_tokens_details": {
+     "image_tokens": 1536,
+     "text_tokens": 254
+    },
+    "output_tokens": 1756,
+    "output_tokens_details": {
+     "image_tokens": 1756,
+     "text_tokens": 0
+    },
+    "total_tokens": 3546
+   },
+   "cost_usd_est": 0.0869,
+   "seconds": 38.3
+  },
+  {
+   "id": "rs_c_fox",
+   "params": {
+    "model": "gpt-image-2.5-sunburst",
+    "n": 1,
+    "size": "1024x1024",
+    "quality": "high",
+    "background": "opaque",
+    "output_format": "png"
+   },
+   "status": "ok",
+   "usage": {
+    "input_tokens": 1763,
+    "input_tokens_details": {
+     "image_tokens": 1536,
+     "text_tokens": 227
+    },
+    "output_tokens": 1756,
+    "output_tokens_details": {
+     "image_tokens": 1756,
+     "text_tokens": 0
+    },
+    "total_tokens": 3519
+   },
+   "cost_usd_est": 0.0867,
+   "seconds": 39.0
+  },
+  {
+   "id": "rs_d_hourglass",
+   "params": {
+    "model": "gpt-image-2.5-sunburst",
+    "n": 1,
+    "size": "1024x1024",
+    "quality": "high",
+    "background": "opaque",
+    "output_format": "png"
+   },
+   "status": "ok",
+   "usage": {
+    "input_tokens": 1771,
+    "input_tokens_details": {
+     "image_tokens": 1536,
+     "text_tokens": 235
+    },
+    "output_tokens": 1756,
+    "output_tokens_details": {
+     "image_tokens": 1756,
+     "text_tokens": 0
+    },
+    "total_tokens": 3527
+   },
+   "cost_usd_est": 0.0868,
+   "seconds": 51.0
+  }
+ ],
+ "spent_usd_est": 0.34714,
+ "image_models": [
+  "gpt-image-2",
+  "gpt-image-2-2026-04-21",
+  "gpt-image-2.5-flare",
+  "gpt-image-2.5-flare-2026-09-08",
+  "gpt-image-2.5-sunburst",
+  "gpt-image-2.5-sunburst-2026-09-08",
+  "gpt-image-2.6-flare",
+  "gpt-image-2.6-sunburst"
+ ],
+ "model": "gpt-image-2.5-sunburst",
+ "all_runs_usd_est": 0.3471
+}
