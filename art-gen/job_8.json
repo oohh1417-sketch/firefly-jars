@@ -10,7 +10,7 @@
  },
  "steps": [
   {
-   "id": "ch29_closed",
+   "id": "ch29_closed_r",
    "op": "edit",
    "images": [
     "art-gen/refs/style_jars.png"
@@ -21,118 +21,55 @@
    "est_usd": 0.09
   },
   {
-   "id": "ch29_open",
+   "id": "ch29_open_r",
    "op": "edit",
    "images": [
-    "@ch29_closed"
+    "@ch29_closed_r"
    ],
    "size": "1024x1536",
    "quality": "high",
-   "prompt": "Edit the attached image. Keep every pixel of the jar exactly the same: same size, same position, same canvas, same glass, same purple swirly planet base with the ring, same star on the wire, same style. The glass stays CLEAR and SEE-THROUGH exactly like in the attached image: the inside of the jar is transparent (alpha), not white, not milky, not filled.\n\nRemove ONLY the lid (the ringed planet lid). Where it was, show the jar's open top: the clear glass opening with a soft round glass rim, seen slightly from above, so the jar looks open and empty inside. Fully transparent background, no shadow, nothing else added.",
+   "prompt": "Edit the attached image. Keep every pixel of the jar exactly the same: same size, same position, same canvas, same glass, same purple swirly planet base with the ring, same star on the wire, same style. The glass stays CLEAR and SEE-THROUGH exactly like in the attached image: the inside of the jar is transparent (alpha), not white, not milky, not filled.\n\nRemove ONLY the lid (the ringed planet lid). Where it was, show the jar's open top: the clear glass opening with a soft round glass rim, seen slightly from above, so the jar looks open and empty inside. Fully transparent background, no shadow, nothing else added.\n\nVery important: do NOT move, resize, stretch or redraw the jar. The jar, its base and its decorations stay pixel for pixel in exactly the same place and size on the same canvas as in the attached image.",
+   "input_fidelity": "high",
    "est_usd": 0.09
   },
   {
-   "id": "ch29_lid",
+   "id": "ch29_lid_r",
    "op": "edit",
    "images": [
-    "@ch29_closed"
+    "@ch29_closed_r"
    ],
    "size": "1024x1536",
    "quality": "high",
-   "prompt": "Edit the attached image. Keep ONLY the lid (the ringed planet lid) exactly as it is: same size, same position on the same canvas, same colors, same style.\n\nRemove everything else: the glass jar and everything around and below it. Fully transparent background, no shadow, nothing added. The bottom edge of the lid should be clean and flat, as if it was lifted straight off the jar.",
+   "prompt": "Edit the attached image. Keep ONLY the lid (the ringed planet lid) exactly as it is: same size, same position on the same canvas, same colors, same style.\n\nRemove everything else: the glass jar and everything around and below it. Fully transparent background, no shadow, nothing added. The bottom edge of the lid should be clean and flat, as if it was lifted straight off the jar.\n\nVery important: the lid keeps EXACTLY its size, shape and position from the attached image. Do NOT make it bigger, do NOT move it, do NOT redraw it. Just erase everything that is not the lid.",
+   "input_fidelity": "high",
    "est_usd": 0.09
   },
   {
-   "id": "ch29_cracked",
+   "id": "ch29_cracked_r",
    "op": "edit",
    "images": [
-    "@ch29_open"
+    "@ch29_open_r"
    ],
    "size": "1024x1536",
    "quality": "high",
-   "prompt": "Edit the attached image. Keep every pixel of the jar exactly the same: same size, same position, same canvas, same glass, same purple swirly planet base with the ring, same star on the wire, same style. The glass stays CLEAR and SEE-THROUGH exactly like in the attached image: the inside of the jar is transparent (alpha), not white, not milky, not filled. Transparent background.\n\nAdd cartoon-style glass cracks, drawn like a children's picture book: a small V-shaped chip missing from the glass rim on the upper right, and from it three bold zig-zag cracks running down the upper-right third of the glass. The cracks are thick WHITE lines with a thin GREY outline, clearly visible. NOT dark or black.\n\nThe cracks are ONLY on the glass. Nothing else changes.",
+   "prompt": "Edit the attached image. Keep every pixel of the jar exactly the same: same size, same position, same canvas, same glass, same purple swirly planet base with the ring, same star on the wire, same style. The glass stays CLEAR and SEE-THROUGH exactly like in the attached image: the inside of the jar is transparent (alpha), not white, not milky, not filled. Transparent background.\n\nAdd cartoon-style glass cracks, drawn like a children's picture book: a small V-shaped chip missing from the glass rim on the upper right, and from it three bold zig-zag cracks running down the upper-right third of the glass. The cracks are thick WHITE lines with a thin GREY outline, clearly visible. NOT dark or black.\n\nThe cracks are ONLY on the glass. Nothing else changes.\n\nVery important: do NOT move, resize, stretch or redraw the jar. The jar, its base and its decorations stay pixel for pixel in exactly the same place and size on the same canvas as in the attached image.",
+   "input_fidelity": "high",
    "est_usd": 0.09
   },
   {
-   "id": "ch29_ribbon",
+   "id": "ch29_ribbon_r",
    "op": "edit",
    "images": [
-    "@ch29_open"
+    "@ch29_open_r"
    ],
    "size": "1024x1536",
    "quality": "high",
-   "prompt": "Edit the attached image. Keep every pixel of the jar exactly the same: same size, same position, same canvas, same glass, same purple swirly planet base with the ring, same star on the wire, same style. The glass stays CLEAR and SEE-THROUGH exactly like in the attached image: the inside of the jar is transparent (alpha), not white, not milky, not filled. Transparent background.\n\nAdd ONE thin plain WHITE satin ribbon wrapped snugly around the glass a little below the rim, with a small neat white bow on the front. The ribbon hugs the glass and must NOT stick out past the left or right edge of the glass. Pure white ribbon only, nothing else changes.",
+   "prompt": "Edit the attached image. Keep every pixel of the jar exactly the same: same size, same position, same canvas, same glass, same purple swirly planet base with the ring, same star on the wire, same style. The glass stays CLEAR and SEE-THROUGH exactly like in the attached image: the inside of the jar is transparent (alpha), not white, not milky, not filled. Transparent background.\n\nAdd ONE thin plain WHITE satin ribbon wrapped snugly around the glass a little below the rim, with a small neat white bow on the front. The ribbon hugs the glass and must NOT stick out past the left or right edge of the glass. Pure white ribbon only, nothing else changes.\n\nVery important: do NOT move, resize, stretch or redraw the jar. The jar, its base and its decorations stay pixel for pixel in exactly the same place and size on the same canvas as in the attached image.",
+   "input_fidelity": "high",
    "est_usd": 0.09
   },
   {
-   "id": "ch29_item",
-   "op": "edit",
-   "images": [
-    "art-gen/refs/style_chars.png"
-   ],
-   "size": "1024x1024",
-   "quality": "high",
-   "prompt": "The attached picture shows helpers (top row) and the white items players sort (bottom row) from my mobile puzzle game. Paint ONE new item in the same whimsical picture-book gouache style (soft painted brush texture, warm storybook colors, NOT realistic, NOT 3D, NOT glossy plastic), matching the white bottom-row items exactly in style and shading.\n\nThe item: ONE classic cartoon five-pointed STAR with soft rounded points. No face.\n\nPaint it in PURE WHITE and soft light grey shading only (no other colors at all), so it can be recolored in the game. Centered, filling about 80% of the picture. Fully transparent background, no shadow, no text.",
-   "est_usd": 0.09
-  },
-  {
-   "id": "ch29_helper",
-   "op": "edit",
-   "images": [
-    "art-gen/refs/style_chars.png"
-   ],
-   "size": "1536x1024",
-   "quality": "high",
-   "prompt": "The attached picture shows the helper characters (top row) from my mobile puzzle game. Paint a character sheet for a NEW helper in the same whimsical picture-book gouache style (soft painted brush texture, warm storybook colors, NOT realistic, NOT 3D, NOT glossy plastic), matching them exactly in style, cuteness and level of detail.\n\nThe character: a tiny friendly baby SPACE OTTER, soft brown fur with a cream face, little round ears, big shiny eyes, rosy cheeks, wearing a little white space suit and a clear round bubble helmet.\n\nShow the SAME character in 4 poses side by side, left to right, evenly spaced, all the same size, not touching:\nPose 1: floating through the air, arms and legs stretched out.\nPose 2: landing, knees bent, a small puff of dust under its feet.\nPose 3: standing and holding up a small clear square glass patch.\nPose 4: cheering happily, happy closed eyes.\n\nFully transparent background, no ground shadow, no text.",
-   "est_usd": 0.09
-  },
-  {
-   "id": "ch29_bg",
-   "op": "edit",
-   "images": [
-    "art-gen/refs/style_bg_rainy.png"
-   ],
-   "size": "1024x1536",
-   "quality": "high",
-   "background": "opaque",
-   "prompt": "The attached picture is a background from my mobile puzzle game. Paint a NEW background in the same whimsical picture-book gouache style (soft painted brush texture, warm storybook colors, NOT realistic, NOT 3D, NOT glossy plastic), matching its painting style, softness and color richness exactly, but with a completely different place.\n\nScene: deep colorful space. On the left and right edges, big round pastel planets with rings and moons, and soft glowing nebula clouds. Far behind, a soft purple and teal galaxy swirl in haze. At the top, a deep blue-purple space sky full of twinkling stars. At the bottom, soft glowing nebula clouds and a small cratered moon edge. No ground.\n\nKeep the whole middle of the picture calm and simple (soft hazy sky and blurred distance) so game jars can sit on top of it. No characters, no animals, no text. Full image, no transparent areas.",
-   "est_usd": 0.09
-  },
-  {
-   "id": "ch29_shelf",
-   "op": "edit",
-   "images": [
-    "art-gen/refs/style_jars.png"
-   ],
-   "size": "1536x1024",
-   "quality": "high",
-   "prompt": "The attached picture shows jars from my mobile puzzle game. Paint ONE long game shelf in the same whimsical picture-book gouache style (soft painted brush texture, warm storybook colors, NOT realistic, NOT 3D, NOT glossy plastic), matching it.\n\nThe shelf: a long floating golden planet ring segment, flat on top like a shelf, with soft sparkles and a small star at each end. Front view, centered, about 95% of the picture width and about 1/6 of its height. The middle of the shelf is plain and even so it can be stretched. The top face is flat and visible so jars can stand on it.\n\nFully transparent background, no shadow, no text.",
-   "est_usd": 0.09
-  },
-  {
-   "id": "ch29_ui",
-   "op": "edit",
-   "images": [
-    "art-gen/refs/style_ui.png"
-   ],
-   "size": "1536x1024",
-   "quality": "high",
-   "prompt": "The attached picture is the UI kit from one chapter of my mobile puzzle game: a big panel at the top, a wide button in the middle, a round button at bottom-left and a pill bar at bottom-right. Paint a NEW UI kit with EXACTLY the same 4 pieces in the same layout, positions and sizes, in the same whimsical picture-book gouache style (soft painted brush texture, warm storybook colors, NOT realistic, NOT 3D, NOT glossy plastic), matching its painted texture.\n\nTheme: Starlight Space. Panel: a deep purple space board with a thin golden starry border and tiny planets at the corners. Wide button: a chunky glossy bright magenta-pink painted button with a soft highlight. Round button: a golden ring frame with a deep space-purple middle. Pill bar: a long rounded bar with the same golden frame and deep space-purple middle.\n\nThe middles must be plain and even, with NO text, NO icons, NO symbols. Fully transparent background around the pieces, no shadow.",
-   "est_usd": 0.09
-  },
-  {
-   "id": "ch29_parts",
-   "op": "edit",
-   "images": [
-    "art-gen/refs/style_chars.png"
-   ],
-   "size": "1536x1024",
-   "quality": "high",
-   "prompt": "Paint a sprite sheet in the same whimsical picture-book gouache style (soft painted brush texture, warm storybook colors, NOT realistic, NOT 3D, NOT glossy plastic), matching the attached picture's style, with 3 separate small objects side by side, evenly spaced, not touching:\n1. ONE small shooting star with a soft golden tail, flying to the right.\n2. ONE small twinkling white star.\n3. ONE tiny cute glowing pink space jellyfish with short wavy tentacles.\nFully transparent background, no shadow, no text.",
-   "est_usd": 0.09
-  },
-  {
-   "id": "ch30_closed",
+   "id": "ch30_closed_r",
    "op": "edit",
    "images": [
     "art-gen/refs/style_jars.png"
@@ -143,114 +80,51 @@
    "est_usd": 0.09
   },
   {
-   "id": "ch30_open",
+   "id": "ch30_open_r",
    "op": "edit",
    "images": [
-    "@ch30_closed"
+    "@ch30_closed_r"
    ],
    "size": "1024x1536",
    "quality": "high",
-   "prompt": "Edit the attached image. Keep every pixel of the jar exactly the same: same size, same position, same canvas, same glass, same golden star-dust swirl base, same comet tail, same style. The glass stays CLEAR and SEE-THROUGH exactly like in the attached image: the inside of the jar is transparent (alpha), not white, not milky, not filled.\n\nRemove ONLY the lid (the violet galaxy swirl lid). Where it was, show the jar's open top: the clear glass opening with a soft round glass rim, seen slightly from above, so the jar looks open and empty inside. Fully transparent background, no shadow, nothing else added.",
+   "prompt": "Edit the attached image. Keep every pixel of the jar exactly the same: same size, same position, same canvas, same glass, same golden star-dust swirl base, same comet tail, same style. The glass stays CLEAR and SEE-THROUGH exactly like in the attached image: the inside of the jar is transparent (alpha), not white, not milky, not filled.\n\nRemove ONLY the lid (the violet galaxy swirl lid). Where it was, show the jar's open top: the clear glass opening with a soft round glass rim, seen slightly from above, so the jar looks open and empty inside. Fully transparent background, no shadow, nothing else added.\n\nVery important: do NOT move, resize, stretch or redraw the jar. The jar, its base and its decorations stay pixel for pixel in exactly the same place and size on the same canvas as in the attached image.",
+   "input_fidelity": "high",
    "est_usd": 0.09
   },
   {
-   "id": "ch30_lid",
+   "id": "ch30_lid_r",
    "op": "edit",
    "images": [
-    "@ch30_closed"
+    "@ch30_closed_r"
    ],
    "size": "1024x1536",
    "quality": "high",
-   "prompt": "Edit the attached image. Keep ONLY the lid (the violet galaxy swirl lid) exactly as it is: same size, same position on the same canvas, same colors, same style.\n\nRemove everything else: the glass jar and everything around and below it. Fully transparent background, no shadow, nothing added. The bottom edge of the lid should be clean and flat, as if it was lifted straight off the jar.",
+   "prompt": "Edit the attached image. Keep ONLY the lid (the violet galaxy swirl lid) exactly as it is: same size, same position on the same canvas, same colors, same style.\n\nRemove everything else: the glass jar and everything around and below it. Fully transparent background, no shadow, nothing added. The bottom edge of the lid should be clean and flat, as if it was lifted straight off the jar.\n\nVery important: the lid keeps EXACTLY its size, shape and position from the attached image. Do NOT make it bigger, do NOT move it, do NOT redraw it. Just erase everything that is not the lid.",
+   "input_fidelity": "high",
    "est_usd": 0.09
   },
   {
-   "id": "ch30_cracked",
+   "id": "ch30_cracked_r",
    "op": "edit",
    "images": [
-    "@ch30_open"
+    "@ch30_open_r"
    ],
    "size": "1024x1536",
    "quality": "high",
-   "prompt": "Edit the attached image. Keep every pixel of the jar exactly the same: same size, same position, same canvas, same glass, same golden star-dust swirl base, same comet tail, same style. The glass stays CLEAR and SEE-THROUGH exactly like in the attached image: the inside of the jar is transparent (alpha), not white, not milky, not filled. Transparent background.\n\nAdd cartoon-style glass cracks, drawn like a children's picture book: a small V-shaped chip missing from the glass rim on the upper right, and from it three bold zig-zag cracks running down the upper-right third of the glass. The cracks are thick WHITE lines with a thin GREY outline, clearly visible. NOT dark or black.\n\nThe cracks are ONLY on the glass. Nothing else changes.",
+   "prompt": "Edit the attached image. Keep every pixel of the jar exactly the same: same size, same position, same canvas, same glass, same golden star-dust swirl base, same comet tail, same style. The glass stays CLEAR and SEE-THROUGH exactly like in the attached image: the inside of the jar is transparent (alpha), not white, not milky, not filled. Transparent background.\n\nAdd cartoon-style glass cracks, drawn like a children's picture book: a small V-shaped chip missing from the glass rim on the upper right, and from it three bold zig-zag cracks running down the upper-right third of the glass. The cracks are thick WHITE lines with a thin GREY outline, clearly visible. NOT dark or black.\n\nThe cracks are ONLY on the glass. Nothing else changes.\n\nVery important: do NOT move, resize, stretch or redraw the jar. The jar, its base and its decorations stay pixel for pixel in exactly the same place and size on the same canvas as in the attached image.",
+   "input_fidelity": "high",
    "est_usd": 0.09
   },
   {
-   "id": "ch30_ribbon",
+   "id": "ch30_ribbon_r",
    "op": "edit",
    "images": [
-    "@ch30_open"
+    "@ch30_open_r"
    ],
    "size": "1024x1536",
    "quality": "high",
-   "prompt": "Edit the attached image. Keep every pixel of the jar exactly the same: same size, same position, same canvas, same glass, same golden star-dust swirl base, same comet tail, same style. The glass stays CLEAR and SEE-THROUGH exactly like in the attached image: the inside of the jar is transparent (alpha), not white, not milky, not filled. Transparent background.\n\nAdd ONE thin plain WHITE satin ribbon wrapped snugly around the glass a little below the rim, with a small neat white bow on the front. The ribbon hugs the glass and must NOT stick out past the left or right edge of the glass. Pure white ribbon only, nothing else changes.",
-   "est_usd": 0.09
-  },
-  {
-   "id": "ch30_item",
-   "op": "edit",
-   "images": [
-    "art-gen/refs/style_chars.png"
-   ],
-   "size": "1024x1024",
-   "quality": "high",
-   "prompt": "The attached picture shows helpers (top row) and the white items players sort (bottom row) from my mobile puzzle game. Paint ONE new item in the same whimsical picture-book gouache style (soft painted brush texture, warm storybook colors, NOT realistic, NOT 3D, NOT glossy plastic), matching the white bottom-row items exactly in style and shading.\n\nThe item: ONE classic cartoon COMET: a round head with a long soft flowing tail. No face.\n\nPaint it in PURE WHITE and soft light grey shading only (no other colors at all), so it can be recolored in the game. Centered, filling about 80% of the picture. Fully transparent background, no shadow, no text.",
-   "est_usd": 0.09
-  },
-  {
-   "id": "ch30_helper",
-   "op": "edit",
-   "images": [
-    "art-gen/refs/style_chars.png"
-   ],
-   "size": "1536x1024",
-   "quality": "high",
-   "prompt": "The attached picture shows the helper characters (top row) from my mobile puzzle game. Paint a character sheet for a NEW helper in the same whimsical picture-book gouache style (soft painted brush texture, warm storybook colors, NOT realistic, NOT 3D, NOT glossy plastic), matching them exactly in style, cuteness and level of detail.\n\nThe character: a tiny friendly baby COMET FOX, soft glowing pale-blue fur with a cream belly, a long sparkly tail like a comet tail, big shiny eyes and rosy cheeks.\n\nShow the SAME character in 4 poses side by side, left to right, evenly spaced, all the same size, not touching:\nPose 1: leaping through the air, arms and legs stretched out.\nPose 2: landing, knees bent, a small puff of dust under its feet.\nPose 3: standing and holding up a small clear square glass patch.\nPose 4: cheering happily, happy closed eyes.\n\nFully transparent background, no ground shadow, no text.",
-   "est_usd": 0.09
-  },
-  {
-   "id": "ch30_bg",
-   "op": "edit",
-   "images": [
-    "art-gen/refs/style_bg_rainy.png"
-   ],
-   "size": "1024x1536",
-   "quality": "high",
-   "background": "opaque",
-   "prompt": "The attached picture is a background from my mobile puzzle game. Paint a NEW background in the same whimsical picture-book gouache style (soft painted brush texture, warm storybook colors, NOT realistic, NOT 3D, NOT glossy plastic), matching its painting style, softness and color richness exactly, but with a completely different place.\n\nScene: the edge of a giant friendly black hole in space. On the left and right edges, bright swirling ribbons of golden, pink and violet star dust curving around, with small planets and sparkles. Far behind, the big dark round black hole with a glowing golden ring of light around it, soft and dreamy, in haze. At the top, a deep violet space sky full of stars. At the bottom, swirling glowing nebula clouds. No ground. Calm and magical, not scary.\n\nKeep the whole middle of the picture calm and simple (soft hazy sky and blurred distance) so game jars can sit on top of it. No characters, no animals, no text. Full image, no transparent areas.",
-   "est_usd": 0.09
-  },
-  {
-   "id": "ch30_shelf",
-   "op": "edit",
-   "images": [
-    "art-gen/refs/style_jars.png"
-   ],
-   "size": "1536x1024",
-   "quality": "high",
-   "prompt": "The attached picture shows jars from my mobile puzzle game. Paint ONE long game shelf in the same whimsical picture-book gouache style (soft painted brush texture, warm storybook colors, NOT realistic, NOT 3D, NOT glossy plastic), matching it.\n\nThe shelf: a long floating shelf of glowing violet crystal with golden star-dust swirling along the front and a small sparkle at each end. Front view, centered, about 95% of the picture width and about 1/6 of its height. The middle of the shelf is plain and even so it can be stretched. The top face is flat and visible so jars can stand on it.\n\nFully transparent background, no shadow, no text.",
-   "est_usd": 0.09
-  },
-  {
-   "id": "ch30_ui",
-   "op": "edit",
-   "images": [
-    "art-gen/refs/style_ui.png"
-   ],
-   "size": "1536x1024",
-   "quality": "high",
-   "prompt": "The attached picture is the UI kit from one chapter of my mobile puzzle game: a big panel at the top, a wide button in the middle, a round button at bottom-left and a pill bar at bottom-right. Paint a NEW UI kit with EXACTLY the same 4 pieces in the same layout, positions and sizes, in the same whimsical picture-book gouache style (soft painted brush texture, warm storybook colors, NOT realistic, NOT 3D, NOT glossy plastic), matching its painted texture.\n\nTheme: Black Hole Edge. Panel: a deep violet board with a glowing golden swirl border and tiny sparkles at the corners. Wide button: a chunky glossy glowing gold painted button with a soft highlight. Round button: a glowing golden ring frame with a deep black-violet middle. Pill bar: a long rounded bar with the same golden frame and deep black-violet middle.\n\nThe middles must be plain and even, with NO text, NO icons, NO symbols. Fully transparent background around the pieces, no shadow.",
-   "est_usd": 0.09
-  },
-  {
-   "id": "ch30_parts",
-   "op": "edit",
-   "images": [
-    "art-gen/refs/style_chars.png"
-   ],
-   "size": "1536x1024",
-   "quality": "high",
-   "prompt": "Paint a sprite sheet in the same whimsical picture-book gouache style (soft painted brush texture, warm storybook colors, NOT realistic, NOT 3D, NOT glossy plastic), matching the attached picture's style, with 3 separate small objects side by side, evenly spaced, not touching:\n1. ONE small swirling golden sparkle.\n2. ONE small round grey space rock (asteroid) with tiny craters.\n3. ONE small twinkling white star.\nFully transparent background, no shadow, no text.",
+   "prompt": "Edit the attached image. Keep every pixel of the jar exactly the same: same size, same position, same canvas, same glass, same golden star-dust swirl base, same comet tail, same style. The glass stays CLEAR and SEE-THROUGH exactly like in the attached image: the inside of the jar is transparent (alpha), not white, not milky, not filled. Transparent background.\n\nAdd ONE thin plain WHITE satin ribbon wrapped snugly around the glass a little below the rim, with a small neat white bow on the front. The ribbon hugs the glass and must NOT stick out past the left or right edge of the glass. Pure white ribbon only, nothing else changes.\n\nVery important: do NOT move, resize, stretch or redraw the jar. The jar, its base and its decorations stay pixel for pixel in exactly the same place and size on the same canvas as in the attached image.",
+   "input_fidelity": "high",
    "est_usd": 0.09
   }
  ]
