@@ -102,10 +102,15 @@ def cost_of(usage, price):
 def main():
     if not KEY:
         sys.exit("OPENAI_API_KEY is missing")
-    job = json.load(open(os.path.join(ROOT, "art-gen", "job.json")))
+    jobp = os.environ.get("JOB") or os.path.join("art-gen", "job.json")
+    if not os.path.exists(os.path.join(ROOT, jobp)):
+        log("no job file", jobp)
+        return
+    job = json.load(open(os.path.join(ROOT, jobp)))
     os.makedirs(OUT, exist_ok=True)
     report = {"steps": [], "spent_usd_est": 0.0}
-    logp = os.path.join(OUT, "log.json")
+    tag = os.path.splitext(os.path.basename(jobp))[0]
+    logp = os.path.join(OUT, "log.json" if tag == "job" else "log_" + tag + ".json")
     total_before = json.load(open(logp)).get("all_runs_usd_est", 0.0) if os.path.exists(logp) else 0.0
     models = list_models()
     image_models = [m for m in models if "image" in m or "dall" in m]

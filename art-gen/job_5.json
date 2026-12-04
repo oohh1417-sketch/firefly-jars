@@ -1,0 +1,257 @@
+{
+ "model": [
+  "gpt-image-2.5-sunburst"
+ ],
+ "budget_usd": 3.0,
+ "price": {
+  "text_in": 5,
+  "image_in": 10,
+  "image_out": 40
+ },
+ "steps": [
+  {
+   "id": "ch23_closed",
+   "op": "edit",
+   "images": [
+    "art-gen/refs/style_jars.png"
+   ],
+   "size": "1024x1536",
+   "quality": "high",
+   "prompt": "The attached picture shows five jars from my mobile puzzle game. Paint a NEW sixth jar in EXACTLY the same whimsical picture-book gouache style (soft painted brush texture, warm storybook colors, clear see-through glass with soft blue-white edge highlights, NOT realistic, NOT 3D, NOT glossy plastic). Do not copy any of the five jars.\n\nTheme: Candy Clouds, a sweet land of cotton-candy clouds and candy treats.\n\nThe jar is a 'candy jar': its base is a big round pink-and-white swirl lollipop lying flat like a plate, with a fluffy pink cotton candy cloud around it. A red-and-white striped candy cane hooks over the RIGHT side of the glass.\n\nThe jar is CLOSED with its lid on: the lid is a big swirl of soft pink whipped frosting like the top of a cupcake, with rainbow sprinkles and one red cherry on top. The lid sits snugly on the rim.\n\nOnly ONE jar, about 2.2 times taller than it is wide, standing upright, centered, front view, filling most of the picture height. The middle of the glass is clear, empty and see-through. Fully transparent background, nothing inside the jar, no text, no ground shadow.",
+   "est_usd": 0.09
+  },
+  {
+   "id": "ch23_open",
+   "op": "edit",
+   "images": [
+    "@ch23_closed"
+   ],
+   "size": "1024x1536",
+   "quality": "high",
+   "prompt": "Edit the attached image. Keep every pixel of the jar exactly the same: same size, same position, same canvas, same glass, same lollipop base with cotton candy, same candy cane, same style. The glass stays CLEAR and SEE-THROUGH exactly like in the attached image: the inside of the jar is transparent (alpha), not white, not milky, not filled.\n\nRemove ONLY the lid (the pink frosting swirl lid with the cherry). Where it was, show the jar's open top: the clear glass opening with a soft round glass rim, seen slightly from above, so the jar looks open and empty inside. Fully transparent background, no shadow, nothing else added.",
+   "est_usd": 0.09
+  },
+  {
+   "id": "ch23_lid",
+   "op": "edit",
+   "images": [
+    "@ch23_closed"
+   ],
+   "size": "1024x1536",
+   "quality": "high",
+   "prompt": "Edit the attached image. Keep ONLY the lid (the pink frosting swirl lid with the cherry) exactly as it is: same size, same position on the same canvas, same colors, same style.\n\nRemove everything else: the glass jar and everything around and below it. Fully transparent background, no shadow, nothing added. The bottom edge of the lid should be clean and flat, as if it was lifted straight off the jar.",
+   "est_usd": 0.09
+  },
+  {
+   "id": "ch23_cracked",
+   "op": "edit",
+   "images": [
+    "@ch23_open"
+   ],
+   "size": "1024x1536",
+   "quality": "high",
+   "prompt": "Edit the attached image. Keep every pixel of the jar exactly the same: same size, same position, same canvas, same glass, same lollipop base with cotton candy, same candy cane, same style. The glass stays CLEAR and SEE-THROUGH exactly like in the attached image: the inside of the jar is transparent (alpha), not white, not milky, not filled. Transparent background.\n\nAdd cartoon-style glass cracks, drawn like a children's picture book: a small V-shaped chip missing from the glass rim on the upper right, and from it three bold zig-zag cracks running down the upper-right third of the glass. The cracks are thick WHITE lines with a thin GREY outline, clearly visible. NOT dark or black.\n\nThe cracks are ONLY on the glass. Nothing else changes.",
+   "est_usd": 0.09
+  },
+  {
+   "id": "ch23_ribbon",
+   "op": "edit",
+   "images": [
+    "@ch23_open"
+   ],
+   "size": "1024x1536",
+   "quality": "high",
+   "prompt": "Edit the attached image. Keep every pixel of the jar exactly the same: same size, same position, same canvas, same glass, same lollipop base with cotton candy, same candy cane, same style. The glass stays CLEAR and SEE-THROUGH exactly like in the attached image: the inside of the jar is transparent (alpha), not white, not milky, not filled. Transparent background.\n\nAdd ONE thin plain WHITE satin ribbon wrapped snugly around the glass a little below the rim, with a small neat white bow on the front. The ribbon hugs the glass and must NOT stick out past the left or right edge of the glass. Pure white ribbon only, nothing else changes.",
+   "est_usd": 0.09
+  },
+  {
+   "id": "ch23_item",
+   "op": "edit",
+   "images": [
+    "art-gen/refs/style_chars.png"
+   ],
+   "size": "1024x1024",
+   "quality": "high",
+   "prompt": "The attached picture shows helpers (top row) and the white items players sort (bottom row) from my mobile puzzle game. Paint ONE new item in the same whimsical picture-book gouache style (soft painted brush texture, warm storybook colors, NOT realistic, NOT 3D, NOT glossy plastic), matching the white bottom-row items exactly in style and shading.\n\nThe item: ONE classic cartoon WRAPPED CANDY, a round sweet in its wrapper with two twisted ends sticking out to the sides. No face.\n\nPaint it in PURE WHITE and soft light grey shading only (no other colors at all), so it can be recolored in the game. Centered, filling about 80% of the picture. Fully transparent background, no shadow, no text.",
+   "est_usd": 0.09
+  },
+  {
+   "id": "ch23_helper",
+   "op": "edit",
+   "images": [
+    "art-gen/refs/style_chars.png"
+   ],
+   "size": "1536x1024",
+   "quality": "high",
+   "prompt": "The attached picture shows the helper characters (top row) from my mobile puzzle game. Paint a character sheet for a NEW helper in the same whimsical picture-book gouache style (soft painted brush texture, warm storybook colors, NOT realistic, NOT 3D, NOT glossy plastic), matching them exactly in style, cuteness and level of detail.\n\nThe character: a tiny friendly baby UNICORN, soft white coat with a pastel pink-and-lilac curly mane and tail, a tiny golden horn, big shiny eyes and rosy cheeks.\n\nShow the SAME character in 4 poses side by side, left to right, evenly spaced, all the same size, not touching:\nPose 1: leaping through the air, legs stretched out, mane flying.\nPose 2: landing, knees bent, a small puff of dust under its feet.\nPose 3: standing and holding up a small clear square glass patch.\nPose 4: cheering happily, happy closed eyes.\n\nFully transparent background, no ground shadow, no text.",
+   "est_usd": 0.09
+  },
+  {
+   "id": "ch23_bg",
+   "op": "edit",
+   "images": [
+    "art-gen/refs/style_bg_rainy.png"
+   ],
+   "size": "1024x1536",
+   "quality": "high",
+   "background": "opaque",
+   "prompt": "The attached picture is a background from my mobile puzzle game. Paint a NEW background in the same whimsical picture-book gouache style (soft painted brush texture, warm storybook colors, NOT realistic, NOT 3D, NOT glossy plastic), matching its painting style, softness and color richness exactly, but with a completely different place.\n\nScene: a sweet candy land in the sky. On the left and right edges, big pink and lilac cotton-candy clouds, giant lollipops, candy cane poles and gumdrop hills. Far behind, soft pastel candy mountains with white icing tops in pink haze. At the top, a soft pastel pink and baby-blue sky with a faint rainbow. At the bottom, fluffy pink cotton-candy clouds with sprinkles. No faces on anything.\n\nKeep the whole middle of the picture calm and simple (soft hazy sky and blurred distance) so game jars can sit on top of it. No characters, no animals, no text. Full image, no transparent areas.",
+   "est_usd": 0.09
+  },
+  {
+   "id": "ch23_shelf",
+   "op": "edit",
+   "images": [
+    "art-gen/refs/style_jars.png"
+   ],
+   "size": "1536x1024",
+   "quality": "high",
+   "prompt": "The attached picture shows jars from my mobile puzzle game. Paint ONE long game shelf in the same whimsical picture-book gouache style (soft painted brush texture, warm storybook colors, NOT realistic, NOT 3D, NOT glossy plastic), matching it.\n\nThe shelf: a long chocolate wafer bar with a layer of pink icing on top, colorful sprinkles, and a small gumdrop at each end. Front view, centered, about 95% of the picture width and about 1/6 of its height. The middle of the shelf is plain and even so it can be stretched. The top face is flat and visible so jars can stand on it.\n\nFully transparent background, no shadow, no text.",
+   "est_usd": 0.09
+  },
+  {
+   "id": "ch23_ui",
+   "op": "edit",
+   "images": [
+    "art-gen/refs/style_ui.png"
+   ],
+   "size": "1536x1024",
+   "quality": "high",
+   "prompt": "The attached picture is the UI kit from one chapter of my mobile puzzle game: a big panel at the top, a wide button in the middle, a round button at bottom-left and a pill bar at bottom-right. Paint a NEW UI kit with EXACTLY the same 4 pieces in the same layout, positions and sizes, in the same whimsical picture-book gouache style (soft painted brush texture, warm storybook colors, NOT realistic, NOT 3D, NOT glossy plastic), matching its painted texture.\n\nTheme: Candy Clouds. Panel: a soft pink icing board with a white frosting border and tiny rainbow sprinkles at the corners. Wide button: a chunky glossy bubblegum-pink painted button with a soft highlight. Round button: a white frosting ring frame with a deep berry-pink middle. Pill bar: a long rounded bar with the same frosting frame and deep berry-pink middle.\n\nThe middles must be plain and even, with NO text, NO icons, NO symbols. Fully transparent background around the pieces, no shadow.",
+   "est_usd": 0.09
+  },
+  {
+   "id": "ch23_parts",
+   "op": "edit",
+   "images": [
+    "art-gen/refs/style_chars.png"
+   ],
+   "size": "1536x1024",
+   "quality": "high",
+   "prompt": "Paint a sprite sheet in the same whimsical picture-book gouache style (soft painted brush texture, warm storybook colors, NOT realistic, NOT 3D, NOT glossy plastic), matching the attached picture's style, with 3 separate small objects side by side, evenly spaced, not touching:\n1. ONE small rainbow candy sprinkle, a short rounded stick.\n2. ONE small pink cotton candy cloud puff.\n3. ONE small sparkly golden star.\nFully transparent background, no shadow, no text.",
+   "est_usd": 0.09
+  },
+  {
+   "id": "ch24_closed",
+   "op": "edit",
+   "images": [
+    "art-gen/refs/style_jars.png"
+   ],
+   "size": "1024x1536",
+   "quality": "high",
+   "prompt": "The attached picture shows five jars from my mobile puzzle game. Paint a NEW sixth jar in EXACTLY the same whimsical picture-book gouache style (soft painted brush texture, warm storybook colors, clear see-through glass with soft blue-white edge highlights, NOT realistic, NOT 3D, NOT glossy plastic). Do not copy any of the five jars.\n\nTheme: Thunder Peaks, high stormy mountain peaks with friendly thunderclouds.\n\nThe jar is a 'storm jar': its base is a jagged slate-blue mountain rock with a few small glowing yellow crystals. A small grey-blue storm cloud with a tiny yellow lightning zig-zag hugs the LEFT side of the glass near the top.\n\nThe jar is CLOSED with its lid on: the lid is a round puffy dark grey-blue thundercloud cap with a small bright yellow lightning bolt sticking out of its side. The lid sits snugly on the rim.\n\nOnly ONE jar, about 2.2 times taller than it is wide, standing upright, centered, front view, filling most of the picture height. The middle of the glass is clear, empty and see-through. Fully transparent background, nothing inside the jar, no text, no ground shadow.",
+   "est_usd": 0.09
+  },
+  {
+   "id": "ch24_open",
+   "op": "edit",
+   "images": [
+    "@ch24_closed"
+   ],
+   "size": "1024x1536",
+   "quality": "high",
+   "prompt": "Edit the attached image. Keep every pixel of the jar exactly the same: same size, same position, same canvas, same glass, same slate mountain rock base, same yellow crystals, same little storm cloud, same style. The glass stays CLEAR and SEE-THROUGH exactly like in the attached image: the inside of the jar is transparent (alpha), not white, not milky, not filled.\n\nRemove ONLY the lid (the puffy thundercloud lid with the lightning bolt). Where it was, show the jar's open top: the clear glass opening with a soft round glass rim, seen slightly from above, so the jar looks open and empty inside. Fully transparent background, no shadow, nothing else added.",
+   "est_usd": 0.09
+  },
+  {
+   "id": "ch24_lid",
+   "op": "edit",
+   "images": [
+    "@ch24_closed"
+   ],
+   "size": "1024x1536",
+   "quality": "high",
+   "prompt": "Edit the attached image. Keep ONLY the lid (the puffy thundercloud lid with the lightning bolt) exactly as it is: same size, same position on the same canvas, same colors, same style.\n\nRemove everything else: the glass jar and everything around and below it. Fully transparent background, no shadow, nothing added. The bottom edge of the lid should be clean and flat, as if it was lifted straight off the jar.",
+   "est_usd": 0.09
+  },
+  {
+   "id": "ch24_cracked",
+   "op": "edit",
+   "images": [
+    "@ch24_open"
+   ],
+   "size": "1024x1536",
+   "quality": "high",
+   "prompt": "Edit the attached image. Keep every pixel of the jar exactly the same: same size, same position, same canvas, same glass, same slate mountain rock base, same yellow crystals, same little storm cloud, same style. The glass stays CLEAR and SEE-THROUGH exactly like in the attached image: the inside of the jar is transparent (alpha), not white, not milky, not filled. Transparent background.\n\nAdd cartoon-style glass cracks, drawn like a children's picture book: a small V-shaped chip missing from the glass rim on the upper right, and from it three bold zig-zag cracks running down the upper-right third of the glass. The cracks are thick WHITE lines with a thin GREY outline, clearly visible. NOT dark or black.\n\nThe cracks are ONLY on the glass. Nothing else changes.",
+   "est_usd": 0.09
+  },
+  {
+   "id": "ch24_ribbon",
+   "op": "edit",
+   "images": [
+    "@ch24_open"
+   ],
+   "size": "1024x1536",
+   "quality": "high",
+   "prompt": "Edit the attached image. Keep every pixel of the jar exactly the same: same size, same position, same canvas, same glass, same slate mountain rock base, same yellow crystals, same little storm cloud, same style. The glass stays CLEAR and SEE-THROUGH exactly like in the attached image: the inside of the jar is transparent (alpha), not white, not milky, not filled. Transparent background.\n\nAdd ONE thin plain WHITE satin ribbon wrapped snugly around the glass a little below the rim, with a small neat white bow on the front. The ribbon hugs the glass and must NOT stick out past the left or right edge of the glass. Pure white ribbon only, nothing else changes.",
+   "est_usd": 0.09
+  },
+  {
+   "id": "ch24_item",
+   "op": "edit",
+   "images": [
+    "art-gen/refs/style_chars.png"
+   ],
+   "size": "1024x1024",
+   "quality": "high",
+   "prompt": "The attached picture shows helpers (top row) and the white items players sort (bottom row) from my mobile puzzle game. Paint ONE new item in the same whimsical picture-book gouache style (soft painted brush texture, warm storybook colors, NOT realistic, NOT 3D, NOT glossy plastic), matching the white bottom-row items exactly in style and shading.\n\nThe item: ONE classic cartoon LIGHTNING BOLT, a chunky zig-zag shape with rounded corners. No face.\n\nPaint it in PURE WHITE and soft light grey shading only (no other colors at all), so it can be recolored in the game. Centered, filling about 80% of the picture. Fully transparent background, no shadow, no text.",
+   "est_usd": 0.09
+  },
+  {
+   "id": "ch24_helper",
+   "op": "edit",
+   "images": [
+    "art-gen/refs/style_chars.png"
+   ],
+   "size": "1536x1024",
+   "quality": "high",
+   "prompt": "The attached picture shows the helper characters (top row) from my mobile puzzle game. Paint a character sheet for a NEW helper in the same whimsical picture-book gouache style (soft painted brush texture, warm storybook colors, NOT realistic, NOT 3D, NOT glossy plastic), matching them exactly in style, cuteness and level of detail.\n\nThe character: a tiny friendly baby STORM KITTEN, fluffy soft blue-grey fur with a white tummy and white paws, a zig-zag pale yellow mark on its forehead, big shiny eyes and rosy cheeks.\n\nShow the SAME character in 4 poses side by side, left to right, evenly spaced, all the same size, not touching:\nPose 1: leaping through the air, arms and legs stretched out.\nPose 2: landing, knees bent, a small puff of dust under its feet.\nPose 3: standing and holding up a small clear square glass patch.\nPose 4: cheering happily, happy closed eyes.\n\nFully transparent background, no ground shadow, no text.",
+   "est_usd": 0.09
+  },
+  {
+   "id": "ch24_bg",
+   "op": "edit",
+   "images": [
+    "art-gen/refs/style_bg_rainy.png"
+   ],
+   "size": "1024x1536",
+   "quality": "high",
+   "background": "opaque",
+   "prompt": "The attached picture is a background from my mobile puzzle game. Paint a NEW background in the same whimsical picture-book gouache style (soft painted brush texture, warm storybook colors, NOT realistic, NOT 3D, NOT glossy plastic), matching its painting style, softness and color richness exactly, but with a completely different place.\n\nScene: high rocky mountain peaks on a stormy but friendly day. On the left and right edges, tall jagged slate-blue peaks with small waterfalls and glowing yellow crystals. Far behind, more mountain tops above a sea of clouds with a soft distant lightning glow. At the top, big rolling dark blue and purple storm clouds with soft golden light breaking through. At the bottom, rocky ground with puddles and little blue flowers.\n\nKeep the whole middle of the picture calm and simple (soft hazy sky and blurred distance) so game jars can sit on top of it. No characters, no animals, no text. Full image, no transparent areas.",
+   "est_usd": 0.09
+  },
+  {
+   "id": "ch24_shelf",
+   "op": "edit",
+   "images": [
+    "art-gen/refs/style_jars.png"
+   ],
+   "size": "1536x1024",
+   "quality": "high",
+   "prompt": "The attached picture shows jars from my mobile puzzle game. Paint ONE long game shelf in the same whimsical picture-book gouache style (soft painted brush texture, warm storybook colors, NOT realistic, NOT 3D, NOT glossy plastic), matching it.\n\nThe shelf: a long flat slate-blue rock ledge with small glowing yellow crystals at each end. Front view, centered, about 95% of the picture width and about 1/6 of its height. The middle of the shelf is plain and even so it can be stretched. The top face is flat and visible so jars can stand on it.\n\nFully transparent background, no shadow, no text.",
+   "est_usd": 0.09
+  },
+  {
+   "id": "ch24_ui",
+   "op": "edit",
+   "images": [
+    "art-gen/refs/style_ui.png"
+   ],
+   "size": "1536x1024",
+   "quality": "high",
+   "prompt": "The attached picture is the UI kit from one chapter of my mobile puzzle game: a big panel at the top, a wide button in the middle, a round button at bottom-left and a pill bar at bottom-right. Paint a NEW UI kit with EXACTLY the same 4 pieces in the same layout, positions and sizes, in the same whimsical picture-book gouache style (soft painted brush texture, warm storybook colors, NOT realistic, NOT 3D, NOT glossy plastic), matching its painted texture.\n\nTheme: Thunder Peaks. Panel: a deep slate-blue stone board with a thin glowing yellow zig-zag border and tiny lightning sparks at the corners. Wide button: a chunky glossy electric-yellow painted button with a soft highlight. Round button: a slate stone ring frame with a deep indigo middle. Pill bar: a long rounded bar with the same slate frame and deep indigo middle.\n\nThe middles must be plain and even, with NO text, NO icons, NO symbols. Fully transparent background around the pieces, no shadow.",
+   "est_usd": 0.09
+  },
+  {
+   "id": "ch24_parts",
+   "op": "edit",
+   "images": [
+    "art-gen/refs/style_chars.png"
+   ],
+   "size": "1536x1024",
+   "quality": "high",
+   "prompt": "Paint a sprite sheet in the same whimsical picture-book gouache style (soft painted brush texture, warm storybook colors, NOT realistic, NOT 3D, NOT glossy plastic), matching the attached picture's style, with 3 separate small objects side by side, evenly spaced, not touching:\n1. ONE small blue raindrop.\n2. ONE small dark grey-blue storm cloud puff.\n3. ONE small glowing yellow spark.\nFully transparent background, no shadow, no text.",
+   "est_usd": 0.09
+  }
+ ]
+}

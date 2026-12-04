@@ -1,0 +1,257 @@
+{
+ "model": [
+  "gpt-image-2.5-sunburst"
+ ],
+ "budget_usd": 3.0,
+ "price": {
+  "text_in": 5,
+  "image_in": 10,
+  "image_out": 40
+ },
+ "steps": [
+  {
+   "id": "ch19_closed",
+   "op": "edit",
+   "images": [
+    "art-gen/refs/style_jars.png"
+   ],
+   "size": "1024x1536",
+   "quality": "high",
+   "prompt": "The attached picture shows five jars from my mobile puzzle game. Paint a NEW sixth jar in EXACTLY the same whimsical picture-book gouache style (soft painted brush texture, warm storybook colors, clear see-through glass with soft blue-white edge highlights, NOT realistic, NOT 3D, NOT glossy plastic). Do not copy any of the five jars.\n\nTheme: Alpine Bells, a snowy mountain village with wooden chalets and cowbells.\n\nThe jar is a 'chalet jar': its base is a round wooden chalet-style bucket with carved red heart cut-outs and a little row of snow on it, with white edelweiss flowers at the front. A thick red-and-white woven strap with a small golden cowbell hangs across the RIGHT side of the glass.\n\nThe jar is CLOSED with its lid on: the lid is a little snowy wooden chalet roof (two sloping brown wooden roof sides covered in soft white snow) with a tiny chimney. The lid sits snugly on the rim.\n\nOnly ONE jar, about 2.2 times taller than it is wide, standing upright, centered, front view, filling most of the picture height. The middle of the glass is clear, empty and see-through. Fully transparent background, nothing inside the jar, no text, no ground shadow.",
+   "est_usd": 0.09
+  },
+  {
+   "id": "ch19_open",
+   "op": "edit",
+   "images": [
+    "@ch19_closed"
+   ],
+   "size": "1024x1536",
+   "quality": "high",
+   "prompt": "Edit the attached image. Keep every pixel of the jar exactly the same: same size, same position, same canvas, same glass, same wooden chalet bucket base with hearts, same edelweiss, same strap and cowbell, same style. The glass stays CLEAR and SEE-THROUGH exactly like in the attached image: the inside of the jar is transparent (alpha), not white, not milky, not filled.\n\nRemove ONLY the lid (the snowy chalet roof lid). Where it was, show the jar's open top: the clear glass opening with a soft round glass rim, seen slightly from above, so the jar looks open and empty inside. Fully transparent background, no shadow, nothing else added.",
+   "est_usd": 0.09
+  },
+  {
+   "id": "ch19_lid",
+   "op": "edit",
+   "images": [
+    "@ch19_closed"
+   ],
+   "size": "1024x1536",
+   "quality": "high",
+   "prompt": "Edit the attached image. Keep ONLY the lid (the snowy chalet roof lid) exactly as it is: same size, same position on the same canvas, same colors, same style.\n\nRemove everything else: the glass jar and everything around and below it. Fully transparent background, no shadow, nothing added. The bottom edge of the lid should be clean and flat, as if it was lifted straight off the jar.",
+   "est_usd": 0.09
+  },
+  {
+   "id": "ch19_cracked",
+   "op": "edit",
+   "images": [
+    "@ch19_open"
+   ],
+   "size": "1024x1536",
+   "quality": "high",
+   "prompt": "Edit the attached image. Keep every pixel of the jar exactly the same: same size, same position, same canvas, same glass, same wooden chalet bucket base with hearts, same edelweiss, same strap and cowbell, same style. The glass stays CLEAR and SEE-THROUGH exactly like in the attached image: the inside of the jar is transparent (alpha), not white, not milky, not filled. Transparent background.\n\nAdd cartoon-style glass cracks, drawn like a children's picture book: a small V-shaped chip missing from the glass rim on the upper right, and from it three bold zig-zag cracks running down the upper-right third of the glass. The cracks are thick WHITE lines with a thin GREY outline, clearly visible. NOT dark or black.\n\nThe cracks are ONLY on the glass. Nothing else changes.",
+   "est_usd": 0.09
+  },
+  {
+   "id": "ch19_ribbon",
+   "op": "edit",
+   "images": [
+    "@ch19_open"
+   ],
+   "size": "1024x1536",
+   "quality": "high",
+   "prompt": "Edit the attached image. Keep every pixel of the jar exactly the same: same size, same position, same canvas, same glass, same wooden chalet bucket base with hearts, same edelweiss, same strap and cowbell, same style. The glass stays CLEAR and SEE-THROUGH exactly like in the attached image: the inside of the jar is transparent (alpha), not white, not milky, not filled. Transparent background.\n\nAdd ONE thin plain WHITE satin ribbon wrapped snugly around the glass a little below the rim, with a small neat white bow on the front. The ribbon hugs the glass and must NOT stick out past the left or right edge of the glass. Pure white ribbon only, nothing else changes.",
+   "est_usd": 0.09
+  },
+  {
+   "id": "ch19_item",
+   "op": "edit",
+   "images": [
+    "art-gen/refs/style_chars.png"
+   ],
+   "size": "1024x1024",
+   "quality": "high",
+   "prompt": "The attached picture shows helpers (top row) and the white items players sort (bottom row) from my mobile puzzle game. Paint ONE new item in the same whimsical picture-book gouache style (soft painted brush texture, warm storybook colors, NOT realistic, NOT 3D, NOT glossy plastic), matching the white bottom-row items exactly in style and shading.\n\nThe item: ONE classic cartoon COWBELL, wider at the bottom, with a small loop on top and a round clapper peeking out below. No face.\n\nPaint it in PURE WHITE and soft light grey shading only (no other colors at all), so it can be recolored in the game. Centered, filling about 80% of the picture. Fully transparent background, no shadow, no text.",
+   "est_usd": 0.09
+  },
+  {
+   "id": "ch19_helper",
+   "op": "edit",
+   "images": [
+    "art-gen/refs/style_chars.png"
+   ],
+   "size": "1536x1024",
+   "quality": "high",
+   "prompt": "The attached picture shows the helper characters (top row) from my mobile puzzle game. Paint a character sheet for a NEW helper in the same whimsical picture-book gouache style (soft painted brush texture, warm storybook colors, NOT realistic, NOT 3D, NOT glossy plastic), matching them exactly in style, cuteness and level of detail.\n\nThe character: a tiny friendly baby MOUNTAIN GOAT kid, fluffy white fur, two tiny curved horns, big shiny eyes, rosy cheeks and a small red knitted scarf.\n\nShow the SAME character in 4 poses side by side, left to right, evenly spaced, all the same size, not touching:\nPose 1: leaping through the air, legs stretched out.\nPose 2: landing, knees bent, a small puff of dust under its feet.\nPose 3: standing and holding up a small clear square glass patch.\nPose 4: cheering happily, happy closed eyes.\n\nFully transparent background, no ground shadow, no text.",
+   "est_usd": 0.09
+  },
+  {
+   "id": "ch19_bg",
+   "op": "edit",
+   "images": [
+    "art-gen/refs/style_bg_rainy.png"
+   ],
+   "size": "1024x1536",
+   "quality": "high",
+   "background": "opaque",
+   "prompt": "The attached picture is a background from my mobile puzzle game. Paint a NEW background in the same whimsical picture-book gouache style (soft painted brush texture, warm storybook colors, NOT realistic, NOT 3D, NOT glossy plastic), matching its painting style, softness and color richness exactly, but with a completely different place.\n\nScene: an alpine mountain village on a crisp sunny winter morning. On the left and right edges, cozy wooden chalets with snowy roofs, flower boxes with red flowers and tall snowy pine trees. Far behind, a calm blue lake and big snowy mountain peaks in soft blue haze. At the top, a clear pale blue sky with soft clouds. At the bottom, soft snowy ground with a wooden fence and small pine trees.\n\nKeep the whole middle of the picture calm and simple (soft hazy sky and blurred distance) so game jars can sit on top of it. No characters, no animals, no text. Full image, no transparent areas.",
+   "est_usd": 0.09
+  },
+  {
+   "id": "ch19_shelf",
+   "op": "edit",
+   "images": [
+    "art-gen/refs/style_jars.png"
+   ],
+   "size": "1536x1024",
+   "quality": "high",
+   "prompt": "The attached picture shows jars from my mobile puzzle game. Paint ONE long game shelf in the same whimsical picture-book gouache style (soft painted brush texture, warm storybook colors, NOT realistic, NOT 3D, NOT glossy plastic), matching it.\n\nThe shelf: a long wooden chalet balcony beam with carved heart cut-outs along the front, soft white snow along the top edge, and a small red flower pot at each end. Front view, centered, about 95% of the picture width and about 1/6 of its height. The middle of the shelf is plain and even so it can be stretched. The top face is flat and visible so jars can stand on it.\n\nFully transparent background, no shadow, no text.",
+   "est_usd": 0.09
+  },
+  {
+   "id": "ch19_ui",
+   "op": "edit",
+   "images": [
+    "art-gen/refs/style_ui.png"
+   ],
+   "size": "1536x1024",
+   "quality": "high",
+   "prompt": "The attached picture is the UI kit from one chapter of my mobile puzzle game: a big panel at the top, a wide button in the middle, a round button at bottom-left and a pill bar at bottom-right. Paint a NEW UI kit with EXACTLY the same 4 pieces in the same layout, positions and sizes, in the same whimsical picture-book gouache style (soft painted brush texture, warm storybook colors, NOT realistic, NOT 3D, NOT glossy plastic), matching its painted texture.\n\nTheme: Alpine Bells. Panel: a pale carved wooden board with soft snow on the top edge and tiny red hearts at the corners. Wide button: a chunky glossy cherry-red painted button with a soft highlight. Round button: a carved wooden ring frame with a deep pine-green middle. Pill bar: a long rounded bar with the same wooden frame and deep pine-green middle.\n\nThe middles must be plain and even, with NO text, NO icons, NO symbols. Fully transparent background around the pieces, no shadow.",
+   "est_usd": 0.09
+  },
+  {
+   "id": "ch19_parts",
+   "op": "edit",
+   "images": [
+    "art-gen/refs/style_chars.png"
+   ],
+   "size": "1536x1024",
+   "quality": "high",
+   "prompt": "Paint a sprite sheet in the same whimsical picture-book gouache style (soft painted brush texture, warm storybook colors, NOT realistic, NOT 3D, NOT glossy plastic), matching the attached picture's style, with 3 separate small objects side by side, evenly spaced, not touching:\n1. ONE soft white snowflake.\n2. ONE small brown eagle soaring with wings spread, side view, facing right.\n3. ONE small white edelweiss flower.\nFully transparent background, no shadow, no text.",
+   "est_usd": 0.09
+  },
+  {
+   "id": "ch20_closed",
+   "op": "edit",
+   "images": [
+    "art-gen/refs/style_jars.png"
+   ],
+   "size": "1024x1536",
+   "quality": "high",
+   "prompt": "The attached picture shows five jars from my mobile puzzle game. Paint a NEW sixth jar in EXACTLY the same whimsical picture-book gouache style (soft painted brush texture, warm storybook colors, clear see-through glass with soft blue-white edge highlights, NOT realistic, NOT 3D, NOT glossy plastic). Do not copy any of the five jars.\n\nTheme: Ember Volcano, a warm friendly volcano island with glowing lava rivers.\n\nThe jar is a 'lava rock jar': its base is a chunky dark charcoal volcanic rock with glowing orange lava cracks running through it and two small red fire flowers. A curvy ribbon of glowing orange lava rock curls up the LEFT side of the glass like a handle.\n\nThe jar is CLOSED with its lid on: the lid is a small cute volcano cone made of dark rock with a soft glowing orange lava top and a tiny puff of grey smoke curling up. The lid sits snugly on the rim.\n\nOnly ONE jar, about 2.2 times taller than it is wide, standing upright, centered, front view, filling most of the picture height. The middle of the glass is clear, empty and see-through. Fully transparent background, nothing inside the jar, no text, no ground shadow.",
+   "est_usd": 0.09
+  },
+  {
+   "id": "ch20_open",
+   "op": "edit",
+   "images": [
+    "@ch20_closed"
+   ],
+   "size": "1024x1536",
+   "quality": "high",
+   "prompt": "Edit the attached image. Keep every pixel of the jar exactly the same: same size, same position, same canvas, same glass, same lava rock base, same fire flowers, same lava handle, same style. The glass stays CLEAR and SEE-THROUGH exactly like in the attached image: the inside of the jar is transparent (alpha), not white, not milky, not filled.\n\nRemove ONLY the lid (the little volcano cone lid). Where it was, show the jar's open top: the clear glass opening with a soft round glass rim, seen slightly from above, so the jar looks open and empty inside. Fully transparent background, no shadow, nothing else added.",
+   "est_usd": 0.09
+  },
+  {
+   "id": "ch20_lid",
+   "op": "edit",
+   "images": [
+    "@ch20_closed"
+   ],
+   "size": "1024x1536",
+   "quality": "high",
+   "prompt": "Edit the attached image. Keep ONLY the lid (the little volcano cone lid) exactly as it is: same size, same position on the same canvas, same colors, same style.\n\nRemove everything else: the glass jar and everything around and below it. Fully transparent background, no shadow, nothing added. The bottom edge of the lid should be clean and flat, as if it was lifted straight off the jar.",
+   "est_usd": 0.09
+  },
+  {
+   "id": "ch20_cracked",
+   "op": "edit",
+   "images": [
+    "@ch20_open"
+   ],
+   "size": "1024x1536",
+   "quality": "high",
+   "prompt": "Edit the attached image. Keep every pixel of the jar exactly the same: same size, same position, same canvas, same glass, same lava rock base, same fire flowers, same lava handle, same style. The glass stays CLEAR and SEE-THROUGH exactly like in the attached image: the inside of the jar is transparent (alpha), not white, not milky, not filled. Transparent background.\n\nAdd cartoon-style glass cracks, drawn like a children's picture book: a small V-shaped chip missing from the glass rim on the upper right, and from it three bold zig-zag cracks running down the upper-right third of the glass. The cracks are thick WHITE lines with a thin GREY outline, clearly visible. NOT dark or black.\n\nThe cracks are ONLY on the glass. Nothing else changes.",
+   "est_usd": 0.09
+  },
+  {
+   "id": "ch20_ribbon",
+   "op": "edit",
+   "images": [
+    "@ch20_open"
+   ],
+   "size": "1024x1536",
+   "quality": "high",
+   "prompt": "Edit the attached image. Keep every pixel of the jar exactly the same: same size, same position, same canvas, same glass, same lava rock base, same fire flowers, same lava handle, same style. The glass stays CLEAR and SEE-THROUGH exactly like in the attached image: the inside of the jar is transparent (alpha), not white, not milky, not filled. Transparent background.\n\nAdd ONE thin plain WHITE satin ribbon wrapped snugly around the glass a little below the rim, with a small neat white bow on the front. The ribbon hugs the glass and must NOT stick out past the left or right edge of the glass. Pure white ribbon only, nothing else changes.",
+   "est_usd": 0.09
+  },
+  {
+   "id": "ch20_item",
+   "op": "edit",
+   "images": [
+    "art-gen/refs/style_chars.png"
+   ],
+   "size": "1024x1024",
+   "quality": "high",
+   "prompt": "The attached picture shows helpers (top row) and the white items players sort (bottom row) from my mobile puzzle game. Paint ONE new item in the same whimsical picture-book gouache style (soft painted brush texture, warm storybook colors, NOT realistic, NOT 3D, NOT glossy plastic), matching the white bottom-row items exactly in style and shading.\n\nThe item: ONE big smooth oval DRAGON EGG with a few soft raised spots and a tiny zig-zag crack line near the top. No face.\n\nPaint it in PURE WHITE and soft light grey shading only (no other colors at all), so it can be recolored in the game. Centered, filling about 80% of the picture. Fully transparent background, no shadow, no text.",
+   "est_usd": 0.09
+  },
+  {
+   "id": "ch20_helper",
+   "op": "edit",
+   "images": [
+    "art-gen/refs/style_chars.png"
+   ],
+   "size": "1536x1024",
+   "quality": "high",
+   "prompt": "The attached picture shows the helper characters (top row) from my mobile puzzle game. Paint a character sheet for a NEW helper in the same whimsical picture-book gouache style (soft painted brush texture, warm storybook colors, NOT realistic, NOT 3D, NOT glossy plastic), matching them exactly in style, cuteness and level of detail.\n\nThe character: a tiny friendly baby DRAGON, soft coral-red scales with a peach belly, tiny wings, two little round horns, big shiny eyes, rosy cheeks and a curly tail.\n\nShow the SAME character in 4 poses side by side, left to right, evenly spaced, all the same size, not touching:\nPose 1: flying, little wings spread wide.\nPose 2: landing, knees bent, a small puff of dust under its feet.\nPose 3: standing and holding up a small clear square glass patch.\nPose 4: cheering happily, happy closed eyes.\n\nFully transparent background, no ground shadow, no text.",
+   "est_usd": 0.09
+  },
+  {
+   "id": "ch20_bg",
+   "op": "edit",
+   "images": [
+    "art-gen/refs/style_bg_rainy.png"
+   ],
+   "size": "1024x1536",
+   "quality": "high",
+   "background": "opaque",
+   "prompt": "The attached picture is a background from my mobile puzzle game. Paint a NEW background in the same whimsical picture-book gouache style (soft painted brush texture, warm storybook colors, NOT realistic, NOT 3D, NOT glossy plastic), matching its painting style, softness and color richness exactly, but with a completely different place.\n\nScene: a warm friendly volcano island at dusk. On the left and right edges, tall dark rocks with glowing orange lava trickles, red fire flowers and spiky dark palm trees. Far behind, a big rounded volcano with a soft glowing top and gentle rising smoke in warm haze. At the top, a warm orange-pink and purple dusk sky with soft clouds and drifting embers. At the bottom, dark rocky ground with small glowing lava pools and black pebbles.\n\nKeep the whole middle of the picture calm and simple (soft hazy sky and blurred distance) so game jars can sit on top of it. No characters, no animals, no text. Full image, no transparent areas.",
+   "est_usd": 0.09
+  },
+  {
+   "id": "ch20_shelf",
+   "op": "edit",
+   "images": [
+    "art-gen/refs/style_jars.png"
+   ],
+   "size": "1536x1024",
+   "quality": "high",
+   "prompt": "The attached picture shows jars from my mobile puzzle game. Paint ONE long game shelf in the same whimsical picture-book gouache style (soft painted brush texture, warm storybook colors, NOT realistic, NOT 3D, NOT glossy plastic), matching it.\n\nThe shelf: a long dark volcanic stone slab with thin glowing orange lava cracks along the front and a small red fire flower at each end. Front view, centered, about 95% of the picture width and about 1/6 of its height. The middle of the shelf is plain and even so it can be stretched. The top face is flat and visible so jars can stand on it.\n\nFully transparent background, no shadow, no text.",
+   "est_usd": 0.09
+  },
+  {
+   "id": "ch20_ui",
+   "op": "edit",
+   "images": [
+    "art-gen/refs/style_ui.png"
+   ],
+   "size": "1536x1024",
+   "quality": "high",
+   "prompt": "The attached picture is the UI kit from one chapter of my mobile puzzle game: a big panel at the top, a wide button in the middle, a round button at bottom-left and a pill bar at bottom-right. Paint a NEW UI kit with EXACTLY the same 4 pieces in the same layout, positions and sizes, in the same whimsical picture-book gouache style (soft painted brush texture, warm storybook colors, NOT realistic, NOT 3D, NOT glossy plastic), matching its painted texture.\n\nTheme: Ember Volcano. Panel: a dark charcoal stone board with thin glowing orange lava cracks along the edges and tiny ember sparks at the corners. Wide button: a chunky glossy bright orange painted button with a soft highlight. Round button: a dark stone ring frame with a deep red-brown middle. Pill bar: a long rounded bar with the same dark stone frame and deep red-brown middle.\n\nThe middles must be plain and even, with NO text, NO icons, NO symbols. Fully transparent background around the pieces, no shadow.",
+   "est_usd": 0.09
+  },
+  {
+   "id": "ch20_parts",
+   "op": "edit",
+   "images": [
+    "art-gen/refs/style_chars.png"
+   ],
+   "size": "1536x1024",
+   "quality": "high",
+   "prompt": "Paint a sprite sheet in the same whimsical picture-book gouache style (soft painted brush texture, warm storybook colors, NOT realistic, NOT 3D, NOT glossy plastic), matching the attached picture's style, with 3 separate small objects side by side, evenly spaced, not touching:\n1. ONE small glowing orange ember spark.\n2. ONE soft round puff of grey smoke.\n3. ONE small glowing orange-and-yellow fire butterfly with open wings.\nFully transparent background, no shadow, no text.",
+   "est_usd": 0.09
+  }
+ ]
+}

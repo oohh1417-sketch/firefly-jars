@@ -1,0 +1,257 @@
+{
+ "model": [
+  "gpt-image-2.5-sunburst"
+ ],
+ "budget_usd": 3.0,
+ "price": {
+  "text_in": 5,
+  "image_in": 10,
+  "image_out": 40
+ },
+ "steps": [
+  {
+   "id": "ch27_closed",
+   "op": "edit",
+   "images": [
+    "art-gen/refs/style_jars.png"
+   ],
+   "size": "1024x1536",
+   "quality": "high",
+   "prompt": "The attached picture shows five jars from my mobile puzzle game. Paint a NEW sixth jar in EXACTLY the same whimsical picture-book gouache style (soft painted brush texture, warm storybook colors, clear see-through glass with soft blue-white edge highlights, NOT realistic, NOT 3D, NOT glossy plastic). Do not copy any of the five jars.\n\nTheme: Rocket Launch, a sunny rocket launch pad ready to blast off into space.\n\nThe jar is a 'rocket jar': the glass is the rocket's body, its base is three red rocket fins with round portholes on a small metal launch ring, and a soft puff of white smoke at the bottom. A thin silver ladder from a launch tower leans against the LEFT side of the glass.\n\nThe jar is CLOSED with its lid on: the lid is a shiny red pointy rocket nose cone with a white stripe and a tiny round porthole window. The lid sits snugly on the rim.\n\nOnly ONE jar, about 2.2 times taller than it is wide, standing upright, centered, front view, filling most of the picture height. The middle of the glass is clear, empty and see-through. Fully transparent background, nothing inside the jar, no text, no ground shadow.",
+   "est_usd": 0.09
+  },
+  {
+   "id": "ch27_open",
+   "op": "edit",
+   "images": [
+    "@ch27_closed"
+   ],
+   "size": "1024x1536",
+   "quality": "high",
+   "prompt": "Edit the attached image. Keep every pixel of the jar exactly the same: same size, same position, same canvas, same glass, same red fins base, same smoke puff, same silver ladder, same style. The glass stays CLEAR and SEE-THROUGH exactly like in the attached image: the inside of the jar is transparent (alpha), not white, not milky, not filled.\n\nRemove ONLY the lid (the red rocket nose cone lid). Where it was, show the jar's open top: the clear glass opening with a soft round glass rim, seen slightly from above, so the jar looks open and empty inside. Fully transparent background, no shadow, nothing else added.",
+   "est_usd": 0.09
+  },
+  {
+   "id": "ch27_lid",
+   "op": "edit",
+   "images": [
+    "@ch27_closed"
+   ],
+   "size": "1024x1536",
+   "quality": "high",
+   "prompt": "Edit the attached image. Keep ONLY the lid (the red rocket nose cone lid) exactly as it is: same size, same position on the same canvas, same colors, same style.\n\nRemove everything else: the glass jar and everything around and below it. Fully transparent background, no shadow, nothing added. The bottom edge of the lid should be clean and flat, as if it was lifted straight off the jar.",
+   "est_usd": 0.09
+  },
+  {
+   "id": "ch27_cracked",
+   "op": "edit",
+   "images": [
+    "@ch27_open"
+   ],
+   "size": "1024x1536",
+   "quality": "high",
+   "prompt": "Edit the attached image. Keep every pixel of the jar exactly the same: same size, same position, same canvas, same glass, same red fins base, same smoke puff, same silver ladder, same style. The glass stays CLEAR and SEE-THROUGH exactly like in the attached image: the inside of the jar is transparent (alpha), not white, not milky, not filled. Transparent background.\n\nAdd cartoon-style glass cracks, drawn like a children's picture book: a small V-shaped chip missing from the glass rim on the upper right, and from it three bold zig-zag cracks running down the upper-right third of the glass. The cracks are thick WHITE lines with a thin GREY outline, clearly visible. NOT dark or black.\n\nThe cracks are ONLY on the glass. Nothing else changes.",
+   "est_usd": 0.09
+  },
+  {
+   "id": "ch27_ribbon",
+   "op": "edit",
+   "images": [
+    "@ch27_open"
+   ],
+   "size": "1024x1536",
+   "quality": "high",
+   "prompt": "Edit the attached image. Keep every pixel of the jar exactly the same: same size, same position, same canvas, same glass, same red fins base, same smoke puff, same silver ladder, same style. The glass stays CLEAR and SEE-THROUGH exactly like in the attached image: the inside of the jar is transparent (alpha), not white, not milky, not filled. Transparent background.\n\nAdd ONE thin plain WHITE satin ribbon wrapped snugly around the glass a little below the rim, with a small neat white bow on the front. The ribbon hugs the glass and must NOT stick out past the left or right edge of the glass. Pure white ribbon only, nothing else changes.",
+   "est_usd": 0.09
+  },
+  {
+   "id": "ch27_item",
+   "op": "edit",
+   "images": [
+    "art-gen/refs/style_chars.png"
+   ],
+   "size": "1024x1024",
+   "quality": "high",
+   "prompt": "The attached picture shows helpers (top row) and the white items players sort (bottom row) from my mobile puzzle game. Paint ONE new item in the same whimsical picture-book gouache style (soft painted brush texture, warm storybook colors, NOT realistic, NOT 3D, NOT glossy plastic), matching the white bottom-row items exactly in style and shading.\n\nThe item: ONE classic cartoon toy ROCKET, side view, pointed nose, round window, three fins and a small flame. No face.\n\nPaint it in PURE WHITE and soft light grey shading only (no other colors at all), so it can be recolored in the game. Centered, filling about 80% of the picture. Fully transparent background, no shadow, no text.",
+   "est_usd": 0.09
+  },
+  {
+   "id": "ch27_helper",
+   "op": "edit",
+   "images": [
+    "art-gen/refs/style_chars.png"
+   ],
+   "size": "1536x1024",
+   "quality": "high",
+   "prompt": "The attached picture shows the helper characters (top row) from my mobile puzzle game. Paint a character sheet for a NEW helper in the same whimsical picture-book gouache style (soft painted brush texture, warm storybook colors, NOT realistic, NOT 3D, NOT glossy plastic), matching them exactly in style, cuteness and level of detail.\n\nThe character: a tiny friendly baby ASTRONAUT PUPPY, soft cream fur with floppy brown ears, big shiny eyes, rosy cheeks, wearing a little white space suit and a clear round bubble helmet.\n\nShow the SAME character in 4 poses side by side, left to right, evenly spaced, all the same size, not touching:\nPose 1: floating through the air, arms and legs stretched out.\nPose 2: landing, knees bent, a small puff of dust under its feet.\nPose 3: standing and holding up a small clear square glass patch.\nPose 4: cheering happily, happy closed eyes.\n\nFully transparent background, no ground shadow, no text.",
+   "est_usd": 0.09
+  },
+  {
+   "id": "ch27_bg",
+   "op": "edit",
+   "images": [
+    "art-gen/refs/style_bg_rainy.png"
+   ],
+   "size": "1024x1536",
+   "quality": "high",
+   "background": "opaque",
+   "prompt": "The attached picture is a background from my mobile puzzle game. Paint a NEW background in the same whimsical picture-book gouache style (soft painted brush texture, warm storybook colors, NOT realistic, NOT 3D, NOT glossy plastic), matching its painting style, softness and color richness exactly, but with a completely different place.\n\nScene: a sunny rocket launch site. On the left and right edges, tall white-and-red launch towers with ladders, round fuel tanks and blinking lights. Far behind, a flat green launch field, a little control building and a sea shore in haze, with a big rocket standing far away. At the top, a bright blue sky turning deep blue at the very top with a few early stars. At the bottom, a grey concrete launch pad with yellow stripes and soft smoke clouds.\n\nKeep the whole middle of the picture calm and simple (soft hazy sky and blurred distance) so game jars can sit on top of it. No characters, no animals, no text. Full image, no transparent areas.",
+   "est_usd": 0.09
+  },
+  {
+   "id": "ch27_shelf",
+   "op": "edit",
+   "images": [
+    "art-gen/refs/style_jars.png"
+   ],
+   "size": "1536x1024",
+   "quality": "high",
+   "prompt": "The attached picture shows jars from my mobile puzzle game. Paint ONE long game shelf in the same whimsical picture-book gouache style (soft painted brush texture, warm storybook colors, NOT realistic, NOT 3D, NOT glossy plastic), matching it.\n\nThe shelf: a long silver metal launch platform with yellow and black stripes along the front, round rivets and a small blinking red light at each end. Front view, centered, about 95% of the picture width and about 1/6 of its height. The middle of the shelf is plain and even so it can be stretched. The top face is flat and visible so jars can stand on it.\n\nFully transparent background, no shadow, no text.",
+   "est_usd": 0.09
+  },
+  {
+   "id": "ch27_ui",
+   "op": "edit",
+   "images": [
+    "art-gen/refs/style_ui.png"
+   ],
+   "size": "1536x1024",
+   "quality": "high",
+   "prompt": "The attached picture is the UI kit from one chapter of my mobile puzzle game: a big panel at the top, a wide button in the middle, a round button at bottom-left and a pill bar at bottom-right. Paint a NEW UI kit with EXACTLY the same 4 pieces in the same layout, positions and sizes, in the same whimsical picture-book gouache style (soft painted brush texture, warm storybook colors, NOT realistic, NOT 3D, NOT glossy plastic), matching its painted texture.\n\nTheme: Rocket Launch. Panel: a brushed silver metal board with round rivets and tiny red stars at the corners. Wide button: a chunky glossy rocket-red painted button with a soft highlight. Round button: a silver metal ring frame with a deep navy middle. Pill bar: a long rounded bar with the same silver frame and deep navy middle.\n\nThe middles must be plain and even, with NO text, NO icons, NO symbols. Fully transparent background around the pieces, no shadow.",
+   "est_usd": 0.09
+  },
+  {
+   "id": "ch27_parts",
+   "op": "edit",
+   "images": [
+    "art-gen/refs/style_chars.png"
+   ],
+   "size": "1536x1024",
+   "quality": "high",
+   "prompt": "Paint a sprite sheet in the same whimsical picture-book gouache style (soft painted brush texture, warm storybook colors, NOT realistic, NOT 3D, NOT glossy plastic), matching the attached picture's style, with 3 separate small objects side by side, evenly spaced, not touching:\n1. ONE soft round puff of white smoke.\n2. ONE small cute satellite with two solar panels.\n3. ONE small twinkling white star.\nFully transparent background, no shadow, no text.",
+   "est_usd": 0.09
+  },
+  {
+   "id": "ch28_closed",
+   "op": "edit",
+   "images": [
+    "art-gen/refs/style_jars.png"
+   ],
+   "size": "1024x1536",
+   "quality": "high",
+   "prompt": "The attached picture shows five jars from my mobile puzzle game. Paint a NEW sixth jar in EXACTLY the same whimsical picture-book gouache style (soft painted brush texture, warm storybook colors, clear see-through glass with soft blue-white edge highlights, NOT realistic, NOT 3D, NOT glossy plastic). Do not copy any of the five jars.\n\nTheme: Crater Base, a cozy little moon base among the craters.\n\nThe jar is a 'moon base jar': its base is a round grey moon rock with small craters and a tiny blinking green light, and a small round white antenna dish stands beside the RIGHT side of the glass.\n\nThe jar is CLOSED with its lid on: the lid is a round white space-station dome cap with a band of small blue lights and a short antenna with a red ball on top. The lid sits snugly on the rim.\n\nOnly ONE jar, about 2.2 times taller than it is wide, standing upright, centered, front view, filling most of the picture height. The middle of the glass is clear, empty and see-through. Fully transparent background, nothing inside the jar, no text, no ground shadow.",
+   "est_usd": 0.09
+  },
+  {
+   "id": "ch28_open",
+   "op": "edit",
+   "images": [
+    "@ch28_closed"
+   ],
+   "size": "1024x1536",
+   "quality": "high",
+   "prompt": "Edit the attached image. Keep every pixel of the jar exactly the same: same size, same position, same canvas, same glass, same cratered moon rock base, same antenna dish, same style. The glass stays CLEAR and SEE-THROUGH exactly like in the attached image: the inside of the jar is transparent (alpha), not white, not milky, not filled.\n\nRemove ONLY the lid (the white dome cap with the antenna). Where it was, show the jar's open top: the clear glass opening with a soft round glass rim, seen slightly from above, so the jar looks open and empty inside. Fully transparent background, no shadow, nothing else added.",
+   "est_usd": 0.09
+  },
+  {
+   "id": "ch28_lid",
+   "op": "edit",
+   "images": [
+    "@ch28_closed"
+   ],
+   "size": "1024x1536",
+   "quality": "high",
+   "prompt": "Edit the attached image. Keep ONLY the lid (the white dome cap with the antenna) exactly as it is: same size, same position on the same canvas, same colors, same style.\n\nRemove everything else: the glass jar and everything around and below it. Fully transparent background, no shadow, nothing added. The bottom edge of the lid should be clean and flat, as if it was lifted straight off the jar.",
+   "est_usd": 0.09
+  },
+  {
+   "id": "ch28_cracked",
+   "op": "edit",
+   "images": [
+    "@ch28_open"
+   ],
+   "size": "1024x1536",
+   "quality": "high",
+   "prompt": "Edit the attached image. Keep every pixel of the jar exactly the same: same size, same position, same canvas, same glass, same cratered moon rock base, same antenna dish, same style. The glass stays CLEAR and SEE-THROUGH exactly like in the attached image: the inside of the jar is transparent (alpha), not white, not milky, not filled. Transparent background.\n\nAdd cartoon-style glass cracks, drawn like a children's picture book: a small V-shaped chip missing from the glass rim on the upper right, and from it three bold zig-zag cracks running down the upper-right third of the glass. The cracks are thick WHITE lines with a thin GREY outline, clearly visible. NOT dark or black.\n\nThe cracks are ONLY on the glass. Nothing else changes.",
+   "est_usd": 0.09
+  },
+  {
+   "id": "ch28_ribbon",
+   "op": "edit",
+   "images": [
+    "@ch28_open"
+   ],
+   "size": "1024x1536",
+   "quality": "high",
+   "prompt": "Edit the attached image. Keep every pixel of the jar exactly the same: same size, same position, same canvas, same glass, same cratered moon rock base, same antenna dish, same style. The glass stays CLEAR and SEE-THROUGH exactly like in the attached image: the inside of the jar is transparent (alpha), not white, not milky, not filled. Transparent background.\n\nAdd ONE thin plain WHITE satin ribbon wrapped snugly around the glass a little below the rim, with a small neat white bow on the front. The ribbon hugs the glass and must NOT stick out past the left or right edge of the glass. Pure white ribbon only, nothing else changes.",
+   "est_usd": 0.09
+  },
+  {
+   "id": "ch28_item",
+   "op": "edit",
+   "images": [
+    "art-gen/refs/style_chars.png"
+   ],
+   "size": "1024x1024",
+   "quality": "high",
+   "prompt": "The attached picture shows helpers (top row) and the white items players sort (bottom row) from my mobile puzzle game. Paint ONE new item in the same whimsical picture-book gouache style (soft painted brush texture, warm storybook colors, NOT realistic, NOT 3D, NOT glossy plastic), matching the white bottom-row items exactly in style and shading.\n\nThe item: ONE lumpy round cartoon MOON ROCK with three small round craters on it. No face.\n\nPaint it in PURE WHITE and soft light grey shading only (no other colors at all), so it can be recolored in the game. Centered, filling about 80% of the picture. Fully transparent background, no shadow, no text.",
+   "est_usd": 0.09
+  },
+  {
+   "id": "ch28_helper",
+   "op": "edit",
+   "images": [
+    "art-gen/refs/style_chars.png"
+   ],
+   "size": "1536x1024",
+   "quality": "high",
+   "prompt": "The attached picture shows the helper characters (top row) from my mobile puzzle game. Paint a character sheet for a NEW helper in the same whimsical picture-book gouache style (soft painted brush texture, warm storybook colors, NOT realistic, NOT 3D, NOT glossy plastic), matching them exactly in style, cuteness and level of detail.\n\nThe character: a tiny friendly baby SPACE MOUSE, soft silver-grey fur with big round pink ears, a long thin tail, big shiny eyes, rosy cheeks, wearing a little white space suit and a clear round bubble helmet.\n\nShow the SAME character in 4 poses side by side, left to right, evenly spaced, all the same size, not touching:\nPose 1: floating through the air, arms and legs stretched out.\nPose 2: landing, knees bent, a small puff of dust under its feet.\nPose 3: standing and holding up a small clear square glass patch.\nPose 4: cheering happily, happy closed eyes.\n\nFully transparent background, no ground shadow, no text.",
+   "est_usd": 0.09
+  },
+  {
+   "id": "ch28_bg",
+   "op": "edit",
+   "images": [
+    "art-gen/refs/style_bg_rainy.png"
+   ],
+   "size": "1024x1536",
+   "quality": "high",
+   "background": "opaque",
+   "prompt": "The attached picture is a background from my mobile puzzle game. Paint a NEW background in the same whimsical picture-book gouache style (soft painted brush texture, warm storybook colors, NOT realistic, NOT 3D, NOT glossy plastic), matching its painting style, softness and color richness exactly, but with a completely different place.\n\nScene: a cozy little base on the moon. On the left and right edges, white dome buildings with round windows and glowing lights, tubes and antennas, and grey moon rocks. Far behind, a soft grey cratered moon landscape and the big blue planet Earth rising over the horizon. At the top, a deep blue-black space sky full of soft stars. At the bottom, soft grey moon dust with footprints and small craters.\n\nKeep the whole middle of the picture calm and simple (soft hazy sky and blurred distance) so game jars can sit on top of it. No characters, no animals, no text. Full image, no transparent areas.",
+   "est_usd": 0.09
+  },
+  {
+   "id": "ch28_shelf",
+   "op": "edit",
+   "images": [
+    "art-gen/refs/style_jars.png"
+   ],
+   "size": "1536x1024",
+   "quality": "high",
+   "prompt": "The attached picture shows jars from my mobile puzzle game. Paint ONE long game shelf in the same whimsical picture-book gouache style (soft painted brush texture, warm storybook colors, NOT realistic, NOT 3D, NOT glossy plastic), matching it.\n\nThe shelf: a long grey moon rock ledge with small round craters along the front and a tiny blinking blue light at each end. Front view, centered, about 95% of the picture width and about 1/6 of its height. The middle of the shelf is plain and even so it can be stretched. The top face is flat and visible so jars can stand on it.\n\nFully transparent background, no shadow, no text.",
+   "est_usd": 0.09
+  },
+  {
+   "id": "ch28_ui",
+   "op": "edit",
+   "images": [
+    "art-gen/refs/style_ui.png"
+   ],
+   "size": "1536x1024",
+   "quality": "high",
+   "prompt": "The attached picture is the UI kit from one chapter of my mobile puzzle game: a big panel at the top, a wide button in the middle, a round button at bottom-left and a pill bar at bottom-right. Paint a NEW UI kit with EXACTLY the same 4 pieces in the same layout, positions and sizes, in the same whimsical picture-book gouache style (soft painted brush texture, warm storybook colors, NOT realistic, NOT 3D, NOT glossy plastic), matching its painted texture.\n\nTheme: Crater Base. Panel: a soft grey moon-rock board with small craters along the edge and tiny blue lights at the corners. Wide button: a chunky glossy mint-teal painted button with a soft highlight. Round button: a grey moon-rock ring frame with a deep blue-grey middle. Pill bar: a long rounded bar with the same moon-rock frame and deep blue-grey middle.\n\nThe middles must be plain and even, with NO text, NO icons, NO symbols. Fully transparent background around the pieces, no shadow.",
+   "est_usd": 0.09
+  },
+  {
+   "id": "ch28_parts",
+   "op": "edit",
+   "images": [
+    "art-gen/refs/style_chars.png"
+   ],
+   "size": "1536x1024",
+   "quality": "high",
+   "prompt": "Paint a sprite sheet in the same whimsical picture-book gouache style (soft painted brush texture, warm storybook colors, NOT realistic, NOT 3D, NOT glossy plastic), matching the attached picture's style, with 3 separate small objects side by side, evenly spaced, not touching:\n1. ONE small cute flying saucer with a glass dome and little lights, side view.\n2. ONE small soft sparkle of silver moon dust.\n3. ONE small twinkling white star.\nFully transparent background, no shadow, no text.",
+   "est_usd": 0.09
+  }
+ ]
+}
