@@ -551,6 +551,7 @@ func _draw() -> void:
 			var closed: bool = corks.has(i) and not jars[i].is_empty() and _now - float(corks[i]) >= Art.CAP_TOTAL + 0.22
 			var lid_late: bool = corks.has(i) and not jars[i].is_empty() and RegionsMore.lid_only()
 			RegionsMore.clip_y = RegionsMore.lid_clip(r, _now - float(corks[i])) if lid_late else -INF
+			RegionsMore.clip_x = RegionsMore.lid_clip_x(r)
 			RegionsMore.img_deco(self, r, closed)
 			RegionsMore.clip_y = -INF
 			if lid_late:
@@ -797,6 +798,7 @@ func _draw_jar_back(i: int, r: Rect2) -> void:
 	elif only >= 0 and not done:
 		tint = Color(COLORS[only], 0.11)
 	RegionsMore.clip_y = RegionsMore.lid_clip(r, _now - float(corks[i])) if done else -INF
+	RegionsMore.clip_x = RegionsMore.lid_clip_x(r)
 	Art.jar_back(self, r, tint)
 	RegionsMore.clip_y = -INF
 
@@ -834,6 +836,7 @@ func _draw_jar_front(i: int, r: Rect2, rad: float) -> void:
 		Art.glow(self, r.get_center(), r.size.y * 0.75, Color("#ffd93b"), 0.16 + 0.14 * pu)
 	Regions.corked = done or state.locks[i] > 0
 	RegionsMore.clip_y = RegionsMore.lid_clip(r, _now - float(corks[i])) if done else -INF
+	RegionsMore.clip_x = RegionsMore.lid_clip_x(r)
 	Art.jar_front(self, r, line, max(2.0, rad * 0.11))
 	RegionsMore.clip_y = -INF
 	Regions.corked = false
