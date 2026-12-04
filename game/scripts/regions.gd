@@ -901,9 +901,10 @@ static var hub := false
 static var ui_glass: Array = []
 ## When set, Art.fly draws this thing instead of the region's own ("fish", "flower", "gem", "fly", "candy", "planet").
 static var force_kind := ""
-const MIX := ["fish", "flower", "gem", "fly", "candy", "planet", "balloon", "umbrella", "gear", "egg", "chest", "beachball", "carrot", "teacup", "acorn", "mango", "bone", "pumpkin"]
+const MIX := ["fish", "flower", "gem", "fly", "candy", "planet", "balloon", "umbrella", "gear", "egg", "chest", "beachball", "carrot", "teacup", "acorn", "mango", "bone", "pumpkin", "block", "note", "shield", "potion", "cowbell", "dragonegg", "kite", "plane", "sweet", "bolt", "chime", "firefly", "rocket", "moonrock", "star", "comet"]
 ## The color of the thing shown in each world's bubble on the menu and loading screen.
-const ORB_COL := {"reef": 0, "sunpetal": 6, "grove": 4, "meadow": 0, "candy": 2, "space": 5, "carnival": 2, "rainy": 0, "clockwork": 5, "volcano": 3, "pirate": 3, "beach": 1, "farm": 6, "tea": 4, "treetop": 5, "jungle": 0, "dino": 9, "pumpkin": 5}
+const ORB_COL := {"reef": 0, "sunpetal": 6, "grove": 4, "meadow": 0, "candy": 2, "space": 5, "carnival": 2, "rainy": 0, "clockwork": 5, "volcano": 3, "pirate": 3, "beach": 1, "farm": 6, "tea": 4, "treetop": 5, "jungle": 0, "dino": 9, "pumpkin": 5,
+	"toy": 8, "music": 0, "knight": 6, "wizard": 4, "alpine": 7, "ember": 5, "kite": 2, "paper": 1, "sweets": 2, "thunder": 0, "whale": 1, "night": 3, "rocket": 8, "crater": 9, "stars": 0, "blackhole": 4}
 const HUB_STARS := 90
 
 static func mix_fly(ci: CanvasItem, kind: String, pos: Vector2, r: float, col: Color, flap: float, moving: bool, phase: float, now: float) -> void:
@@ -976,7 +977,9 @@ static func _clay_lip(ci: CanvasItem, cx: float, top: float, w: float) -> void:
 const CAP_KIND := {"reef": "shell", "sunpetal": "cork", "grove": "dome", "candy": "bonbon", "space": "hatch",
 	"carnival": "tent", "rainy": "roof", "clockwork": "clock", "volcano": "rock",
 	"pirate": "tricorn", "beach": "turret", "farm": "hay", "tea": "teapot",
-	"treetop": "hut", "jungle": "shrine", "dino": "plates", "pumpkin": "pumpkintop"}
+	"treetop": "hut", "jungle": "shrine", "dino": "plates", "pumpkin": "pumpkintop",
+	"toy": "spintop", "music": "cymbal", "knight": "spire", "wizard": "wizhat", "alpine": "chalet", "ember": "cone", "kite": "kitecap", "paper": "fold",
+	"sweets": "frosting", "thunder": "cloudcap", "whale": "spout", "night": "moon", "rocket": "nose", "crater": "dish", "stars": "ringed", "blackhole": "swirl"}
 
 static func cap_kind() -> String:
 	return CAP_KIND.get(cur().name, "")
@@ -1207,7 +1210,9 @@ static func _eyes(ci: CanvasItem, c: Vector2, s: float, f: float) -> void:
 const HELPER_COL := {"reef": "#bff9ff", "sunpetal": "#ffc6e0", "grove": "#a8ffb8", "candy": "#ff9fd0", "space": "#c4b6ff",
 	"carnival": "#ffe9a8", "rainy": "#bfe3ff", "clockwork": "#ffcf99", "volcano": "#ffab6b",
 	"pirate": "#ffe08a", "beach": "#e0f4ff", "farm": "#ffd6e0", "tea": "#fff0f6",
-	"treetop": "#fff0c0", "jungle": "#e8ffc8", "dino": "#d8fff0", "pumpkin": "#ffe0b8"}
+	"treetop": "#fff0c0", "jungle": "#e8ffc8", "dino": "#d8fff0", "pumpkin": "#ffe0b8",
+	"toy": "#ffe8b0", "music": "#ffe0a0", "knight": "#d8e8ff", "wizard": "#e6d0ff", "alpine": "#ffffff", "ember": "#ffc080", "kite": "#e0ffd0", "paper": "#e8f4ff",
+	"sweets": "#ffd0ec", "thunder": "#fff8a0", "whale": "#d8f0ff", "night": "#fff8a0", "rocket": "#ffe0d8", "crater": "#e0f8ff", "stars": "#ffe0ff", "blackhole": "#ffe8a0"}
 static func helper_col() -> Color:
 	return Color(HELPER_COL.get(cur().name, "#fff0a0"))
 static func helper_size() -> float:

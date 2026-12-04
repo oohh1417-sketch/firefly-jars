@@ -152,13 +152,19 @@ crop(rb).save(OUT + 'ribbon_front.png')
 print('ribbon rows (src)', ry.min(), ry.max())
 # closed jar: register by everything below the lid (the glass and the base)
 C = load('closed')
-ci = interior(C)
+try:
+    ci = interior(C)
+except ValueError:   # milky glass in the closed picture: use the open jar's glass (same canvas)
+    ci = inner
 cys, cxs = np.where(ci)
 s0 = (ix1 - ix0) / max(1, cxs.max() - cxs.min())
 dx0 = cx - s0 * (cxs.min() + cxs.max()) / 2
 cb = np.where(C[:, :, 3] > 100)[0].max()
 dy0 = bot - s0 * cb
 best = register(C, O, slice(iy0 + 60, bot), s0, dx0, dy0, srange=0.15, trange=80)
+best1 = register(C, O, slice(iy0 + 60, bot), 1.0, 0.0, 0.0, srange=0.05, trange=40)   # the edit usually keeps the canvas
+if best1[0] > best[0]:
+    best = best1
 print('closed iou', round(best[0], 3), 's', round(best[1], 3))
 Cw = warp(C, best[1], best[2], best[3] + 600, (H + 600, W, 4))   # 600 rows of headroom for a tall lid
 cyl = np.where(Cw[:, :, 3] > 60)[0].min() - 600
