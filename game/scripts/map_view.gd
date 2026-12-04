@@ -219,7 +219,7 @@ func _gui_input(event: InputEvent) -> void:
 					play_requested.emit()
 				else:
 					var lv := _stone_at(G, tap)
-					if lv > 0 and lv <= Save.LAST_LEVEL and (lv < Save.level or lv <= Save.TEST_ALL_LEVELS):
+					if Save.can_replay(lv):
 						replay_requested.emit(lv)
 		accept_event()
 	elif event is InputEventMouseMotion and not _drag.is_empty():
@@ -371,7 +371,8 @@ func _draw() -> void:
 		var hard := Puzzle.is_hard(lv)
 		var ext := Puzzle.is_extreme(lv)
 		var num_col: Color
-		if lv < cur:
+		var won_before := lv != cur and Save.stars_of(lv) > 0   # won earlier (e.g. in the TestFlight unlock)
+		if lv < cur or won_before:
 			Art.glow(self, p, r * 2.4, Color(T.glow), 0.3)
 			if not _stone_pic("stone_done", p, r * 1.08):
 				draw_circle(p, r, Color("#ff6b4a") if ext else (Color("#ff8fc8") if hard else Color("#ffb830")))
@@ -429,7 +430,7 @@ func _draw() -> void:
 		elif hard:
 			var sc := p + Vector2(r, -r) * 0.85
 			draw_colored_polygon(Art.star_points(sc, r * 0.42, r * 0.19), Color("#ff5ca8") if lv < cur else Color("#ff8fc8"))
-		if lv < cur:
+		if lv < cur or won_before:
 			_stone_stars(p, r, Save.stars_of(lv), k_scale)
 		if lv == cur:
 			Art.fly(self, p + Vector2(sin(t * 1.3) * r * 0.4, -r * 2.0 + sin(t * 2.1) * 4.0), r * 0.42, Art.COLORS[0], _flap, true, true, 7.0, _now)
