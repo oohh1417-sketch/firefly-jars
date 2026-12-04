@@ -1,7 +1,7 @@
 {
  "steps": [
   {
-   "id": "ch23_lid_r8",
+   "id": "ch23_lid_r12",
    "params": {
     "model": "gpt-image-2.5-sunburst",
     "n": 1,
@@ -25,10 +25,10 @@
     "total_tokens": 3135
    },
    "cost_usd_est": 0.0714,
-   "seconds": 22.1
+   "seconds": 28.1
   },
   {
-   "id": "ch23_lid_r9",
+   "id": "ch23_lid_r13",
    "params": {
     "model": "gpt-image-2.5-sunburst",
     "n": 1,
@@ -52,7 +52,7 @@
     "total_tokens": 3135
    },
    "cost_usd_est": 0.0714,
-   "seconds": 24.4
+   "seconds": 26.4
   }
  ],
  "spent_usd_est": 0.14275,
@@ -67,5 +67,5 @@
   "gpt-image-2.6-sunburst"
  ],
  "model": "gpt-image-2.5-sunburst",
- "all_runs_usd_est": 2.5936
+ "all_runs_usd_est": 2.7363
 }
