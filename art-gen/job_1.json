@@ -2,7 +2,7 @@
  "model": [
   "gpt-image-2.5-sunburst"
  ],
- "budget_usd": 3.0,
+ "budget_usd": 0.5,
  "price": {
   "text_in": 5,
   "image_in": 10,
@@ -10,182 +10,28 @@
  },
  "steps": [
   {
-   "id": "ch11_closed_r",
+   "id": "ch15_lid_r2",
    "op": "edit",
    "images": [
-    "art-gen/refs/style_jars.png"
+    "@ch15_closed_r"
    ],
    "size": "1024x1536",
    "quality": "high",
-   "background": "transparent",
-   "est_usd": 0.09,
-   "prompt": "The attached picture shows five jars from my mobile puzzle game. Paint a NEW sixth jar in EXACTLY the same whimsical picture-book gouache style (soft painted brush texture, warm storybook colors, clear see-through glass with soft blue-white edge highlights, NOT realistic, NOT 3D, NOT glossy plastic). Do not copy any of the five jars.\n\nTheme: Treetop Village, a cozy village of little wooden houses high up in giant trees.\n\nThe jar is a 'treehouse jar': ONE tall clear glass jar, about 2.2 times taller than it is wide, standing upright, centered, front view, filling most of the picture height. The middle of the glass is clear, empty and see-through so things inside can be seen. Its base is a small round wooden treehouse deck made of warm honey-colored planks with a tiny rope railing, resting on a short sturdy tree-branch stub with two small fresh green leaves. A little rope ladder with wooden rungs hangs down the LEFT side of the glass from the neck to the deck.\n\nThe jar is CLOSED with its lid on: the lid is a tiny round treehouse hut with a cone roof of overlapping brown-orange bark shingles, a little round blue door and a round window with a warm yellow glow, and a tiny wooden sign-less flag pole on top. The lid sits snugly on the rim.\n\nOnly ONE jar. Fully transparent background, nothing inside the jar, no text, no ground shadow."
-  },
-  {
-   "id": "ch11_open_r",
-   "op": "edit",
-   "images": [
-    "@ch11_closed_r"
-   ],
-   "size": "1024x1536",
-   "quality": "high",
-   "prompt": "Edit the attached image. Keep every pixel of the jar exactly the same: same size, same position, same canvas, same glass, same rope ladder, same wooden deck base with rope railing, same branch and leaves, same style.\n\nRemove ONLY the tiny treehouse hut lid (roof, door, window, flag pole). Where it was, show the jar's open top: the clear glass opening with a soft round glass rim, seen slightly from above, so the jar looks open and empty inside. The top of the rope ladder now hooks over the glass rim. Fully transparent background, no shadow, nothing else added.\n\nVery important: do NOT move, resize, stretch or redraw the jar. The jar, its base and its decorations stay pixel for pixel in exactly the same place and size on the same canvas as in the attached image.",
-   "est_usd": 0.09,
-   "input_fidelity": "high"
-  },
-  {
-   "id": "ch11_lid_r",
-   "op": "edit",
-   "images": [
-    "@ch11_closed_r"
-   ],
-   "size": "1024x1536",
-   "quality": "high",
-   "prompt": "Edit the attached image. Keep ONLY the tiny treehouse hut lid (cone bark-shingle roof, blue door, glowing round window, flag pole, its wooden ring base) exactly as it is: same size, same position on the same canvas, same colors, same style.\n\nRemove everything else: the glass jar, the rope ladder, the wooden deck, the branch and the leaves below. Fully transparent background, no shadow, nothing added. The bottom edge of the lid should be clean and flat, as if it was lifted straight off the jar.\n\nVery important: the lid keeps EXACTLY its size, shape and position from the attached image. Do NOT make it bigger, do NOT move it, do NOT redraw it. Just erase everything that is not the lid.",
-   "est_usd": 0.09,
-   "input_fidelity": "high"
-  },
-  {
-   "id": "ch11_cracked_r",
-   "op": "edit",
-   "images": [
-    "@ch11_open_r"
-   ],
-   "size": "1024x1536",
-   "quality": "high",
-   "prompt": "Edit the attached image. Keep every pixel of the jar exactly the same: same size, same position, same canvas, same glass, same rope ladder, same wooden deck base with rope railing, same branch and leaves, same style. Transparent background.\n\nAdd cartoon-style glass cracks, drawn like a children's picture book: a small V-shaped chip missing from the glass rim on the upper right, and from it three bold zig-zag cracks running down the upper-right third of the glass. The cracks are WHITE lines with a thin GREY outline, clearly visible. NOT dark or black cracks.\n\nThe cracks are ONLY on the glass. Do not draw on the ladder, deck, railing or branch. Nothing else changes.\n\nVery important: do NOT move, resize, stretch or redraw the jar. The jar, its base and its decorations stay pixel for pixel in exactly the same place and size on the same canvas as in the attached image.",
-   "est_usd": 0.09,
-   "input_fidelity": "high"
-  },
-  {
-   "id": "ch11_ribbon_r",
-   "op": "edit",
-   "images": [
-    "@ch11_open_r"
-   ],
-   "size": "1024x1536",
-   "quality": "high",
-   "prompt": "Edit the attached image. Keep every pixel of the jar exactly the same: same size, same position, same canvas, same glass, same rope ladder, same wooden deck base with rope railing, same branch and leaves, same style. Transparent background.\n\nAdd ONE thin plain WHITE satin ribbon wrapped snugly around the glass a little below the rim, with a small neat white bow on the front right. The ribbon hugs the glass and follows its curve: it must NOT stick out past the left or right edge of the glass. Pure white ribbon only, no other colors, nothing else changes.\n\nVery important: do NOT move, resize, stretch or redraw the jar. The jar, its base and its decorations stay pixel for pixel in exactly the same place and size on the same canvas as in the attached image.",
-   "est_usd": 0.09,
-   "input_fidelity": "high"
-  },
-  {
-   "id": "ch12_closed_r",
-   "op": "edit",
-   "images": [
-    "art-gen/refs/style_jars.png"
-   ],
-   "size": "1024x1536",
-   "quality": "high",
-   "prompt": "The attached picture shows five jars from my mobile puzzle game. Paint a NEW sixth jar in EXACTLY the same whimsical picture-book gouache style (soft painted brush texture, warm storybook colors, clear see-through glass with soft blue-white edge highlights, NOT realistic, NOT 3D, NOT glossy plastic). Do not copy any of the five jars.\n\nTheme: Jungle Ruins, a lost stone temple hidden in a warm green jungle.\n\nThe jar is a 'temple jar': ONE tall clear glass jar, about 2.2 times taller than it is wide, standing upright, centered, front view, filling most of the picture height. The middle of the glass is clear, empty and see-through so things inside can be seen. Its base is a small stepped stone temple platform (three chunky sandy-grey carved stone steps with soft green moss and two tiny orange jungle flowers). One thin brown liana hangs down the RIGHT side of the glass with ONE big glossy monstera leaf near the bottom.\n\nThe jar is CLOSED with its lid on: the lid is a tiny carved stone temple shrine roof, stepped like a little pyramid, with a round golden sun disc on its top and a small tuft of moss. The lid sits snugly on the rim.\n\nOnly ONE jar. Fully transparent background, nothing inside the jar, no text, no ground shadow.",
+   "prompt": "Edit the attached image. Keep ONLY the lid (the striped wooden spinning-top lid) exactly as it is: same size, same position on the same canvas, same colors, same style.\n\nRemove everything else: the glass jar and everything around and below it. Fully transparent background, no shadow, nothing added. The bottom edge of the lid should be clean and flat, as if it was lifted straight off the jar.\n\nVery important: the lid keeps EXACTLY its size, shape and position from the attached image. Do NOT make it bigger, do NOT move it, do NOT redraw it. Just erase everything that is not the lid.\n\nThis is a CUT-OUT job, like using an eraser: the lid pixels are copied unchanged from the attached image. The lid's left edge, right edge, top and bottom stay at exactly the same pixel positions as in the attached image. It must NOT get bigger, wider or taller, and must NOT move up or down.",
+   "input_fidelity": "high",
    "est_usd": 0.09
   },
   {
-   "id": "ch12_open_r",
+   "id": "ch15_lid_r3",
    "op": "edit",
    "images": [
-    "@ch12_closed_r"
+    "@ch15_closed_r"
    ],
    "size": "1024x1536",
    "quality": "high",
-   "prompt": "Edit the attached image. Keep every pixel of the jar exactly the same: same size, same position, same canvas, same glass, same stone temple base, same liana and leaf, same style. The glass stays CLEAR and SEE-THROUGH exactly like in the attached image: the inside of the jar is transparent (alpha), not white, not milky, not filled.\n\nRemove ONLY the tiny stone temple shrine lid (with its golden sun disc and moss). Where it was, show the jar's open top: the clear glass opening with a soft round glass rim, seen slightly from above, so the jar looks open and empty inside. Fully transparent background, no shadow, nothing else added.\n\nVery important: do NOT move, resize, stretch or redraw the jar. The jar, its base and its decorations stay pixel for pixel in exactly the same place and size on the same canvas as in the attached image.",
-   "est_usd": 0.09,
-   "input_fidelity": "high"
-  },
-  {
-   "id": "ch12_lid_r",
-   "op": "edit",
-   "images": [
-    "@ch12_closed_r"
-   ],
-   "size": "1024x1536",
-   "quality": "high",
-   "prompt": "Edit the attached image. Keep ONLY the tiny stone temple shrine lid (stepped stone roof, golden sun disc, moss) exactly as it is: same size, same position on the same canvas, same colors, same style.\n\nRemove everything else: the glass jar, the liana and leaf, and the stone temple base. Fully transparent background, no shadow, nothing added. The bottom edge of the lid should be clean and flat, as if it was lifted straight off the jar.\n\nVery important: the lid keeps EXACTLY its size, shape and position from the attached image. Do NOT make it bigger, do NOT move it, do NOT redraw it. Just erase everything that is not the lid.",
-   "est_usd": 0.09,
-   "input_fidelity": "high"
-  },
-  {
-   "id": "ch12_cracked_r",
-   "op": "edit",
-   "images": [
-    "@ch12_open_r"
-   ],
-   "size": "1024x1536",
-   "quality": "high",
-   "prompt": "Edit the attached image. Keep every pixel of the jar exactly the same: same size, same position, same canvas, same glass, same stone temple base, same liana and leaf, same style. The glass stays CLEAR and SEE-THROUGH exactly like in the attached image: the inside of the jar is transparent (alpha), not white, not milky, not filled. Transparent background.\n\nAdd cartoon-style glass cracks, drawn like a children's picture book: a small V-shaped chip missing from the glass rim on the upper right, and from it three bold zig-zag cracks running down the upper-right third of the glass. The cracks are thick WHITE lines with a thin GREY outline, clearly visible. NOT dark or black.\n\nThe cracks are ONLY on the glass. Nothing else changes.\n\nVery important: do NOT move, resize, stretch or redraw the jar. The jar, its base and its decorations stay pixel for pixel in exactly the same place and size on the same canvas as in the attached image.",
-   "est_usd": 0.09,
-   "input_fidelity": "high"
-  },
-  {
-   "id": "ch12_ribbon_r",
-   "op": "edit",
-   "images": [
-    "@ch12_open_r"
-   ],
-   "size": "1024x1536",
-   "quality": "high",
-   "prompt": "Edit the attached image. Keep every pixel of the jar exactly the same: same size, same position, same canvas, same glass, same stone temple base, same liana and leaf, same style. The glass stays CLEAR and SEE-THROUGH exactly like in the attached image: the inside of the jar is transparent (alpha), not white, not milky, not filled. Transparent background.\n\nAdd ONE thin plain WHITE satin ribbon wrapped snugly around the glass a little below the rim, with a small neat white bow on the front left. The ribbon hugs the glass and must NOT stick out past the left or right edge of the glass. Pure white ribbon only, nothing else changes.\n\nVery important: do NOT move, resize, stretch or redraw the jar. The jar, its base and its decorations stay pixel for pixel in exactly the same place and size on the same canvas as in the attached image.",
-   "est_usd": 0.09,
-   "input_fidelity": "high"
-  },
-  {
-   "id": "ch13_closed_r",
-   "op": "edit",
-   "images": [
-    "art-gen/refs/style_jars.png"
-   ],
-   "size": "1024x1536",
-   "quality": "high",
-   "prompt": "The attached picture shows five jars from my mobile puzzle game. Paint a NEW sixth jar in EXACTLY the same whimsical picture-book gouache style (soft painted brush texture, warm storybook colors, clear see-through glass with soft blue-white edge highlights, NOT realistic, NOT 3D, NOT glossy plastic). Do not copy any of the five jars.\n\nTheme: Dino Valley, a sunny prehistoric valley with giant ferns and friendly baby dinosaurs.\n\nThe jar is a 'fossil jar': its base is a chunky round sandstone rock with a big three-toed dinosaur footprint pressed into its front and two small curly fern fronds sprouting from it. One smooth ivory dinosaur rib bone curves up the LEFT side of the glass like a handle.\n\nThe jar is CLOSED with its lid on: the lid is a round soft-green dinosaur-skin cap with a row of three rounded orange back plates standing on top (like a cute stegosaurus back) and tiny freckles. The lid sits snugly on the rim.\n\nOnly ONE jar, about 2.2 times taller than it is wide, standing upright, centered, front view, filling most of the picture height. The middle of the glass is clear, empty and see-through. Fully transparent background, nothing inside the jar, no text, no ground shadow.",
+   "prompt": "Edit the attached image. Keep ONLY the lid (the striped wooden spinning-top lid) exactly as it is: same size, same position on the same canvas, same colors, same style.\n\nRemove everything else: the glass jar and everything around and below it. Fully transparent background, no shadow, nothing added. The bottom edge of the lid should be clean and flat, as if it was lifted straight off the jar.\n\nVery important: the lid keeps EXACTLY its size, shape and position from the attached image. Do NOT make it bigger, do NOT move it, do NOT redraw it. Just erase everything that is not the lid.\n\nThis is a CUT-OUT job, like using an eraser: the lid pixels are copied unchanged from the attached image. The lid's left edge, right edge, top and bottom stay at exactly the same pixel positions as in the attached image. It must NOT get bigger, wider or taller, and must NOT move up or down.",
+   "input_fidelity": "high",
    "est_usd": 0.09
-  },
-  {
-   "id": "ch13_open_r",
-   "op": "edit",
-   "images": [
-    "@ch13_closed_r"
-   ],
-   "size": "1024x1536",
-   "quality": "high",
-   "prompt": "Edit the attached image. Keep every pixel of the jar exactly the same: same size, same position, same canvas, same glass, same sandstone footprint rock base, same ferns, same ivory rib bone, same style. The glass stays CLEAR and SEE-THROUGH exactly like in the attached image: the inside of the jar is transparent (alpha), not white, not milky, not filled.\n\nRemove ONLY the lid (the green dinosaur cap with orange back plates). Where it was, show the jar's open top: the clear glass opening with a soft round glass rim, seen slightly from above, so the jar looks open and empty inside. Fully transparent background, no shadow, nothing else added.\n\nVery important: do NOT move, resize, stretch or redraw the jar. The jar, its base and its decorations stay pixel for pixel in exactly the same place and size on the same canvas as in the attached image.",
-   "est_usd": 0.09,
-   "input_fidelity": "high"
-  },
-  {
-   "id": "ch13_lid_r",
-   "op": "edit",
-   "images": [
-    "@ch13_closed_r"
-   ],
-   "size": "1024x1536",
-   "quality": "high",
-   "prompt": "Edit the attached image. Keep ONLY the lid (the green dinosaur cap with orange back plates) exactly as it is: same size, same position on the same canvas, same colors, same style.\n\nRemove everything else: the glass jar and everything around and below it. Fully transparent background, no shadow, nothing added. The bottom edge of the lid should be clean and flat, as if it was lifted straight off the jar.\n\nVery important: the lid keeps EXACTLY its size, shape and position from the attached image. Do NOT make it bigger, do NOT move it, do NOT redraw it. Just erase everything that is not the lid.",
-   "est_usd": 0.09,
-   "input_fidelity": "high"
-  },
-  {
-   "id": "ch13_cracked_r",
-   "op": "edit",
-   "images": [
-    "@ch13_open_r"
-   ],
-   "size": "1024x1536",
-   "quality": "high",
-   "prompt": "Edit the attached image. Keep every pixel of the jar exactly the same: same size, same position, same canvas, same glass, same sandstone footprint rock base, same ferns, same ivory rib bone, same style. The glass stays CLEAR and SEE-THROUGH exactly like in the attached image: the inside of the jar is transparent (alpha), not white, not milky, not filled. Transparent background.\n\nAdd cartoon-style glass cracks, drawn like a children's picture book: a small V-shaped chip missing from the glass rim on the upper right, and from it three bold zig-zag cracks running down the upper-right third of the glass. The cracks are thick WHITE lines with a thin GREY outline, clearly visible. NOT dark or black.\n\nThe cracks are ONLY on the glass. Nothing else changes.\n\nVery important: do NOT move, resize, stretch or redraw the jar. The jar, its base and its decorations stay pixel for pixel in exactly the same place and size on the same canvas as in the attached image.",
-   "est_usd": 0.09,
-   "input_fidelity": "high"
-  },
-  {
-   "id": "ch13_ribbon_r",
-   "op": "edit",
-   "images": [
-    "@ch13_open_r"
-   ],
-   "size": "1024x1536",
-   "quality": "high",
-   "prompt": "Edit the attached image. Keep every pixel of the jar exactly the same: same size, same position, same canvas, same glass, same sandstone footprint rock base, same ferns, same ivory rib bone, same style. The glass stays CLEAR and SEE-THROUGH exactly like in the attached image: the inside of the jar is transparent (alpha), not white, not milky, not filled. Transparent background.\n\nAdd ONE thin plain WHITE satin ribbon wrapped snugly around the glass a little below the rim, with a small neat white bow on the front. The ribbon hugs the glass and must NOT stick out past the left or right edge of the glass. Pure white ribbon only, nothing else changes.\n\nVery important: do NOT move, resize, stretch or redraw the jar. The jar, its base and its decorations stay pixel for pixel in exactly the same place and size on the same canvas as in the attached image.",
-   "est_usd": 0.09,
-   "input_fidelity": "high"
   }
  ]
 }

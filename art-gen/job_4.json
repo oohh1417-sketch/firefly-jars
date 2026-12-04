@@ -2,7 +2,7 @@
  "model": [
   "gpt-image-2.5-sunburst"
  ],
- "budget_usd": 3.0,
+ "budget_usd": 0.5,
  "price": {
   "text_in": 5,
   "image_in": 10,
@@ -10,179 +10,26 @@
  },
  "steps": [
   {
-   "id": "ch20_closed_r",
+   "id": "ch24_lid_r2",
    "op": "edit",
    "images": [
-    "art-gen/refs/style_jars.png"
+    "@ch24_closed_r"
    ],
    "size": "1024x1536",
    "quality": "high",
-   "prompt": "The attached picture shows five jars from my mobile puzzle game. Paint a NEW sixth jar in EXACTLY the same whimsical picture-book gouache style (soft painted brush texture, warm storybook colors, clear see-through glass with soft blue-white edge highlights, NOT realistic, NOT 3D, NOT glossy plastic). Do not copy any of the five jars.\n\nTheme: Ember Volcano, a warm friendly volcano island with glowing lava rivers.\n\nThe jar is a 'lava rock jar': its base is a chunky dark charcoal volcanic rock with glowing orange lava cracks running through it and two small red fire flowers. A curvy ribbon of glowing orange lava rock curls up the LEFT side of the glass like a handle.\n\nThe jar is CLOSED with its lid on: the lid is a small cute volcano cone made of dark rock with a soft glowing orange lava top and a tiny puff of grey smoke curling up. The lid sits snugly on the rim.\n\nOnly ONE jar, about 2.2 times taller than it is wide, standing upright, centered, front view, filling most of the picture height. The middle of the glass is clear, empty and see-through. Fully transparent background, nothing inside the jar, no text, no ground shadow.",
-   "est_usd": 0.09
-  },
-  {
-   "id": "ch20_open_r",
-   "op": "edit",
-   "images": [
-    "@ch20_closed_r"
-   ],
-   "size": "1024x1536",
-   "quality": "high",
-   "prompt": "Edit the attached image. Keep every pixel of the jar exactly the same: same size, same position, same canvas, same glass, same lava rock base, same fire flowers, same lava handle, same style. The glass stays CLEAR and SEE-THROUGH exactly like in the attached image: the inside of the jar is transparent (alpha), not white, not milky, not filled.\n\nRemove ONLY the lid (the little volcano cone lid). Where it was, show the jar's open top: the clear glass opening with a soft round glass rim, seen slightly from above, so the jar looks open and empty inside. Fully transparent background, no shadow, nothing else added.\n\nVery important: do NOT move, resize, stretch or redraw the jar. The jar, its base and its decorations stay pixel for pixel in exactly the same place and size on the same canvas as in the attached image.",
+   "prompt": "Edit the attached image. Keep ONLY the lid (the puffy thundercloud lid with the lightning bolt) exactly as it is: same size, same position on the same canvas, same colors, same style.\n\nRemove everything else: the glass jar and everything around and below it. Fully transparent background, no shadow, nothing added. The bottom edge of the lid should be clean and flat, as if it was lifted straight off the jar.\n\nVery important: the lid keeps EXACTLY its size, shape and position from the attached image. Do NOT make it bigger, do NOT move it, do NOT redraw it. Just erase everything that is not the lid.\n\nThis is a CUT-OUT job, like using an eraser: the lid pixels are copied unchanged from the attached image. The lid's left edge, right edge, top and bottom stay at exactly the same pixel positions as in the attached image. It must NOT get bigger, wider or taller, and must NOT move up or down.",
    "input_fidelity": "high",
    "est_usd": 0.09
   },
   {
-   "id": "ch20_lid_r",
+   "id": "ch24_lid_r3",
    "op": "edit",
    "images": [
-    "@ch20_closed_r"
+    "@ch24_closed_r"
    ],
    "size": "1024x1536",
    "quality": "high",
-   "prompt": "Edit the attached image. Keep ONLY the lid (the little volcano cone lid) exactly as it is: same size, same position on the same canvas, same colors, same style.\n\nRemove everything else: the glass jar and everything around and below it. Fully transparent background, no shadow, nothing added. The bottom edge of the lid should be clean and flat, as if it was lifted straight off the jar.\n\nVery important: the lid keeps EXACTLY its size, shape and position from the attached image. Do NOT make it bigger, do NOT move it, do NOT redraw it. Just erase everything that is not the lid.",
-   "input_fidelity": "high",
-   "est_usd": 0.09
-  },
-  {
-   "id": "ch20_cracked_r",
-   "op": "edit",
-   "images": [
-    "@ch20_open_r"
-   ],
-   "size": "1024x1536",
-   "quality": "high",
-   "prompt": "Edit the attached image. Keep every pixel of the jar exactly the same: same size, same position, same canvas, same glass, same lava rock base, same fire flowers, same lava handle, same style. The glass stays CLEAR and SEE-THROUGH exactly like in the attached image: the inside of the jar is transparent (alpha), not white, not milky, not filled. Transparent background.\n\nAdd cartoon-style glass cracks, drawn like a children's picture book: a small V-shaped chip missing from the glass rim on the upper right, and from it three bold zig-zag cracks running down the upper-right third of the glass. The cracks are thick WHITE lines with a thin GREY outline, clearly visible. NOT dark or black.\n\nThe cracks are ONLY on the glass. Nothing else changes.\n\nVery important: do NOT move, resize, stretch or redraw the jar. The jar, its base and its decorations stay pixel for pixel in exactly the same place and size on the same canvas as in the attached image.",
-   "input_fidelity": "high",
-   "est_usd": 0.09
-  },
-  {
-   "id": "ch20_ribbon_r",
-   "op": "edit",
-   "images": [
-    "@ch20_open_r"
-   ],
-   "size": "1024x1536",
-   "quality": "high",
-   "prompt": "Edit the attached image. Keep every pixel of the jar exactly the same: same size, same position, same canvas, same glass, same lava rock base, same fire flowers, same lava handle, same style. The glass stays CLEAR and SEE-THROUGH exactly like in the attached image: the inside of the jar is transparent (alpha), not white, not milky, not filled. Transparent background.\n\nAdd ONE thin plain WHITE satin ribbon wrapped snugly around the glass a little below the rim, with a small neat white bow on the front. The ribbon hugs the glass and must NOT stick out past the left or right edge of the glass. Pure white ribbon only, nothing else changes.\n\nVery important: do NOT move, resize, stretch or redraw the jar. The jar, its base and its decorations stay pixel for pixel in exactly the same place and size on the same canvas as in the attached image.",
-   "input_fidelity": "high",
-   "est_usd": 0.09
-  },
-  {
-   "id": "ch21_closed_r",
-   "op": "edit",
-   "images": [
-    "art-gen/refs/style_jars.png"
-   ],
-   "size": "1024x1536",
-   "quality": "high",
-   "prompt": "The attached picture shows five jars from my mobile puzzle game. Paint a NEW sixth jar in EXACTLY the same whimsical picture-book gouache style (soft painted brush texture, warm storybook colors, clear see-through glass with soft blue-white edge highlights, NOT realistic, NOT 3D, NOT glossy plastic). Do not copy any of the five jars.\n\nTheme: Kite Hills, breezy green hills where children fly colorful kites.\n\nThe jar is a 'kite string jar': its base is a big round wooden kite-string spool with colorful string wound around it and a little coil of string. A long curly kite tail with small colorful bows trails up the RIGHT side of the glass.\n\nThe jar is CLOSED with its lid on: the lid is a small diamond-shaped kite lying flat on the rim, with four colored panels (red, yellow, blue, green) and wooden cross sticks. The lid sits snugly on the rim.\n\nOnly ONE jar, about 2.2 times taller than it is wide, standing upright, centered, front view, filling most of the picture height. The middle of the glass is clear, empty and see-through. Fully transparent background, nothing inside the jar, no text, no ground shadow.",
-   "est_usd": 0.09
-  },
-  {
-   "id": "ch21_open_r",
-   "op": "edit",
-   "images": [
-    "@ch21_closed_r"
-   ],
-   "size": "1024x1536",
-   "quality": "high",
-   "prompt": "Edit the attached image. Keep every pixel of the jar exactly the same: same size, same position, same canvas, same glass, same wooden string spool base, same kite tail with bows, same style. The glass stays CLEAR and SEE-THROUGH exactly like in the attached image: the inside of the jar is transparent (alpha), not white, not milky, not filled.\n\nRemove ONLY the lid (the diamond kite lid). Where it was, show the jar's open top: the clear glass opening with a soft round glass rim, seen slightly from above, so the jar looks open and empty inside. Fully transparent background, no shadow, nothing else added.\n\nVery important: do NOT move, resize, stretch or redraw the jar. The jar, its base and its decorations stay pixel for pixel in exactly the same place and size on the same canvas as in the attached image.",
-   "input_fidelity": "high",
-   "est_usd": 0.09
-  },
-  {
-   "id": "ch21_lid_r",
-   "op": "edit",
-   "images": [
-    "@ch21_closed_r"
-   ],
-   "size": "1024x1536",
-   "quality": "high",
-   "prompt": "Edit the attached image. Keep ONLY the lid (the diamond kite lid) exactly as it is: same size, same position on the same canvas, same colors, same style.\n\nRemove everything else: the glass jar and everything around and below it. Fully transparent background, no shadow, nothing added. The bottom edge of the lid should be clean and flat, as if it was lifted straight off the jar.\n\nVery important: the lid keeps EXACTLY its size, shape and position from the attached image. Do NOT make it bigger, do NOT move it, do NOT redraw it. Just erase everything that is not the lid.",
-   "input_fidelity": "high",
-   "est_usd": 0.09
-  },
-  {
-   "id": "ch21_cracked_r",
-   "op": "edit",
-   "images": [
-    "@ch21_open_r"
-   ],
-   "size": "1024x1536",
-   "quality": "high",
-   "prompt": "Edit the attached image. Keep every pixel of the jar exactly the same: same size, same position, same canvas, same glass, same wooden string spool base, same kite tail with bows, same style. The glass stays CLEAR and SEE-THROUGH exactly like in the attached image: the inside of the jar is transparent (alpha), not white, not milky, not filled. Transparent background.\n\nAdd cartoon-style glass cracks, drawn like a children's picture book: a small V-shaped chip missing from the glass rim on the upper right, and from it three bold zig-zag cracks running down the upper-right third of the glass. The cracks are thick WHITE lines with a thin GREY outline, clearly visible. NOT dark or black.\n\nThe cracks are ONLY on the glass. Nothing else changes.\n\nVery important: do NOT move, resize, stretch or redraw the jar. The jar, its base and its decorations stay pixel for pixel in exactly the same place and size on the same canvas as in the attached image.",
-   "input_fidelity": "high",
-   "est_usd": 0.09
-  },
-  {
-   "id": "ch21_ribbon_r",
-   "op": "edit",
-   "images": [
-    "@ch21_open_r"
-   ],
-   "size": "1024x1536",
-   "quality": "high",
-   "prompt": "Edit the attached image. Keep every pixel of the jar exactly the same: same size, same position, same canvas, same glass, same wooden string spool base, same kite tail with bows, same style. The glass stays CLEAR and SEE-THROUGH exactly like in the attached image: the inside of the jar is transparent (alpha), not white, not milky, not filled. Transparent background.\n\nAdd ONE thin plain WHITE satin ribbon wrapped snugly around the glass a little below the rim, with a small neat white bow on the front. The ribbon hugs the glass and must NOT stick out past the left or right edge of the glass. Pure white ribbon only, nothing else changes.\n\nVery important: do NOT move, resize, stretch or redraw the jar. The jar, its base and its decorations stay pixel for pixel in exactly the same place and size on the same canvas as in the attached image.",
-   "input_fidelity": "high",
-   "est_usd": 0.09
-  },
-  {
-   "id": "ch22_closed_r",
-   "op": "edit",
-   "images": [
-    "art-gen/refs/style_jars.png"
-   ],
-   "size": "1024x1536",
-   "quality": "high",
-   "prompt": "The attached picture shows five jars from my mobile puzzle game. Paint a NEW sixth jar in EXACTLY the same whimsical picture-book gouache style (soft painted brush texture, warm storybook colors, clear see-through glass with soft blue-white edge highlights, NOT realistic, NOT 3D, NOT glossy plastic). Do not copy any of the five jars.\n\nTheme: Paper Plane Sky, a sky high above the clouds where folded paper things fly.\n\nThe jar is an 'origami jar': its base is a big folded origami paper boat in soft cream and sky-blue paper with crisp folds, cradling the bottom of the glass. A long folded paper streamer zig-zags up the LEFT side of the glass.\n\nThe jar is CLOSED with its lid on: the lid is a folded origami paper crown-shaped cap in sky-blue and cream paper with crisp pointy folds. The lid sits snugly on the rim.\n\nOnly ONE jar, about 2.2 times taller than it is wide, standing upright, centered, front view, filling most of the picture height. The middle of the glass is clear, empty and see-through. Fully transparent background, nothing inside the jar, no text, no ground shadow.",
-   "est_usd": 0.09
-  },
-  {
-   "id": "ch22_open_r",
-   "op": "edit",
-   "images": [
-    "@ch22_closed_r"
-   ],
-   "size": "1024x1536",
-   "quality": "high",
-   "prompt": "Edit the attached image. Keep every pixel of the jar exactly the same: same size, same position, same canvas, same glass, same origami paper boat base, same folded streamer, same style. The glass stays CLEAR and SEE-THROUGH exactly like in the attached image: the inside of the jar is transparent (alpha), not white, not milky, not filled.\n\nRemove ONLY the lid (the folded paper cap lid). Where it was, show the jar's open top: the clear glass opening with a soft round glass rim, seen slightly from above, so the jar looks open and empty inside. Fully transparent background, no shadow, nothing else added.\n\nVery important: do NOT move, resize, stretch or redraw the jar. The jar, its base and its decorations stay pixel for pixel in exactly the same place and size on the same canvas as in the attached image.",
-   "input_fidelity": "high",
-   "est_usd": 0.09
-  },
-  {
-   "id": "ch22_lid_r",
-   "op": "edit",
-   "images": [
-    "@ch22_closed_r"
-   ],
-   "size": "1024x1536",
-   "quality": "high",
-   "prompt": "Edit the attached image. Keep ONLY the lid (the folded paper cap lid) exactly as it is: same size, same position on the same canvas, same colors, same style.\n\nRemove everything else: the glass jar and everything around and below it. Fully transparent background, no shadow, nothing added. The bottom edge of the lid should be clean and flat, as if it was lifted straight off the jar.\n\nVery important: the lid keeps EXACTLY its size, shape and position from the attached image. Do NOT make it bigger, do NOT move it, do NOT redraw it. Just erase everything that is not the lid.",
-   "input_fidelity": "high",
-   "est_usd": 0.09
-  },
-  {
-   "id": "ch22_cracked_r",
-   "op": "edit",
-   "images": [
-    "@ch22_open_r"
-   ],
-   "size": "1024x1536",
-   "quality": "high",
-   "prompt": "Edit the attached image. Keep every pixel of the jar exactly the same: same size, same position, same canvas, same glass, same origami paper boat base, same folded streamer, same style. The glass stays CLEAR and SEE-THROUGH exactly like in the attached image: the inside of the jar is transparent (alpha), not white, not milky, not filled. Transparent background.\n\nAdd cartoon-style glass cracks, drawn like a children's picture book: a small V-shaped chip missing from the glass rim on the upper right, and from it three bold zig-zag cracks running down the upper-right third of the glass. The cracks are thick WHITE lines with a thin GREY outline, clearly visible. NOT dark or black.\n\nThe cracks are ONLY on the glass. Nothing else changes.\n\nVery important: do NOT move, resize, stretch or redraw the jar. The jar, its base and its decorations stay pixel for pixel in exactly the same place and size on the same canvas as in the attached image.",
-   "input_fidelity": "high",
-   "est_usd": 0.09
-  },
-  {
-   "id": "ch22_ribbon_r",
-   "op": "edit",
-   "images": [
-    "@ch22_open_r"
-   ],
-   "size": "1024x1536",
-   "quality": "high",
-   "prompt": "Edit the attached image. Keep every pixel of the jar exactly the same: same size, same position, same canvas, same glass, same origami paper boat base, same folded streamer, same style. The glass stays CLEAR and SEE-THROUGH exactly like in the attached image: the inside of the jar is transparent (alpha), not white, not milky, not filled. Transparent background.\n\nAdd ONE thin plain WHITE satin ribbon wrapped snugly around the glass a little below the rim, with a small neat white bow on the front. The ribbon hugs the glass and must NOT stick out past the left or right edge of the glass. Pure white ribbon only, nothing else changes.\n\nVery important: do NOT move, resize, stretch or redraw the jar. The jar, its base and its decorations stay pixel for pixel in exactly the same place and size on the same canvas as in the attached image.",
+   "prompt": "Edit the attached image. Keep ONLY the lid (the puffy thundercloud lid with the lightning bolt) exactly as it is: same size, same position on the same canvas, same colors, same style.\n\nRemove everything else: the glass jar and everything around and below it. Fully transparent background, no shadow, nothing added. The bottom edge of the lid should be clean and flat, as if it was lifted straight off the jar.\n\nVery important: the lid keeps EXACTLY its size, shape and position from the attached image. Do NOT make it bigger, do NOT move it, do NOT redraw it. Just erase everything that is not the lid.\n\nThis is a CUT-OUT job, like using an eraser: the lid pixels are copied unchanged from the attached image. The lid's left edge, right edge, top and bottom stay at exactly the same pixel positions as in the attached image. It must NOT get bigger, wider or taller, and must NOT move up or down.",
    "input_fidelity": "high",
    "est_usd": 0.09
   }

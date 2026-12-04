@@ -2,7 +2,7 @@
  "model": [
   "gpt-image-2.5-sunburst"
  ],
- "budget_usd": 3.0,
+ "budget_usd": 0.5,
  "price": {
   "text_in": 5,
   "image_in": 10,
@@ -10,179 +10,26 @@
  },
  "steps": [
   {
-   "id": "ch17_closed_r",
+   "id": "ch23_lid_r2",
    "op": "edit",
    "images": [
-    "art-gen/refs/style_jars.png"
+    "@ch23_closed_r"
    ],
    "size": "1024x1536",
    "quality": "high",
-   "prompt": "The attached picture shows five jars from my mobile puzzle game. Paint a NEW sixth jar in EXACTLY the same whimsical picture-book gouache style (soft painted brush texture, warm storybook colors, clear see-through glass with soft blue-white edge highlights, NOT realistic, NOT 3D, NOT glossy plastic). Do not copy any of the five jars.\n\nTheme: Knight's Castle, a friendly storybook castle on a green hill.\n\nThe jar is a 'castle tower jar': its base is a round grey stone castle tower bottom with little crenellated battlements around the top of the base, an arched wooden door with iron studs on the front and green ivy. A tiny blue-and-gold pennant flag on a thin pole stands up beside the LEFT side of the glass.\n\nThe jar is CLOSED with its lid on: the lid is a pointy round castle turret roof with blue slate tiles and a little golden pennant flag on its tip. The lid sits snugly on the rim.\n\nOnly ONE jar, about 2.2 times taller than it is wide, standing upright, centered, front view, filling most of the picture height. The middle of the glass is clear, empty and see-through. Fully transparent background, nothing inside the jar, no text, no ground shadow.",
-   "est_usd": 0.09
-  },
-  {
-   "id": "ch17_open_r",
-   "op": "edit",
-   "images": [
-    "@ch17_closed_r"
-   ],
-   "size": "1024x1536",
-   "quality": "high",
-   "prompt": "Edit the attached image. Keep every pixel of the jar exactly the same: same size, same position, same canvas, same glass, same stone tower base with the wooden door, same pennant, same style. The glass stays CLEAR and SEE-THROUGH exactly like in the attached image: the inside of the jar is transparent (alpha), not white, not milky, not filled.\n\nRemove ONLY the lid (the blue pointy turret roof lid with the flag). Where it was, show the jar's open top: the clear glass opening with a soft round glass rim, seen slightly from above, so the jar looks open and empty inside. Fully transparent background, no shadow, nothing else added.\n\nVery important: do NOT move, resize, stretch or redraw the jar. The jar, its base and its decorations stay pixel for pixel in exactly the same place and size on the same canvas as in the attached image.",
+   "prompt": "Edit the attached image. Keep ONLY the lid (the pink frosting swirl lid with the cherry) exactly as it is: same size, same position on the same canvas, same colors, same style.\n\nRemove everything else: the glass jar and everything around and below it. Fully transparent background, no shadow, nothing added. The bottom edge of the lid should be clean and flat, as if it was lifted straight off the jar.\n\nVery important: the lid keeps EXACTLY its size, shape and position from the attached image. Do NOT make it bigger, do NOT move it, do NOT redraw it. Just erase everything that is not the lid.\n\nThis is a CUT-OUT job, like using an eraser: the lid pixels are copied unchanged from the attached image. The lid's left edge, right edge, top and bottom stay at exactly the same pixel positions as in the attached image. It must NOT get bigger, wider or taller, and must NOT move up or down.",
    "input_fidelity": "high",
    "est_usd": 0.09
   },
   {
-   "id": "ch17_lid_r",
+   "id": "ch23_lid_r3",
    "op": "edit",
    "images": [
-    "@ch17_closed_r"
+    "@ch23_closed_r"
    ],
    "size": "1024x1536",
    "quality": "high",
-   "prompt": "Edit the attached image. Keep ONLY the lid (the blue pointy turret roof lid with the flag) exactly as it is: same size, same position on the same canvas, same colors, same style.\n\nRemove everything else: the glass jar and everything around and below it. Fully transparent background, no shadow, nothing added. The bottom edge of the lid should be clean and flat, as if it was lifted straight off the jar.\n\nVery important: the lid keeps EXACTLY its size, shape and position from the attached image. Do NOT make it bigger, do NOT move it, do NOT redraw it. Just erase everything that is not the lid.",
-   "input_fidelity": "high",
-   "est_usd": 0.09
-  },
-  {
-   "id": "ch17_cracked_r",
-   "op": "edit",
-   "images": [
-    "@ch17_open_r"
-   ],
-   "size": "1024x1536",
-   "quality": "high",
-   "prompt": "Edit the attached image. Keep every pixel of the jar exactly the same: same size, same position, same canvas, same glass, same stone tower base with the wooden door, same pennant, same style. The glass stays CLEAR and SEE-THROUGH exactly like in the attached image: the inside of the jar is transparent (alpha), not white, not milky, not filled. Transparent background.\n\nAdd cartoon-style glass cracks, drawn like a children's picture book: a small V-shaped chip missing from the glass rim on the upper right, and from it three bold zig-zag cracks running down the upper-right third of the glass. The cracks are thick WHITE lines with a thin GREY outline, clearly visible. NOT dark or black.\n\nThe cracks are ONLY on the glass. Nothing else changes.\n\nVery important: do NOT move, resize, stretch or redraw the jar. The jar, its base and its decorations stay pixel for pixel in exactly the same place and size on the same canvas as in the attached image.",
-   "input_fidelity": "high",
-   "est_usd": 0.09
-  },
-  {
-   "id": "ch17_ribbon_r",
-   "op": "edit",
-   "images": [
-    "@ch17_open_r"
-   ],
-   "size": "1024x1536",
-   "quality": "high",
-   "prompt": "Edit the attached image. Keep every pixel of the jar exactly the same: same size, same position, same canvas, same glass, same stone tower base with the wooden door, same pennant, same style. The glass stays CLEAR and SEE-THROUGH exactly like in the attached image: the inside of the jar is transparent (alpha), not white, not milky, not filled. Transparent background.\n\nAdd ONE thin plain WHITE satin ribbon wrapped snugly around the glass a little below the rim, with a small neat white bow on the front. The ribbon hugs the glass and must NOT stick out past the left or right edge of the glass. Pure white ribbon only, nothing else changes.\n\nVery important: do NOT move, resize, stretch or redraw the jar. The jar, its base and its decorations stay pixel for pixel in exactly the same place and size on the same canvas as in the attached image.",
-   "input_fidelity": "high",
-   "est_usd": 0.09
-  },
-  {
-   "id": "ch18_closed_r",
-   "op": "edit",
-   "images": [
-    "art-gen/refs/style_jars.png"
-   ],
-   "size": "1024x1536",
-   "quality": "high",
-   "prompt": "The attached picture shows five jars from my mobile puzzle game. Paint a NEW sixth jar in EXACTLY the same whimsical picture-book gouache style (soft painted brush texture, warm storybook colors, clear see-through glass with soft blue-white edge highlights, NOT realistic, NOT 3D, NOT glossy plastic). Do not copy any of the five jars.\n\nTheme: Wizard Tower, a magical wizard's study high in a starry tower.\n\nThe jar is a 'wizard jar': its base is a stack of three old leather spell books (purple, teal and brown with golden corners) and a small curly glowing purple crystal sits on top of the books in front of the glass. A golden crescent moon charm hangs on a thin chain against the RIGHT side of the glass.\n\nThe jar is CLOSED with its lid on: the lid is a tall floppy midnight-blue wizard hat with tiny golden stars and moons, its pointy tip bending over to one side. The lid sits snugly on the rim.\n\nOnly ONE jar, about 2.2 times taller than it is wide, standing upright, centered, front view, filling most of the picture height. The middle of the glass is clear, empty and see-through. Fully transparent background, nothing inside the jar, no text, no ground shadow.",
-   "est_usd": 0.09
-  },
-  {
-   "id": "ch18_open_r",
-   "op": "edit",
-   "images": [
-    "@ch18_closed_r"
-   ],
-   "size": "1024x1536",
-   "quality": "high",
-   "prompt": "Edit the attached image. Keep every pixel of the jar exactly the same: same size, same position, same canvas, same glass, same stack of spell books, same purple crystal, same moon charm, same style. The glass stays CLEAR and SEE-THROUGH exactly like in the attached image: the inside of the jar is transparent (alpha), not white, not milky, not filled.\n\nRemove ONLY the lid (the blue starry wizard hat lid). Where it was, show the jar's open top: the clear glass opening with a soft round glass rim, seen slightly from above, so the jar looks open and empty inside. Fully transparent background, no shadow, nothing else added.\n\nVery important: do NOT move, resize, stretch or redraw the jar. The jar, its base and its decorations stay pixel for pixel in exactly the same place and size on the same canvas as in the attached image.",
-   "input_fidelity": "high",
-   "est_usd": 0.09
-  },
-  {
-   "id": "ch18_lid_r",
-   "op": "edit",
-   "images": [
-    "@ch18_closed_r"
-   ],
-   "size": "1024x1536",
-   "quality": "high",
-   "prompt": "Edit the attached image. Keep ONLY the lid (the blue starry wizard hat lid) exactly as it is: same size, same position on the same canvas, same colors, same style.\n\nRemove everything else: the glass jar and everything around and below it. Fully transparent background, no shadow, nothing added. The bottom edge of the lid should be clean and flat, as if it was lifted straight off the jar.\n\nVery important: the lid keeps EXACTLY its size, shape and position from the attached image. Do NOT make it bigger, do NOT move it, do NOT redraw it. Just erase everything that is not the lid.",
-   "input_fidelity": "high",
-   "est_usd": 0.09
-  },
-  {
-   "id": "ch18_cracked_r",
-   "op": "edit",
-   "images": [
-    "@ch18_open_r"
-   ],
-   "size": "1024x1536",
-   "quality": "high",
-   "prompt": "Edit the attached image. Keep every pixel of the jar exactly the same: same size, same position, same canvas, same glass, same stack of spell books, same purple crystal, same moon charm, same style. The glass stays CLEAR and SEE-THROUGH exactly like in the attached image: the inside of the jar is transparent (alpha), not white, not milky, not filled. Transparent background.\n\nAdd cartoon-style glass cracks, drawn like a children's picture book: a small V-shaped chip missing from the glass rim on the upper right, and from it three bold zig-zag cracks running down the upper-right third of the glass. The cracks are thick WHITE lines with a thin GREY outline, clearly visible. NOT dark or black.\n\nThe cracks are ONLY on the glass. Nothing else changes.\n\nVery important: do NOT move, resize, stretch or redraw the jar. The jar, its base and its decorations stay pixel for pixel in exactly the same place and size on the same canvas as in the attached image.",
-   "input_fidelity": "high",
-   "est_usd": 0.09
-  },
-  {
-   "id": "ch18_ribbon_r",
-   "op": "edit",
-   "images": [
-    "@ch18_open_r"
-   ],
-   "size": "1024x1536",
-   "quality": "high",
-   "prompt": "Edit the attached image. Keep every pixel of the jar exactly the same: same size, same position, same canvas, same glass, same stack of spell books, same purple crystal, same moon charm, same style. The glass stays CLEAR and SEE-THROUGH exactly like in the attached image: the inside of the jar is transparent (alpha), not white, not milky, not filled. Transparent background.\n\nAdd ONE thin plain WHITE satin ribbon wrapped snugly around the glass a little below the rim, with a small neat white bow on the front. The ribbon hugs the glass and must NOT stick out past the left or right edge of the glass. Pure white ribbon only, nothing else changes.\n\nVery important: do NOT move, resize, stretch or redraw the jar. The jar, its base and its decorations stay pixel for pixel in exactly the same place and size on the same canvas as in the attached image.",
-   "input_fidelity": "high",
-   "est_usd": 0.09
-  },
-  {
-   "id": "ch19_closed_r",
-   "op": "edit",
-   "images": [
-    "art-gen/refs/style_jars.png"
-   ],
-   "size": "1024x1536",
-   "quality": "high",
-   "prompt": "The attached picture shows five jars from my mobile puzzle game. Paint a NEW sixth jar in EXACTLY the same whimsical picture-book gouache style (soft painted brush texture, warm storybook colors, clear see-through glass with soft blue-white edge highlights, NOT realistic, NOT 3D, NOT glossy plastic). Do not copy any of the five jars.\n\nTheme: Alpine Bells, a snowy mountain village with wooden chalets and cowbells.\n\nThe jar is a 'chalet jar': its base is a round wooden chalet-style bucket with carved red heart cut-outs and a little row of snow on it, with white edelweiss flowers at the front. A thick red-and-white woven strap with a small golden cowbell hangs across the RIGHT side of the glass.\n\nThe jar is CLOSED with its lid on: the lid is a little snowy wooden chalet roof (two sloping brown wooden roof sides covered in soft white snow) with a tiny chimney. The lid sits snugly on the rim.\n\nOnly ONE jar, about 2.2 times taller than it is wide, standing upright, centered, front view, filling most of the picture height. The middle of the glass is clear, empty and see-through. Fully transparent background, nothing inside the jar, no text, no ground shadow.",
-   "est_usd": 0.09
-  },
-  {
-   "id": "ch19_open_r",
-   "op": "edit",
-   "images": [
-    "@ch19_closed_r"
-   ],
-   "size": "1024x1536",
-   "quality": "high",
-   "prompt": "Edit the attached image. Keep every pixel of the jar exactly the same: same size, same position, same canvas, same glass, same wooden chalet bucket base with hearts, same edelweiss, same strap and cowbell, same style. The glass stays CLEAR and SEE-THROUGH exactly like in the attached image: the inside of the jar is transparent (alpha), not white, not milky, not filled.\n\nRemove ONLY the lid (the snowy chalet roof lid). Where it was, show the jar's open top: the clear glass opening with a soft round glass rim, seen slightly from above, so the jar looks open and empty inside. Fully transparent background, no shadow, nothing else added.\n\nVery important: do NOT move, resize, stretch or redraw the jar. The jar, its base and its decorations stay pixel for pixel in exactly the same place and size on the same canvas as in the attached image.",
-   "input_fidelity": "high",
-   "est_usd": 0.09
-  },
-  {
-   "id": "ch19_lid_r",
-   "op": "edit",
-   "images": [
-    "@ch19_closed_r"
-   ],
-   "size": "1024x1536",
-   "quality": "high",
-   "prompt": "Edit the attached image. Keep ONLY the lid (the snowy chalet roof lid) exactly as it is: same size, same position on the same canvas, same colors, same style.\n\nRemove everything else: the glass jar and everything around and below it. Fully transparent background, no shadow, nothing added. The bottom edge of the lid should be clean and flat, as if it was lifted straight off the jar.\n\nVery important: the lid keeps EXACTLY its size, shape and position from the attached image. Do NOT make it bigger, do NOT move it, do NOT redraw it. Just erase everything that is not the lid.",
-   "input_fidelity": "high",
-   "est_usd": 0.09
-  },
-  {
-   "id": "ch19_cracked_r",
-   "op": "edit",
-   "images": [
-    "@ch19_open_r"
-   ],
-   "size": "1024x1536",
-   "quality": "high",
-   "prompt": "Edit the attached image. Keep every pixel of the jar exactly the same: same size, same position, same canvas, same glass, same wooden chalet bucket base with hearts, same edelweiss, same strap and cowbell, same style. The glass stays CLEAR and SEE-THROUGH exactly like in the attached image: the inside of the jar is transparent (alpha), not white, not milky, not filled. Transparent background.\n\nAdd cartoon-style glass cracks, drawn like a children's picture book: a small V-shaped chip missing from the glass rim on the upper right, and from it three bold zig-zag cracks running down the upper-right third of the glass. The cracks are thick WHITE lines with a thin GREY outline, clearly visible. NOT dark or black.\n\nThe cracks are ONLY on the glass. Nothing else changes.\n\nVery important: do NOT move, resize, stretch or redraw the jar. The jar, its base and its decorations stay pixel for pixel in exactly the same place and size on the same canvas as in the attached image.",
-   "input_fidelity": "high",
-   "est_usd": 0.09
-  },
-  {
-   "id": "ch19_ribbon_r",
-   "op": "edit",
-   "images": [
-    "@ch19_open_r"
-   ],
-   "size": "1024x1536",
-   "quality": "high",
-   "prompt": "Edit the attached image. Keep every pixel of the jar exactly the same: same size, same position, same canvas, same glass, same wooden chalet bucket base with hearts, same edelweiss, same strap and cowbell, same style. The glass stays CLEAR and SEE-THROUGH exactly like in the attached image: the inside of the jar is transparent (alpha), not white, not milky, not filled. Transparent background.\n\nAdd ONE thin plain WHITE satin ribbon wrapped snugly around the glass a little below the rim, with a small neat white bow on the front. The ribbon hugs the glass and must NOT stick out past the left or right edge of the glass. Pure white ribbon only, nothing else changes.\n\nVery important: do NOT move, resize, stretch or redraw the jar. The jar, its base and its decorations stay pixel for pixel in exactly the same place and size on the same canvas as in the attached image.",
+   "prompt": "Edit the attached image. Keep ONLY the lid (the pink frosting swirl lid with the cherry) exactly as it is: same size, same position on the same canvas, same colors, same style.\n\nRemove everything else: the glass jar and everything around and below it. Fully transparent background, no shadow, nothing added. The bottom edge of the lid should be clean and flat, as if it was lifted straight off the jar.\n\nVery important: the lid keeps EXACTLY its size, shape and position from the attached image. Do NOT make it bigger, do NOT move it, do NOT redraw it. Just erase everything that is not the lid.\n\nThis is a CUT-OUT job, like using an eraser: the lid pixels are copied unchanged from the attached image. The lid's left edge, right edge, top and bottom stay at exactly the same pixel positions as in the attached image. It must NOT get bigger, wider or taller, and must NOT move up or down.",
    "input_fidelity": "high",
    "est_usd": 0.09
   }

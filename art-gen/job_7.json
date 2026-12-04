@@ -2,7 +2,7 @@
  "model": [
   "gpt-image-2.5-sunburst"
  ],
- "budget_usd": 3.0,
+ "budget_usd": 0.5,
  "price": {
   "text_in": 5,
   "image_in": 10,
@@ -10,120 +10,26 @@
  },
  "steps": [
   {
-   "id": "ch27_closed_r",
-   "op": "edit",
-   "images": [
-    "art-gen/refs/style_jars.png"
-   ],
-   "size": "1024x1536",
-   "quality": "high",
-   "prompt": "The attached picture shows five jars from my mobile puzzle game. Paint a NEW sixth jar in EXACTLY the same whimsical picture-book gouache style (soft painted brush texture, warm storybook colors, clear see-through glass with soft blue-white edge highlights, NOT realistic, NOT 3D, NOT glossy plastic). Do not copy any of the five jars.\n\nTheme: Rocket Launch, a sunny rocket launch pad ready to blast off into space.\n\nThe jar is a 'rocket jar': the glass is the rocket's body, its base is three red rocket fins with round portholes on a small metal launch ring, and a soft puff of white smoke at the bottom. A thin silver ladder from a launch tower leans against the LEFT side of the glass.\n\nThe jar is CLOSED with its lid on: the lid is a shiny red pointy rocket nose cone with a white stripe and a tiny round porthole window. The lid sits snugly on the rim.\n\nOnly ONE jar, about 2.2 times taller than it is wide, standing upright, centered, front view, filling most of the picture height. The middle of the glass is clear, empty and see-through. Fully transparent background, nothing inside the jar, no text, no ground shadow.",
-   "est_usd": 0.09
-  },
-  {
-   "id": "ch27_open_r",
+   "id": "ch27_lid_r2",
    "op": "edit",
    "images": [
     "@ch27_closed_r"
    ],
    "size": "1024x1536",
    "quality": "high",
-   "prompt": "Edit the attached image. Keep every pixel of the jar exactly the same: same size, same position, same canvas, same glass, same red fins base, same smoke puff, same silver ladder, same style. The glass stays CLEAR and SEE-THROUGH exactly like in the attached image: the inside of the jar is transparent (alpha), not white, not milky, not filled.\n\nRemove ONLY the lid (the red rocket nose cone lid). Where it was, show the jar's open top: the clear glass opening with a soft round glass rim, seen slightly from above, so the jar looks open and empty inside. Fully transparent background, no shadow, nothing else added.\n\nVery important: do NOT move, resize, stretch or redraw the jar. The jar, its base and its decorations stay pixel for pixel in exactly the same place and size on the same canvas as in the attached image.",
+   "prompt": "Edit the attached image. Keep ONLY the lid (the red rocket nose cone lid) exactly as it is: same size, same position on the same canvas, same colors, same style.\n\nRemove everything else: the glass jar and everything around and below it. Fully transparent background, no shadow, nothing added. The bottom edge of the lid should be clean and flat, as if it was lifted straight off the jar.\n\nVery important: the lid keeps EXACTLY its size, shape and position from the attached image. Do NOT make it bigger, do NOT move it, do NOT redraw it. Just erase everything that is not the lid.\n\nThis is a CUT-OUT job, like using an eraser: the lid pixels are copied unchanged from the attached image. The lid's left edge, right edge, top and bottom stay at exactly the same pixel positions as in the attached image. It must NOT get bigger, wider or taller, and must NOT move up or down.",
    "input_fidelity": "high",
    "est_usd": 0.09
   },
   {
-   "id": "ch27_lid_r",
+   "id": "ch27_lid_r3",
    "op": "edit",
    "images": [
     "@ch27_closed_r"
    ],
    "size": "1024x1536",
    "quality": "high",
-   "prompt": "Edit the attached image. Keep ONLY the lid (the red rocket nose cone lid) exactly as it is: same size, same position on the same canvas, same colors, same style.\n\nRemove everything else: the glass jar and everything around and below it. Fully transparent background, no shadow, nothing added. The bottom edge of the lid should be clean and flat, as if it was lifted straight off the jar.\n\nVery important: the lid keeps EXACTLY its size, shape and position from the attached image. Do NOT make it bigger, do NOT move it, do NOT redraw it. Just erase everything that is not the lid.",
-   "input_fidelity": "high",
-   "est_usd": 0.09
-  },
-  {
-   "id": "ch27_cracked_r",
-   "op": "edit",
-   "images": [
-    "@ch27_open_r"
-   ],
-   "size": "1024x1536",
-   "quality": "high",
-   "prompt": "Edit the attached image. Keep every pixel of the jar exactly the same: same size, same position, same canvas, same glass, same red fins base, same smoke puff, same silver ladder, same style. The glass stays CLEAR and SEE-THROUGH exactly like in the attached image: the inside of the jar is transparent (alpha), not white, not milky, not filled. Transparent background.\n\nAdd cartoon-style glass cracks, drawn like a children's picture book: a small V-shaped chip missing from the glass rim on the upper right, and from it three bold zig-zag cracks running down the upper-right third of the glass. The cracks are thick WHITE lines with a thin GREY outline, clearly visible. NOT dark or black.\n\nThe cracks are ONLY on the glass. Nothing else changes.\n\nVery important: do NOT move, resize, stretch or redraw the jar. The jar, its base and its decorations stay pixel for pixel in exactly the same place and size on the same canvas as in the attached image.",
-   "input_fidelity": "high",
-   "est_usd": 0.09
-  },
-  {
-   "id": "ch27_ribbon_r",
-   "op": "edit",
-   "images": [
-    "@ch27_open_r"
-   ],
-   "size": "1024x1536",
-   "quality": "high",
-   "prompt": "Edit the attached image. Keep every pixel of the jar exactly the same: same size, same position, same canvas, same glass, same red fins base, same smoke puff, same silver ladder, same style. The glass stays CLEAR and SEE-THROUGH exactly like in the attached image: the inside of the jar is transparent (alpha), not white, not milky, not filled. Transparent background.\n\nAdd ONE thin plain WHITE satin ribbon wrapped snugly around the glass a little below the rim, with a small neat white bow on the front. The ribbon hugs the glass and must NOT stick out past the left or right edge of the glass. Pure white ribbon only, nothing else changes.\n\nVery important: do NOT move, resize, stretch or redraw the jar. The jar, its base and its decorations stay pixel for pixel in exactly the same place and size on the same canvas as in the attached image.",
-   "input_fidelity": "high",
-   "est_usd": 0.09
-  },
-  {
-   "id": "ch28_closed_r",
-   "op": "edit",
-   "images": [
-    "art-gen/refs/style_jars.png"
-   ],
-   "size": "1024x1536",
-   "quality": "high",
-   "prompt": "The attached picture shows five jars from my mobile puzzle game. Paint a NEW sixth jar in EXACTLY the same whimsical picture-book gouache style (soft painted brush texture, warm storybook colors, clear see-through glass with soft blue-white edge highlights, NOT realistic, NOT 3D, NOT glossy plastic). Do not copy any of the five jars.\n\nTheme: Crater Base, a cozy little moon base among the craters.\n\nThe jar is a 'moon base jar': its base is a round grey moon rock with small craters and a tiny blinking green light, and a small round white antenna dish stands beside the RIGHT side of the glass.\n\nThe jar is CLOSED with its lid on: the lid is a round white space-station dome cap with a band of small blue lights and a short antenna with a red ball on top. The lid sits snugly on the rim.\n\nOnly ONE jar, about 2.2 times taller than it is wide, standing upright, centered, front view, filling most of the picture height. The middle of the glass is clear, empty and see-through. Fully transparent background, nothing inside the jar, no text, no ground shadow.",
-   "est_usd": 0.09
-  },
-  {
-   "id": "ch28_open_r",
-   "op": "edit",
-   "images": [
-    "@ch28_closed_r"
-   ],
-   "size": "1024x1536",
-   "quality": "high",
-   "prompt": "Edit the attached image. Keep every pixel of the jar exactly the same: same size, same position, same canvas, same glass, same cratered moon rock base, same antenna dish, same style. The glass stays CLEAR and SEE-THROUGH exactly like in the attached image: the inside of the jar is transparent (alpha), not white, not milky, not filled.\n\nRemove ONLY the lid (the white dome cap with the antenna). Where it was, show the jar's open top: the clear glass opening with a soft round glass rim, seen slightly from above, so the jar looks open and empty inside. Fully transparent background, no shadow, nothing else added.\n\nVery important: do NOT move, resize, stretch or redraw the jar. The jar, its base and its decorations stay pixel for pixel in exactly the same place and size on the same canvas as in the attached image.",
-   "input_fidelity": "high",
-   "est_usd": 0.09
-  },
-  {
-   "id": "ch28_lid_r",
-   "op": "edit",
-   "images": [
-    "@ch28_closed_r"
-   ],
-   "size": "1024x1536",
-   "quality": "high",
-   "prompt": "Edit the attached image. Keep ONLY the lid (the white dome cap with the antenna) exactly as it is: same size, same position on the same canvas, same colors, same style.\n\nRemove everything else: the glass jar and everything around and below it. Fully transparent background, no shadow, nothing added. The bottom edge of the lid should be clean and flat, as if it was lifted straight off the jar.\n\nVery important: the lid keeps EXACTLY its size, shape and position from the attached image. Do NOT make it bigger, do NOT move it, do NOT redraw it. Just erase everything that is not the lid.",
-   "input_fidelity": "high",
-   "est_usd": 0.09
-  },
-  {
-   "id": "ch28_cracked_r",
-   "op": "edit",
-   "images": [
-    "@ch28_open_r"
-   ],
-   "size": "1024x1536",
-   "quality": "high",
-   "prompt": "Edit the attached image. Keep every pixel of the jar exactly the same: same size, same position, same canvas, same glass, same cratered moon rock base, same antenna dish, same style. The glass stays CLEAR and SEE-THROUGH exactly like in the attached image: the inside of the jar is transparent (alpha), not white, not milky, not filled. Transparent background.\n\nAdd cartoon-style glass cracks, drawn like a children's picture book: a small V-shaped chip missing from the glass rim on the upper right, and from it three bold zig-zag cracks running down the upper-right third of the glass. The cracks are thick WHITE lines with a thin GREY outline, clearly visible. NOT dark or black.\n\nThe cracks are ONLY on the glass. Nothing else changes.\n\nVery important: do NOT move, resize, stretch or redraw the jar. The jar, its base and its decorations stay pixel for pixel in exactly the same place and size on the same canvas as in the attached image.",
-   "input_fidelity": "high",
-   "est_usd": 0.09
-  },
-  {
-   "id": "ch28_ribbon_r",
-   "op": "edit",
-   "images": [
-    "@ch28_open_r"
-   ],
-   "size": "1024x1536",
-   "quality": "high",
-   "prompt": "Edit the attached image. Keep every pixel of the jar exactly the same: same size, same position, same canvas, same glass, same cratered moon rock base, same antenna dish, same style. The glass stays CLEAR and SEE-THROUGH exactly like in the attached image: the inside of the jar is transparent (alpha), not white, not milky, not filled. Transparent background.\n\nAdd ONE thin plain WHITE satin ribbon wrapped snugly around the glass a little below the rim, with a small neat white bow on the front. The ribbon hugs the glass and must NOT stick out past the left or right edge of the glass. Pure white ribbon only, nothing else changes.\n\nVery important: do NOT move, resize, stretch or redraw the jar. The jar, its base and its decorations stay pixel for pixel in exactly the same place and size on the same canvas as in the attached image.",
+   "prompt": "Edit the attached image. Keep ONLY the lid (the red rocket nose cone lid) exactly as it is: same size, same position on the same canvas, same colors, same style.\n\nRemove everything else: the glass jar and everything around and below it. Fully transparent background, no shadow, nothing added. The bottom edge of the lid should be clean and flat, as if it was lifted straight off the jar.\n\nVery important: the lid keeps EXACTLY its size, shape and position from the attached image. Do NOT make it bigger, do NOT move it, do NOT redraw it. Just erase everything that is not the lid.\n\nThis is a CUT-OUT job, like using an eraser: the lid pixels are copied unchanged from the attached image. The lid's left edge, right edge, top and bottom stay at exactly the same pixel positions as in the attached image. It must NOT get bigger, wider or taller, and must NOT move up or down.",
    "input_fidelity": "high",
    "est_usd": 0.09
   }
