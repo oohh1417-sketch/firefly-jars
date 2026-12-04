@@ -549,16 +549,8 @@ func _draw() -> void:
 		for i in mini(jars.size(), _rects.size()):   # the jar's vines, lantern and roots go back in front of the things
 			var r := _jar_rect(i)
 			var closed: bool = corks.has(i) and not jars[i].is_empty() and _now - float(corks[i]) >= Art.CAP_TOTAL + 0.22
-			var lid_late: bool = corks.has(i) and not jars[i].is_empty() and RegionsMore.lid_only()
-			RegionsMore.clip_y = RegionsMore.lid_clip(r, _now - float(corks[i])) if lid_late else -INF
-			RegionsMore.clip_x = RegionsMore.lid_clip_x(r)
 			RegionsMore.img_deco(self, r, closed)
-			RegionsMore.clip_y = -INF
-			if lid_late:
-				if state.only[i] >= 0:
-					RegionsMore.img_ribbon(self, r, COLORS[state.only[i]])   # the ribbon stays on the neck, under the lid
-				_draw_cap(r, _now - float(corks[i]))   # the lid is solid and on top of everything: the glass rim lines in the decorations must not show over it (Hatem)
-			if state.only[i] >= 0 and not lid_late:
+			if state.only[i] >= 0:
 				RegionsMore.img_ribbon(self, r, COLORS[state.only[i]])
 	var xi := extra_index()
 	if xi >= 0 and xi < _rects.size():
@@ -793,14 +785,11 @@ func _draw_jar_back(i: int, r: Rect2) -> void:
 	if done:
 		Art.glow(self, Vector2(r.get_center().x, r.position.y + r.size.y * 0.55), r.size.y * 0.8, COLORS[jar[0]], 0.22 + 0.06 * sin(_now / 0.3 + i))
 	var tint = null
-	if done and not RegionsMore.lid_only():   # chapters 11-30: no colored box inside the glass (Hatem); 1-10 hide it under the closed-jar picture
+	if done:
 		tint = Color(COLORS[jar[0]], 0.15)
-	elif only >= 0 and not done:
+	elif only >= 0:
 		tint = Color(COLORS[only], 0.11)
-	RegionsMore.clip_y = RegionsMore.lid_clip(r, _now - float(corks[i])) if done else -INF
-	RegionsMore.clip_x = RegionsMore.lid_clip_x(r)
 	Art.jar_back(self, r, tint)
-	RegionsMore.clip_y = -INF
 
 ## Painted jars have frosted glass at the shoulder and the foot, which washed out the top and bottom
 ## things (Hatem). Draw the resting things once more over the glass, part see-through, so all four
@@ -835,10 +824,7 @@ func _draw_jar_front(i: int, r: Rect2, rad: float) -> void:
 		line = Color(1.0, 0.85, 0.23, 0.55 + 0.45 * pu)
 		Art.glow(self, r.get_center(), r.size.y * 0.75, Color("#ffd93b"), 0.16 + 0.14 * pu)
 	Regions.corked = done or state.locks[i] > 0
-	RegionsMore.clip_y = RegionsMore.lid_clip(r, _now - float(corks[i])) if done else -INF
-	RegionsMore.clip_x = RegionsMore.lid_clip_x(r)
 	Art.jar_front(self, r, line, max(2.0, rad * 0.11))
-	RegionsMore.clip_y = -INF
 	Regions.corked = false
 	if only >= 0:
 		# a ribbon in the jar's color tied around the neck, with a bow
@@ -858,7 +844,7 @@ func _draw_jar_front(i: int, r: Rect2, rad: float) -> void:
 			var tp := Vector2(r.position.x + w * 0.36, b.y)
 			draw_circle(tp, w * 0.17, c)
 			Art.symbol(self, tp, w * 0.09, only)
-	if done and not RegionsMore.lid_only():   # chapters 11-30 draw their lid later, in front of the things (Hatem: the note showed through it)
+	if done:
 		_draw_cap(r, _now - float(corks[i]))
 		if only >= 0 and Regions.cur().has("img"):
 			RegionsMore.img_ribbon(self, r, COLORS[only])   # the closed-jar picture and the neck glass cover the neck: tie the ribbon on again

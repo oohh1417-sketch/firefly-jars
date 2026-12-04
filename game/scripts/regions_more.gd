@@ -37,46 +37,46 @@ const PAINT := {
 		"ribbon": Rect2(0, 0, 320, 740), "fly": [1]},   # the frog leaps in (pose 1)
 	# chapters 11-14 (2026-12-04, made with the image robot): "pad" lets the jar's painted decorations reach
 	# past the jar's sides (left, right, per jar width), so the glass itself fills the jar's place
-	"treetop": {"top": 0.21, "bot": 0.16, "rim": false, "lid_w": 1.3981, "seat": 0.1393, "closed": 0, "lid_fb": 0.9677, "glass_x": [0.1529, 0.8694], "flag": false, "floor": 0.459, "ceil": 0.439, "deco": false, "glass": 1.6,
-		"ribbon": Rect2(0, 0, 320, 640.7), "fly": [1], "pad": [0.31, 0.2769]},
-	"jungle": {"top": 0.199, "bot": 0.285, "rim": false, "lid_w": 0.8382, "seat": 0.0899, "closed": 0, "lid_fb": 0.9764, "glass_x": [0.1217, 0.7667], "flag": false, "floor": 0.706, "ceil": 0.318, "deco": false, "glass": 1.6,
-		"ribbon": Rect2(0, 0, 320, 562.9), "fly": [1], "pad": [0.1445, 0.31]},
-	"dino": {"top": 0.226, "bot": 0.317, "rim": false, "lid_w": 0.9946, "seat": 0.1717, "closed": 0, "lid_fb": 0.9818, "glass_x": [0.173, 0.9721], "flag": false, "floor": 0.804, "ceil": 0.417, "deco": false, "glass": 1.6,
-		"ribbon": Rect2(0, 0, 320, 587.9), "fly": [1], "pad": [0.31, 0.1082]},
-	"pumpkin": {"top": 0.183, "bot": 0.29, "rim": false, "lid_w": 1.1386, "seat": 0.0802, "closed": 0, "lid_fb": 0.9689, "glass_x": [0.1462, 0.9363], "flag": false, "floor": 0.765, "ceil": 0.332, "deco": false, "glass": 1.6,
-		"ribbon": Rect2(0, 0, 320, 613.6), "fly": [1], "pad": [0.2687, 0.154]},
-	"toy": {"top": 0.202, "bot": 0.293, "rim": false, "lid_w": 1.008, "seat": 0.1815, "closed": 0, "lid_fb": 0.9701, "glass_x": [0.182, 0.9877], "flag": false, "floor": 0.785, "ceil": 0.425, "deco": false, "glass": 1.6, "fly": [1], "pad": [0.31, 0.0766],
-		"ribbon": Rect2(0, 0, 320, 637.1)},
-	"music": {"top": 0.217, "bot": 0.293, "rim": false, "lid_w": 0.9379, "seat": 0.2479, "closed": 0, "lid_fb": 0.9697, "glass_x": [0.019, 0.7533], "flag": false, "floor": 0.607, "ceil": 0.475, "deco": false, "glass": 1.6, "fly": [1], "pad": [0.01, 0.31],
+	"treetop": {"top": 0.199, "bot": 0.353, "rim": false, "lid_w": 1.1981, "seat": 0.0769, "closed": 150, "flag": false, "floor": 0.983, "ceil": 0.535, "deco": false, "glass": 1.6, "fly": [1], "pad": [0.31, 0.2392],
+		"ribbon": Rect2(0, 0, 320, 596.4)},
+	"jungle": {"top": 0.185, "bot": 0.263, "rim": false, "lid_w": 0.9759, "seat": 0.0906, "closed": 150, "flag": false, "floor": 0.694, "ceil": 0.308, "deco": false, "glass": 1.6, "fly": [1], "pad": [0.1398, 0.31],
+		"ribbon": Rect2(0, 0, 320, 605.7)},
+	"dino": {"top": 0.199, "bot": 0.323, "rim": false, "lid_w": 0.9367, "seat": 0.1071, "closed": 150, "flag": false, "floor": 0.749, "ceil": 0.378, "deco": false, "glass": 1.6, "fly": [1], "pad": [0.2594, 0.0869],
+		"ribbon": Rect2(0, 0, 320, 562.1)},
+	"pumpkin": {"top": 0.189, "bot": 0.277, "rim": false, "lid_w": 1.0028, "seat": 0.0126, "closed": 150, "flag": false, "floor": 0.754, "ceil": 0.233, "deco": false, "glass": 1.6, "fly": [1], "pad": [0.31, 0.1725],
+		"ribbon": Rect2(0, 0, 320, 610.7)},
+	"toy": {"top": 0.197, "bot": 0.327, "rim": false, "lid_w": 0.9108, "seat": 0.1822, "closed": 150, "flag": false, "floor": 0.802, "ceil": 0.386, "deco": false, "glass": 1.6, "fly": [1], "pad": [0.31, 0.0883],
+		"ribbon": Rect2(0, 0, 320, 575.0)},
+	"music": {"top": 0.233, "bot": 0.307, "rim": false, "lid_w": 0.805, "seat": 0.0712, "closed": 150, "flag": false, "floor": 0.595, "ceil": 0.277, "deco": false, "glass": 1.6, "fly": [1], "pad": [0.01, 0.31],
+		"ribbon": Rect2(0, 0, 320, 477.1)},
+	"knight": {"top": 0.191, "bot": 0.371, "rim": false, "lid_w": 1.0643, "seat": 0.0658, "closed": 150, "flag": false, "floor": 0.948, "ceil": 0.29, "deco": false, "glass": 1.6, "fly": [1], "pad": [0.31, 0.126],
+		"ribbon": Rect2(0, 0, 320, 588.6)},
+	"wizard": {"top": 0.179, "bot": 0.333, "rim": false, "lid_w": 1.4281, "seat": 0.0198, "closed": 150, "flag": false, "floor": 0.901, "ceil": 0.248, "deco": false, "glass": 1.6, "fly": [1], "pad": [0.2166, 0.2068],
+		"ribbon": Rect2(0, 0, 320, 630.7)},
+	"alpine": {"top": 0.221, "bot": 0.324, "rim": false, "lid_w": 1.1372, "seat": 0.1042, "closed": 150, "flag": false, "floor": 0.685, "ceil": 0.338, "deco": false, "glass": 1.6, "fly": [1], "pad": [0.0588, 0.31],
+		"ribbon": Rect2(0, 0, 320, 502.9)},
+	"ember": {"top": 0.2, "bot": 0.231, "rim": false, "lid_w": 1.0483, "seat": 0.0917, "closed": 150, "flag": false, "floor": 0.643, "ceil": 0.316, "deco": false, "glass": 1.6, "fly": [1], "pad": [0.2412, 0.1346],
+		"ribbon": Rect2(0, 0, 320, 680.0)},
+	"kite": {"top": 0.18, "bot": 0.294, "rim": false, "lid_w": 1.0359, "seat": 0.3787, "closed": 150, "flag": false, "floor": 0.815, "ceil": 0.612, "deco": false, "glass": 1.6, "fly": [1], "pad": [0.0126, 0.31],
+		"ribbon": Rect2(0, 0, 320, 688.6)},
+	"sweets": {"top": 0.246, "bot": 0.269, "rim": false, "lid_w": 1.0009, "seat": 0.2713, "closed": 150, "flag": false, "floor": 0.711, "ceil": 0.491, "deco": false, "glass": 1.6, "fly": [1], "pad": [0.2585, 0.2563],
+		"ribbon": Rect2(0, 0, 320, 579.3)},
+	"thunder": {"top": 0.17, "bot": 0.235, "rim": false, "lid_w": 1.0719, "seat": 0.1311, "closed": 150, "flag": false, "floor": 0.622, "ceil": 0.361, "deco": false, "glass": 1.6, "fly": [1], "pad": [0.1367, 0.1346],
+		"ribbon": Rect2(0, 0, 320, 692.9)},
+	"whale": {"top": 0.217, "bot": 0.188, "rim": false, "lid_w": 0.9287, "seat": 0.0646, "closed": 150, "flag": false, "floor": 0.415, "ceil": 0.28, "deco": false, "glass": 1.6, "fly": [1], "pad": [0.1206, 0.31],
 		"ribbon": Rect2(0, 0, 320, 513.6)},
-	"knight": {"top": 0.194, "bot": 0.367, "rim": false, "lid_w": 0.9198, "seat": 0.2115, "closed": 0, "lid_fb": 0.9793, "glass_x": [0.2534, 0.9698], "flag": false, "floor": 0.857, "ceil": 0.441, "deco": false, "glass": 1.6, "fly": [1], "pad": [0.31, 0.017],
-		"ribbon": Rect2(0, 0, 320, 578.6)},
-	"wizard": {"top": 0.188, "bot": 0.344, "rim": false, "lid_w": 1.4862, "seat": 0.1278, "closed": 0, "lid_fb": 0.9944, "glass_x": [0.1016, 0.9029], "flag": false, "floor": 0.883, "ceil": 0.434, "deco": false, "glass": 1.6, "fly": [1], "pad": [0.2135, 0.2073],
-		"ribbon": Rect2(0, 0, 320, 594.3)},
-	"alpine": {"top": 0.215, "bot": 0.305, "rim": false, "lid_w": 1.3407, "seat": 0.111, "closed": 0, "lid_fb": 0.9682, "glass_x": [0.0346, 0.7801], "flag": false, "floor": 0.662, "ceil": 0.393, "deco": false, "glass": 1.6, "fly": [1], "pad": [0.0543, 0.31],
-		"ribbon": Rect2(0, 0, 320, 518.6)},
-	"ember": {"top": 0.201, "bot": 0.239, "rim": false, "lid_w": 1.1026, "seat": 0.1802, "closed": 0, "lid_fb": 0.9818, "glass_x": [0.1373, 0.9252], "flag": false, "floor": 0.634, "ceil": 0.444, "deco": false, "glass": 1.6, "fly": [1], "pad": [0.2736, 0.1869],
-		"ribbon": Rect2(0, 0, 320, 606.4)},
-	"kite": {"top": 0.178, "bot": 0.254, "rim": false, "lid_w": 1.219, "seat": 0.2105, "closed": 0, "lid_fb": 0.0, "glass_x": [0.0079, 0.8069], "flag": false, "floor": 0.66, "ceil": 0.42, "deco": false, "glass": 1.6, "fly": [1], "pad": [0.0526, 0.31],
-		"ribbon": Rect2(0, 0, 320, 628.6)},
-	"sweets": {"top": 0.249, "bot": 0.259, "rim": false, "lid_w": 1.1644, "seat": 0.2661, "closed": 0, "lid_fb": 0.9435, "glass_x": [0.1284, 0.8716], "flag": false, "floor": 0.644, "ceil": 0.54, "deco": false, "glass": 1.6, "fly": [1], "pad": [0.2755, 0.2773],
-		"ribbon": Rect2(0, 0, 320, 523.6)},
-	"thunder": {"top": 0.185, "bot": 0.206, "rim": false, "lid_w": 1.0634, "seat": 0.1691, "closed": 0, "lid_fb": 0.9577, "glass_x": [0.0614, 0.9453], "flag": false, "floor": 0.51, "ceil": 0.421, "deco": false, "glass": 1.6, "fly": [1], "pad": [0.1154, 0.1114],
-		"ribbon": Rect2(0, 0, 320, 671.4)},
-	"whale": {"top": 0.201, "bot": 0.228, "rim": false, "lid_w": 1.03, "seat": 0.1961, "closed": 0, "lid_fb": 0.9812, "glass_x": [0.0838, 0.7734], "flag": false, "floor": 0.539, "ceil": 0.446, "deco": false, "glass": 1.6, "fly": [1], "pad": [0.1064, 0.31],
-		"ribbon": Rect2(0, 0, 320, 555.7)},
-	"night": {"top": 0.203, "bot": 0.265, "rim": false, "lid_w": 1.2176, "seat": 0.2513, "closed": 0, "lid_fb": 0.9744, "glass_x": [0.1306, 0.8604], "flag": false, "floor": 0.741, "ceil": 0.551, "deco": false, "glass": 1.6, "fly": [1], "pad": [0.2834, 0.2992],
-		"ribbon": Rect2(0, 0, 320, 587.9)},
-	"stars": {"top": 0.197, "bot": 0.318, "rim": false, "lid_w": 0.9892, "seat": 0.1635, "closed": 0, "lid_fb": 0.9658, "glass_x": [0.0815, 0.7912], "flag": false, "floor": 0.789, "ceil": 0.408, "deco": false, "glass": 1.6, "fly": [1], "pad": [0.1264, 0.31],
-		"ribbon": Rect2(0, 0, 320, 565.7)},
-	"blackhole": {"top": 0.213, "bot": 0.218, "rim": false, "lid_w": 1.0624, "seat": 0.2982, "closed": 0, "lid_fb": 0.9352, "glass_x": [0.0279, 0.9854], "flag": false, "floor": 0.556, "ceil": 0.558, "deco": false, "glass": 1.6, "fly": [1], "pad": [0.0778, 0.0662],
-		"ribbon": Rect2(0, 0, 320, 735.7)},
-	"paper": {"top": 0.198, "bot": 0.219, "rim": false, "lid_w": 1.0474, "seat": 0.1656, "closed": 0, "lid_fb": 0.9706, "glass_x": [0.1239, 0.8783], "flag": false, "floor": 0.585, "ceil": 0.415, "deco": false, "glass": 1.6, "fly": [1], "pad": [0.262, 0.262],
-		"ribbon": Rect2(0, 0, 320, 585.7)},
-	"rocket": {"top": 0.216, "bot": 0.3, "rim": false, "lid_w": 0.9085, "seat": 0.1987, "closed": 0, "lid_fb": 0.9791, "glass_x": [0.2266, 0.8113], "flag": false, "floor": 0.729, "ceil": 0.423, "deco": false, "glass": 1.6, "fly": [1], "pad": [0.31, 0.2451],
-		"ribbon": Rect2(0, 0, 320, 515.0)},
-	"crater": {"top": 0.211, "bot": 0.281, "rim": false, "lid_w": 0.8138, "seat": 0.1448, "closed": 0, "lid_fb": 0.9808, "glass_x": [0.0838, 0.7801], "flag": false, "floor": 0.64, "ceil": 0.364, "deco": false, "glass": 1.6, "fly": [1], "pad": [0.1144, 0.31],
-		"ribbon": Rect2(0, 0, 320, 527.9)},
+	"night": {"top": 0.187, "bot": 0.261, "rim": false, "lid_w": 0.9741, "seat": 0.244, "closed": 150, "flag": false, "floor": 0.72, "ceil": 0.458, "deco": false, "glass": 1.6, "fly": [1], "pad": [0.2579, 0.2709],
+		"ribbon": Rect2(0, 0, 320, 597.9)},
+	"stars": {"top": 0.21, "bot": 0.316, "rim": false, "lid_w": 1.0759, "seat": 0.0585, "closed": 150, "flag": false, "floor": 0.749, "ceil": 0.283, "deco": false, "glass": 1.6, "fly": [1], "pad": [0.1489, 0.31],
+		"ribbon": Rect2(0, 0, 320, 530.7)},
+	"blackhole": {"top": 0.199, "bot": 0.227, "rim": false, "lid_w": 0.9707, "seat": 0.1949, "closed": 150, "flag": false, "floor": 0.577, "ceil": 0.409, "deco": false, "glass": 1.6, "fly": [1], "pad": [0.0827, 0.0808],
+		"ribbon": Rect2(0, 0, 320, 718.6)},
+	"paper": {"top": 0.166, "bot": 0.198, "rim": false, "lid_w": 1.0602, "seat": 0.0544, "closed": 150, "flag": false, "floor": 0.528, "ceil": 0.365, "deco": false, "glass": 1.6, "fly": [1], "pad": [0.1869, 0.1409],
+		"ribbon": Rect2(0, 0, 320, 675.7)},
+	"rocket": {"top": 0.209, "bot": 0.299, "rim": false, "lid_w": 0.8106, "seat": 0.1501, "closed": 150, "flag": false, "floor": 0.77, "ceil": 0.342, "deco": false, "glass": 1.6, "fly": [1], "pad": [0.31, 0.2847],
+		"ribbon": Rect2(0, 0, 320, 533.6)},
+	"crater": {"top": 0.219, "bot": 0.253, "rim": false, "lid_w": 0.8976, "seat": 0.1598, "closed": 150, "flag": false, "floor": 0.564, "ceil": 0.363, "deco": false, "glass": 1.6, "fly": [1], "pad": [0.1335, 0.31],
+		"ribbon": Rect2(0, 0, 320, 508.6)},
 }
 static func paint() -> Dictionary:
 	return PAINT.get(Regions.cur().name, PAINT.carnival)
@@ -124,13 +124,9 @@ static var _tex := {}
 ## The closed jar (jar_closed.png): the world's jar drawn with its lid on, cut off below the neck
 ## (its last "closed" rows line up with the open jar's top rows). Once a dropping lid lands, this
 ## picture replaces the loose lid so lid and rim always fit exactly. Every chapter can have one.
-## Chapters 11-30 have no closed-jar picture: their lid stays a separate picture on top of the open jar.
-static func lid_only() -> bool:
-	return Regions.cur().has("img") and paint().get("closed", 150) <= 0
-
 static func img_closed(ci: CanvasItem, r: Rect2, a := 1.0) -> bool:
-	if not Regions.cur().has("img") or paint().get("closed", 150) <= 0:
-		return false   # closed 0: the landed lid stays as it is (chapters 11-30: no separate closed-jar picture)
+	if not Regions.cur().has("img"):
+		return false
 	var path: String = Regions.cur().img + "jar_closed.png"
 	if not _tex.has(path):
 		_tex[path] = load(path) if ResourceLoader.exists(path) else null
@@ -180,50 +176,6 @@ static func img_rim_front(ci: CanvasItem, r: Rect2, a: float) -> void:
 ## The jar's front decorations (jar_deco.png: vines, leaves, lanterns, roots cut from jar_front), drawn
 ## once more after the things inside, so the things sit behind them in the glass (Hatem). from_row skips
 ## the top rows (picture rows of the 320 wide art), where a closed jar shows its own picture instead.
-## Chapters 11-30 (no closed-jar picture): once the lid sits on the neck, the jar's glass and decorations
-## above the lid's bottom edge are not drawn, so no rim or neck pokes out beside or behind the lid (Hatem).
-static var clip_y := -INF
-static var clip_x := Vector2(-INF, INF)   # only the glass columns are cut; handles beside the glass keep their tops
-
-static func _clip_region(ci: CanvasItem, t: Texture2D, dst: Rect2, src: Rect2, mod := Color.WHITE) -> void:
-	if dst.position.y < clip_y and dst.size.y > 0.0 and dst.size.x > 0.0 and (dst.position.x < clip_x.x or dst.end.x > clip_x.y):
-		var x0 := clampf(clip_x.x, dst.position.x, dst.end.x)
-		var x1 := clampf(clip_x.y, dst.position.x, dst.end.x)
-		var k := src.size.x / dst.size.x
-		if x0 > dst.position.x:   # left of the glass: drawn whole
-			ci.draw_texture_rect_region(t, Rect2(dst.position.x, dst.position.y, x0 - dst.position.x, dst.size.y), Rect2(src.position.x, src.position.y, (x0 - dst.position.x) * k, src.size.y), mod)
-		if x1 < dst.end.x:   # right of the glass: drawn whole
-			ci.draw_texture_rect_region(t, Rect2(x1, dst.position.y, dst.end.x - x1, dst.size.y), Rect2(src.position.x + (x1 - dst.position.x) * k, src.position.y, (dst.end.x - x1) * k, src.size.y), mod)
-		if x1 <= x0:
-			return
-		src = Rect2(src.position.x + (x0 - dst.position.x) * k, src.position.y, (x1 - x0) * k, src.size.y)
-		dst = Rect2(x0, dst.position.y, x1 - x0, dst.size.y)
-	if dst.position.y < clip_y and dst.size.y > 0.0:
-		if dst.end.y <= clip_y:
-			return
-		var f := (clip_y - dst.position.y) / dst.size.y
-		src = Rect2(src.position.x, src.position.y + src.size.y * f, src.size.x, src.size.y * (1.0 - f))
-		dst = Rect2(dst.position.x, clip_y, dst.size.x, dst.end.y - clip_y)
-	ci.draw_texture_rect_region(t, dst, src, mod)
-
-## Where the landed lid's bottom edge is (canvas y), for clip_y; -INF while the lid is still dropping.
-static func lid_clip(r: Rect2, age: float) -> float:
-	var fb: float = paint().get("lid_fb", 0.0)
-	if not lid_only() or fb <= 0.0 or age < Art.CAP_DROP:
-		return -INF
-	var w := r.size.x
-	var t := tex(Regions.cur().img + "lid.png")
-	var lw: float = w * paint().lid_w
-	var lh := lw * t.get_size().y / t.get_size().x
-	var yb: float = r.position.y + w * 0.1 - Art.cap_timeline(age).lift * w
-	return yb + lw * paint().seat - lh * (1.0 - fb) - w * 0.03
-
-## The glass's left and right edges (canvas x) for clip_x.
-static func lid_clip_x(r: Rect2) -> Vector2:
-	var wr := wide(r)
-	var gx: Array = paint().get("glass_x", [0.0, 1.0])
-	return Vector2(wr.position.x + wr.size.x * gx[0], wr.position.x + wr.size.x * gx[1])
-
 ## A landed lid's closed picture has its own cut-out (jar_closed_deco.png). Worlds without these files draw nothing.
 static func img_deco(ci: CanvasItem, r: Rect2, closed: bool) -> void:
 	if not Regions.cur().has("img"):
@@ -253,12 +205,12 @@ static func img_deco(ci: CanvasItem, r: Rect2, closed: bool) -> void:
 	var bh: float = ts.y * paint().bot
 	var mid := r.size.y - (th + bh) * s
 	if mid <= 0.0:
-		_clip_region(ci, t, r, Rect2(Vector2.ZERO, t.get_size()))
+		ci.draw_texture_rect(t, r, false)
 		return
 	if from_row < th:
-		_clip_region(ci, t, Rect2(r.position + Vector2(0, from_row * s), Vector2(r.size.x, (th - from_row) * s)), Rect2(0, from_row, ts.x, th - from_row))
-	_clip_region(ci, t, Rect2(r.position + Vector2(0, th * s), Vector2(r.size.x, mid)), Rect2(0, th, ts.x, ts.y - th - bh))
-	_clip_region(ci, t, Rect2(Vector2(r.position.x, r.end.y - bh * s), Vector2(r.size.x, bh * s)), Rect2(0, ts.y - bh, ts.x, bh))
+		ci.draw_texture_rect_region(t, Rect2(r.position + Vector2(0, from_row * s), Vector2(r.size.x, (th - from_row) * s)), Rect2(0, from_row, ts.x, th - from_row))
+	ci.draw_texture_rect_region(t, Rect2(r.position + Vector2(0, th * s), Vector2(r.size.x, mid)), Rect2(0, th, ts.x, ts.y - th - bh))
+	ci.draw_texture_rect_region(t, Rect2(Vector2(r.position.x, r.end.y - bh * s), Vector2(r.size.x, bh * s)), Rect2(0, ts.y - bh, ts.x, bh))
 
 ## Draws the world's painted jar into r. The rim and the bottom keep their shape; the middle stretches.
 static func img_jar(ci: CanvasItem, r: Rect2, layer: String, mod: Color) -> void:
@@ -270,11 +222,11 @@ static func img_jar(ci: CanvasItem, r: Rect2, layer: String, mod: Color) -> void
 	var bh: float = ts.y * paint().bot
 	var mid := r.size.y - (th + bh) * s
 	if mid <= 0.0:
-		_clip_region(ci, t, r, Rect2(Vector2.ZERO, t.get_size()), mod)
+		ci.draw_texture_rect(t, r, false, mod)
 		return
-	_clip_region(ci, t, Rect2(r.position, Vector2(r.size.x, th * s)), Rect2(0, 0, ts.x, th), mod)
-	_clip_region(ci, t, Rect2(r.position + Vector2(0, th * s), Vector2(r.size.x, mid)), Rect2(0, th, ts.x, ts.y - th - bh), mod)
-	_clip_region(ci, t, Rect2(Vector2(r.position.x, r.end.y - bh * s), Vector2(r.size.x, bh * s)), Rect2(0, ts.y - bh, ts.x, bh), mod)
+	ci.draw_texture_rect_region(t, Rect2(r.position, Vector2(r.size.x, th * s)), Rect2(0, 0, ts.x, th), mod)
+	ci.draw_texture_rect_region(t, Rect2(r.position + Vector2(0, th * s), Vector2(r.size.x, mid)), Rect2(0, th, ts.x, ts.y - th - bh), mod)
+	ci.draw_texture_rect_region(t, Rect2(Vector2(r.position.x, r.end.y - bh * s), Vector2(r.size.x, bh * s)), Rect2(0, ts.y - bh, ts.x, bh), mod)
 
 ## Where the flag sits on the lid picture (fractions of the lid picture).
 const FLAG_AT := Rect2(0.5204, 0.0041, 0.2681, 0.2442)
