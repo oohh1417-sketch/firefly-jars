@@ -56,6 +56,9 @@ def call(step, model, inputs):
         try:
             if step.get("op", "generate") == "edit":
                 files = [("image[]", (os.path.basename(p), open(p, "rb"), "image/png")) for p in inputs]
+                if step.get("mask"):
+                    mp = os.path.join(ROOT, step["mask"])
+                    files.append(("mask", (os.path.basename(mp), open(mp, "rb"), "image/png")))
                 r = requests.post(API + "/images/edits", headers=H, data=data, files=files, timeout=600)
             else:
                 r = requests.post(API + "/images/generations", headers=H, json=data, timeout=600)
