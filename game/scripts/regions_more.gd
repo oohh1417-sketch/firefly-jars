@@ -35,9 +35,24 @@ const PAINT := {
 		"ribbon": Rect2(0, 0, 320, 612), "fly": [1]},   # the wind-up robot flies in on its propeller (pose 1)
 	"rainy": {"top": 0.24, "bot": 0.13, "rim": false, "lid_w": 0.7309, "seat": -0.0373, "closed": 150, "flag": false, "floor": 0.25, "ceil": 0.4, "deco": false, "glass": 1.6,
 		"ribbon": Rect2(0, 0, 320, 740), "fly": [1]},   # the frog leaps in (pose 1)
+	# chapters 11-14 (2026-12-04, made with the image robot): "pad" lets the jar's painted decorations reach
+	# past the jar's sides (left, right, per jar width), so the glass itself fills the jar's place
+	"treetop": {"top": 0.21, "bot": 0.16, "rim": false, "lid_w": 1.3981, "seat": 0.0815, "closed": 150, "flag": false, "floor": 0.459, "ceil": 0.521, "deco": false, "glass": 1.6,
+		"ribbon": Rect2(0, 0, 320, 640.7), "fly": [1], "pad": [0.31, 0.2769]},
+	"jungle": {"top": 0.199, "bot": 0.285, "rim": false, "lid_w": 0.8382, "seat": 0.0478, "closed": 150, "flag": false, "floor": 0.706, "ceil": 0.196, "deco": false, "glass": 1.6,
+		"ribbon": Rect2(0, 0, 320, 562.9), "fly": [1], "pad": [0.1445, 0.31]},
+	"dino": {"top": 0.226, "bot": 0.317, "rim": false, "lid_w": 0.9946, "seat": 0.1884, "closed": 150, "flag": false, "floor": 0.804, "ceil": 0.191, "deco": false, "glass": 1.6,
+		"ribbon": Rect2(0, 0, 320, 587.9), "fly": [1], "pad": [0.31, 0.1082]},
+	"pumpkin": {"top": 0.183, "bot": 0.29, "rim": false, "lid_w": 1.1386, "seat": -0.0555, "closed": 150, "flag": false, "floor": 0.765, "ceil": 0.168, "deco": false, "glass": 1.6,
+		"ribbon": Rect2(0, 0, 320, 613.6), "fly": [1], "pad": [0.2687, 0.154]},
 }
 static func paint() -> Dictionary:
 	return PAINT.get(Regions.cur().name, PAINT.carnival)
+
+## The rectangle the jar picture fills: the jar's place, widened where the painted decorations reach past the glass.
+static func wide(r: Rect2) -> Rect2:
+	var pd: Array = paint().get("pad", [0.0, 0.0])
+	return Rect2(r.position.x - r.size.x * pd[0], r.position.y, r.size.x * (1.0 + pd[0] + pd[1]), r.size.y)
 
 ## How high the bottom item sits above the jar's foot, per jar width.
 static func slot_floor() -> float:
@@ -86,6 +101,7 @@ static func img_closed(ci: CanvasItem, r: Rect2, a := 1.0) -> bool:
 	var t: Texture2D = _tex[path]
 	if t == null:
 		return false
+	r = wide(r)
 	var s := r.size.x / t.get_size().x
 	var above: float = t.get_size().y - paint().get("closed", 150)
 	ci.draw_texture_rect(t, Rect2(r.position.x, r.position.y - above * s, r.size.x, t.get_size().y * s), false, Color(1, 1, 1, a))
@@ -139,6 +155,7 @@ static func img_deco(ci: CanvasItem, r: Rect2, closed: bool) -> void:
 	var t: Texture2D = _tex[path]
 	if t == null:
 		return
+	r = wide(r)
 	var from_row := 0.0
 	var cpath := base + "jar_closed_deco.png"
 	if closed:
@@ -165,6 +182,7 @@ static func img_deco(ci: CanvasItem, r: Rect2, closed: bool) -> void:
 
 ## Draws the world's painted jar into r. The rim and the bottom keep their shape; the middle stretches.
 static func img_jar(ci: CanvasItem, r: Rect2, layer: String, mod: Color) -> void:
+	r = wide(r)
 	var t := tex(Regions.cur().img + layer + ".png")
 	var ts := t.get_size()
 	var s := r.size.x / ts.x
@@ -268,6 +286,8 @@ static func img_live(ci: CanvasItem, base: String, W: float, H: float, t: float)
 	if base.ends_with("/rainy/"):
 		_live_rain(ci, base, W, H, t)
 		return
+	if RegionsPaint.live(ci, base, W, H, t):
+		return
 	var c := _cover(W, H)
 	var s: float = c[0]
 	var o: Vector2 = c[1]
@@ -362,7 +382,10 @@ static func item(ci: CanvasItem, kind: String, p: Vector2, r: float, col: Color,
 		"umbrella": _umbrella(ci, p, r, col, flap, A, ph)
 		"gear": _gear_item(ci, p, r, col, A, ph, now, awake)
 		"egg": _egg(ci, p, r, col, A, ph, now, awake)
-		_: return RegionsJourney.item(ci, kind, p, r, col, flap, A, ph)
+		_:
+			if RegionsPaint.ITEMS.has(kind):
+				return RegionsPaint.item(ci, kind, p, r, col, flap, A, ph)
+			return RegionsJourney.item(ci, kind, p, r, col, flap, A, ph)
 	return true
 
 static func _balloon(ci: CanvasItem, p: Vector2, r: float, col: Color, flap: float, A: float, ph: float) -> void:
@@ -453,6 +476,7 @@ static func _img_bunny(ci: CanvasItem, p: Vector2, r: float, flap: float, left: 
 ## In the 1254 px source picture the jar spans x 274..979 from y 10, and the ribbon's box starts at
 ## (375, 123); the game's jar art is that jar scaled to 320 wide.
 static func img_ribbon(ci: CanvasItem, r: Rect2, c: Color, _back := false) -> void:
+	r = wide(r)
 	var k := r.size.x / 320.0
 	var at: Rect2 = paint().ribbon
 	ci.draw_texture_rect(tex(Regions.cur().img + "ribbon_front.png"), Rect2(r.position + at.position * k, at.size * k), false, c)
@@ -659,6 +683,9 @@ static func img_shelf(ci: CanvasItem, x: float, y: float, w: float, h: float) ->
 	if Regions.cur().name == "tea":
 		_shelf_tea(ci, base, x, y, w, h)
 		return
+	if RegionsPaint.NAMES.has(Regions.cur().name):
+		RegionsPaint.shelf(ci, Regions.cur().name, x, y, w, h)
+		return
 	var k := h * 1.8 / 158.0
 	var top := y - 14.0 * k   # the plank's top face is where the jars stand
 	var sd := tex(base + "shadow.png")
@@ -752,7 +779,7 @@ static func cap_shape(ci: CanvasItem, kind: String, cx: float, yb: float, w: flo
 		return
 	var ol: float = max(1.0, w * 0.022)
 	var t := _t()
-	if kind in ["tent", "clock", "roof"] and Regions.cur().has("img"):
+	if (kind in ["tent", "clock", "roof"] or RegionsPaint.CAPS.has(kind)) and Regions.cur().has("img"):
 		img_lid(ci, cx, yb, w, A)
 		if kind == "clock":
 			_lid_bell(ci, cx, yb, w, A)
@@ -839,6 +866,9 @@ static func cap_shape(ci: CanvasItem, kind: String, cx: float, yb: float, w: flo
 
 # ---------- sparks ----------
 static func particle(ci: CanvasItem, kind: String, p: Vector2, col: Color, s: float, a: float, rot: float) -> void:
+	if RegionsPaint.CAPS.has(kind):
+		RegionsPaint.particle(ci, kind, p, col, s, a, rot)
+		return
 	if RegionsJourney.CAPS.has(kind):
 		RegionsJourney.particle(ci, kind, p, col, s, a, rot)
 		return
@@ -1086,7 +1116,7 @@ static func helper(ci: CanvasItem, n: String, p: Vector2, r: float, flap: float,
 	var wy := 0.35 + 0.65 * absf(sin(flap))
 	var x := p.x
 	var y := p.y
-	if n in ["clockwork", "rainy"] and Regions.cur().has("img"):   # Hatem's painted wind-up robot / raincoat frog, in four poses
+	if (n in ["clockwork", "rainy"] or RegionsPaint.NAMES.has(n)) and Regions.cur().has("img"):   # Hatem's painted wind-up robot / raincoat frog, in four poses
 		img_crab(ci, p, r, flap, left)
 		return
 	match n:

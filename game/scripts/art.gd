@@ -62,6 +62,18 @@ const THEMES := [
 	{"name": "carnival", "stone": "#1d4f9ae6", "custom": true, "day": true, "item": "balloon", "jar": "mason", "deco": "bulbs", "img": "res://art/carnival/",
 		"sky": ["#3f9cff", "#86c9ff", "#d6efff"], "hills": ["#7fd36b", "#5fbf55", "#3f9a45"], "glow": "#ffe066",
 		"cap": ["#b3242e", "#ff4d5a", "#ffe3e3"], "shelf": ["#e0a868", "#9a6434", "#d92b3a"]},
+	{"name": "treetop", "stone": "#5a3a18e6", "custom": true, "day": true, "item": "acorn", "jar": "mason", "deco": "ladder", "img": "res://art/treetop/",
+		"sky": ["#7fbfee", "#b8dcf2", "#e8f2e0"], "hills": ["#6fa65a", "#4f8a44", "#356a32"], "glow": "#fff0b0",
+		"cap": ["#6a3a1a", "#c0703a", "#f2b880"], "shelf": ["#e0a860", "#9a6430", "#5a3a18"]},
+	{"name": "jungle", "stone": "#3a4a2ae6", "custom": true, "day": true, "item": "mango", "jar": "mason", "deco": "liana", "img": "res://art/jungle/",
+		"sky": ["#f2c46a", "#cfe0a0", "#8fbf9a"], "hills": ["#4f8a5a", "#3a6a44", "#264a30"], "glow": "#ffe08a",
+		"cap": ["#6a6250", "#b0a890", "#e8e0c8"], "shelf": ["#c8bea0", "#8a8268", "#4a6a3a"]},
+	{"name": "dino", "stone": "#6a3a1ae6", "custom": true, "day": true, "item": "bone", "jar": "mason", "deco": "rib", "img": "res://art/dino/",
+		"sky": ["#5ab8e8", "#9ad6f0", "#f2e0b0"], "hills": ["#c88a50", "#a86a38", "#7a4a24"], "glow": "#fff0b8",
+		"cap": ["#4a7a2a", "#7cb04a", "#ff9a3a"], "shelf": ["#f0c880", "#c8945a", "#8a5a30"]},
+	{"name": "pumpkin", "stone": "#6a2a4ae6", "custom": true, "day": true, "item": "pumpkin", "jar": "mason", "deco": "vine", "img": "res://art/pumpkin/",
+		"sky": ["#8a6ad0", "#f0a0a0", "#ffb860"], "hills": ["#c8703a", "#a85028", "#7a3a20"], "glow": "#ffc070",
+		"cap": ["#c85a10", "#ff9a3a", "#ffd090"], "shelf": ["#f0c860", "#c89a38", "#8a6020"]},
 	{"name": "volcano", "stone": "#4a1210e6", "custom": true, "item": "egg", "jar": "mason", "deco": "lava",
 		"sky": ["#14070d", "#4a1420", "#b0401e"], "hills": ["#3a1a1e", "#2a1216", "#1a0a0e"], "glow": "#ff7a3a",
 		"cap": ["#241618", "#5a4044", "#ff8a3a"], "shelf": ["#5a3c40", "#1e1214", "#ff6a1a"]},
@@ -74,6 +86,7 @@ const THEMES := [
 		"cap": ["#4a5570", "#aab6d0", "#f2f6ff"], "shelf": ["#59607a", "#363b52", "#9aa4c4"]},
 ]
 const CHAPTERS := ["Bubble Reef", "Pirate Cove", "Sandcastle Beach", "Sunpetal Meadow", "Barnyard Farm", "Tea Garden", "Lantern Grove", "Clockwork Town", "Rainy Rooftops", "Balloon Carnival",
+	"Treetop Village", "Jungle Ruins", "Dino Valley", "Pumpkin Patch",
 	"Ember Volcano", "Candy Clouds", "Firefly Night", "Starlight Space"]
 
 ## The index in THEMES of the world with this name (worlds are in journey order, so never use fixed numbers).

@@ -901,9 +901,9 @@ static var hub := false
 static var ui_glass: Array = []
 ## When set, Art.fly draws this thing instead of the region's own ("fish", "flower", "gem", "fly", "candy", "planet").
 static var force_kind := ""
-const MIX := ["fish", "flower", "gem", "fly", "candy", "planet", "balloon", "umbrella", "gear", "egg", "chest", "beachball", "carrot", "teacup"]
+const MIX := ["fish", "flower", "gem", "fly", "candy", "planet", "balloon", "umbrella", "gear", "egg", "chest", "beachball", "carrot", "teacup", "acorn", "mango", "bone", "pumpkin"]
 ## The color of the thing shown in each world's bubble on the menu and loading screen.
-const ORB_COL := {"reef": 0, "sunpetal": 6, "grove": 4, "meadow": 0, "candy": 2, "space": 5, "carnival": 2, "rainy": 0, "clockwork": 5, "volcano": 3, "pirate": 3, "beach": 1, "farm": 6, "tea": 4}
+const ORB_COL := {"reef": 0, "sunpetal": 6, "grove": 4, "meadow": 0, "candy": 2, "space": 5, "carnival": 2, "rainy": 0, "clockwork": 5, "volcano": 3, "pirate": 3, "beach": 1, "farm": 6, "tea": 4, "treetop": 5, "jungle": 0, "dino": 9, "pumpkin": 5}
 const HUB_STARS := 90
 
 static func mix_fly(ci: CanvasItem, kind: String, pos: Vector2, r: float, col: Color, flap: float, moving: bool, phase: float, now: float) -> void:
@@ -975,7 +975,8 @@ static func _clay_lip(ci: CanvasItem, cx: float, top: float, w: float) -> void:
 # ---------- each world's own lid (closing a full jar, and the locked lid with a number) ----------
 const CAP_KIND := {"reef": "shell", "sunpetal": "cork", "grove": "dome", "candy": "bonbon", "space": "hatch",
 	"carnival": "tent", "rainy": "roof", "clockwork": "clock", "volcano": "rock",
-	"pirate": "tricorn", "beach": "turret", "farm": "hay", "tea": "teapot"}
+	"pirate": "tricorn", "beach": "turret", "farm": "hay", "tea": "teapot",
+	"treetop": "hut", "jungle": "shrine", "dino": "plates", "pumpkin": "pumpkintop"}
 
 static func cap_kind() -> String:
 	return CAP_KIND.get(cur().name, "")
@@ -1205,7 +1206,8 @@ static func _eyes(ci: CanvasItem, c: Vector2, s: float, f: float) -> void:
 ## The repair sparkles, trail and glow follow each world's helper (the night world keeps golden firefly light).
 const HELPER_COL := {"reef": "#bff9ff", "sunpetal": "#ffc6e0", "grove": "#a8ffb8", "candy": "#ff9fd0", "space": "#c4b6ff",
 	"carnival": "#ffe9a8", "rainy": "#bfe3ff", "clockwork": "#ffcf99", "volcano": "#ffab6b",
-	"pirate": "#ffe08a", "beach": "#e0f4ff", "farm": "#ffd6e0", "tea": "#fff0f6"}
+	"pirate": "#ffe08a", "beach": "#e0f4ff", "farm": "#ffd6e0", "tea": "#fff0f6",
+	"treetop": "#fff0c0", "jungle": "#e8ffc8", "dino": "#d8fff0", "pumpkin": "#ffe0b8"}
 static func helper_col() -> Color:
 	return Color(HELPER_COL.get(cur().name, "#fff0a0"))
 static func helper_size() -> float:

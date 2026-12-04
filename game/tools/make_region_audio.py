@@ -636,9 +636,96 @@ def tea():
     return buf, _sfx_set(lambda f, d: bell(f, max(d, 0.5), 5.0), [72, 76, 79, 84, 88])
 
 
+def treetop():
+    """a sunny wooden folk tune: marimba and plucked strings, with a soft knock like a wooden ladder"""
+    buf, B = music(100, 8)
+    chords = [[60, 64, 67], [55, 59, 62], [57, 60, 64], [53, 57, 60]]
+    for c, ch in enumerate(chords):
+        add(buf, pad([hz(m - 12) for m in ch], 8 * B + 1.0, bright=0.1), c * 8 * B, 0.22)
+        for bar in range(2):
+            b0 = (c * 8 + bar * 4) * B
+            add(buf, pluck(hz(ch[0] - 24), 1.2, 0.2, 2.5), b0, 0.35)
+            add(buf, pluck(hz(ch[0] - 17), 1.0, 0.2, 2.5), b0 + 2 * B, 0.25)
+            for k in range(8):
+                add(buf, marimba(hz(ch[k % 3] + 12), 0.35), b0 + k * B / 2, 0.08)
+    mel = [72, 74, 76, None, 79, 76, 74, None, 72, 71, 72, 74, 76, None, 74, None,
+           72, 74, 76, 79, 81, None, 79, 76, 77, 76, 74, 72, 74, None, 72, None]
+    for k, m in enumerate(mel):
+        if m:
+            add(buf, pluck(hz(m), 0.9, 0.45, 3.0), k * B, 0.16)
+    for k in range(16):
+        add(buf, tick(k % 2 == 0) * 0.5, k * 2 * B + B, 0.25)
+    buf = echo(buf, B * 0.75, 0.22, 0.2)
+    return buf, _sfx_set(lambda f, d: marimba(f, max(d, 0.3)), [60, 64, 67, 72, 76])
+
+
+def jungle():
+    """a warm jungle groove: marimba melody over a plucked bass and a soft shaker"""
+    buf, B = music(108, 8)
+    chords = [[62, 65, 69], [60, 64, 67], [58, 62, 65], [60, 64, 67]]
+    for c, ch in enumerate(chords):
+        for bar in range(2):
+            b0 = (c * 8 + bar * 4) * B
+            for k, off in enumerate([0, 1.5, 2.5]):
+                add(buf, pluck(hz(ch[0] - 24), 0.8, 0.25, 3.0), b0 + off * B, 0.32 if k == 0 else 0.22)
+            for k in range(4):
+                add(buf, marimba(hz(ch[(k + 1) % 3]), 0.3), b0 + k * B + B / 2, 0.07)
+    mel = [74, None, 77, 76, 74, None, 72, 74, 69, None, 72, None, 74, 77, 79, None,
+           81, None, 79, 77, 76, None, 74, 72, 74, None, 76, 77, 74, None, None, None]
+    for k, m in enumerate(mel):
+        if m:
+            add(buf, marimba(hz(m), 0.5), k * B, 0.17)
+    shaker = lambda: fft_filter(noise(0.06), 4000, 9000) * np.exp(-T(0.06) * 60)
+    for k in range(64):
+        add(buf, shaker(), k * B / 2, 0.12 if k % 2 else 0.07)
+    buf = echo(buf, B / 2, 0.2, 0.18)
+    return buf, _sfx_set(lambda f, d: marimba(f, max(d, 0.3)), [62, 65, 69, 74, 77])
+
+
+def dino():
+    """a gentle giant's stroll: slow soft drum steps, a warm pad and a bell tune"""
+    buf, B = music(84, 8)
+    chords = [[55, 59, 62], [52, 55, 59], [48, 52, 55], [50, 54, 57]]
+    for c, ch in enumerate(chords):
+        add(buf, pad([hz(m - 12) for m in ch], 8 * B + 1.0, bright=0.12), c * 8 * B, 0.3)
+        for bar in range(2):
+            b0 = (c * 8 + bar * 4) * B
+            add(buf, drum(70, 0.5), b0, 0.4)
+            add(buf, drum(62, 0.5), b0 + 2 * B, 0.3)
+            add(buf, pluck(hz(ch[0] - 24), 1.5, 0.15, 2.0), b0, 0.3)
+    mel = [67, None, 69, 71, None, 74, 71, None, 69, None, 67, 64, 67, None, None, None,
+           71, None, 74, 76, None, 74, 71, None, 69, 71, 69, 67, 66, None, 67, None]
+    for k, m in enumerate(mel):
+        if m:
+            add(buf, bell(hz(m + 12), 1.4, 3.0), k * B, 0.13)
+    buf = echo(buf, B, 0.25, 0.22)
+    return buf, _sfx_set(lambda f, d: bell(f, max(d, 0.5), 4.0), [67, 71, 74, 79, 83])
+
+
+def pumpkin():
+    """a cozy autumn waltz: piano with a soft music-box bell on top"""
+    buf, B = music(96, 8)
+    chords = [[57, 60, 64], [53, 57, 60], [48, 52, 55], [55, 59, 62]]
+    for c, ch in enumerate(chords):
+        for bar in range(2):
+            b0 = (c * 8 + bar * 4) * B
+            add(buf, piano(hz(ch[0] - 12), 2.0), b0, 0.25)
+            for k in range(1, 4):
+                add(buf, piano(hz(ch[k % 3] + (12 if k == 3 else 0)), 0.9), b0 + k * B, 0.09)
+    mel = [76, None, 72, 74, 76, 77, 76, None, 72, None, 69, 72, 71, None, None, None,
+           74, None, 76, 77, 79, 77, 76, None, 74, 72, 71, 72, 69, None, None, None]
+    for k, m in enumerate(mel):
+        if m:
+            add(buf, bell(hz(m + 12), 1.2, 4.0), k * B, 0.12)
+            add(buf, piano(hz(m), 1.0), k * B, 0.08)
+    buf = echo(buf, B * 0.75, 0.28, 0.25)
+    return buf, _sfx_set(lambda f, d: bell(f, max(d, 0.5), 5.0), [69, 72, 76, 81, 84])
+
+
 REGIONS = {"reef": reef, "sunpetal": sunpetal, "grove": grove, "candy": candy, "space": space,
            "carnival": carnival, "rainy": rainy, "clockwork": clockwork, "volcano": volcano,
-           "pirate": pirate, "beach": beach, "farm": farm, "tea": tea}
+           "pirate": pirate, "beach": beach, "farm": farm, "tea": tea,
+           "treetop": treetop, "jungle": jungle, "dino": dino, "pumpkin": pumpkin}
 
 if __name__ == "__main__":
     web = sys.argv[sys.argv.index("--web") + 1] if "--web" in sys.argv else None
