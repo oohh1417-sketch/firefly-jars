@@ -550,7 +550,9 @@ func _draw() -> void:
 			var r := _jar_rect(i)
 			var closed: bool = corks.has(i) and not jars[i].is_empty() and _now - float(corks[i]) >= Art.CAP_TOTAL + 0.22
 			var lid_late: bool = corks.has(i) and not jars[i].is_empty() and RegionsMore.lid_only()
+			RegionsMore.clip_y = RegionsMore.lid_clip(r, _now - float(corks[i])) if lid_late else -INF
 			RegionsMore.img_deco(self, r, closed)
+			RegionsMore.clip_y = -INF
 			if lid_late:
 				if state.only[i] >= 0:
 					RegionsMore.img_ribbon(self, r, COLORS[state.only[i]])   # the ribbon stays on the neck, under the lid
@@ -794,7 +796,9 @@ func _draw_jar_back(i: int, r: Rect2) -> void:
 		tint = Color(COLORS[jar[0]], 0.15)
 	elif only >= 0 and not done:
 		tint = Color(COLORS[only], 0.11)
+	RegionsMore.clip_y = RegionsMore.lid_clip(r, _now - float(corks[i])) if done else -INF
 	Art.jar_back(self, r, tint)
+	RegionsMore.clip_y = -INF
 
 ## Painted jars have frosted glass at the shoulder and the foot, which washed out the top and bottom
 ## things (Hatem). Draw the resting things once more over the glass, part see-through, so all four
@@ -829,7 +833,9 @@ func _draw_jar_front(i: int, r: Rect2, rad: float) -> void:
 		line = Color(1.0, 0.85, 0.23, 0.55 + 0.45 * pu)
 		Art.glow(self, r.get_center(), r.size.y * 0.75, Color("#ffd93b"), 0.16 + 0.14 * pu)
 	Regions.corked = done or state.locks[i] > 0
+	RegionsMore.clip_y = RegionsMore.lid_clip(r, _now - float(corks[i])) if done else -INF
 	Art.jar_front(self, r, line, max(2.0, rad * 0.11))
+	RegionsMore.clip_y = -INF
 	Regions.corked = false
 	if only >= 0:
 		# a ribbon in the jar's color tied around the neck, with a bow
