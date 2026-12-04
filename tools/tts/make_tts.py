@@ -3,12 +3,14 @@ import json, os, sys, urllib.request
 cfg = json.load(open("tools/tts/lines.json"))
 os.makedirs("tools/tts/out", exist_ok=True)
 key = os.environ["OPENAI_API_KEY"]
-for v in cfg["voices"]:
+runs = cfg.get("runs") or [{"tag": cfg.get("tag", ""), "voices": cfg["voices"], "instructions": cfg["instructions"]}]
+for run in runs:
+  for v in run["voices"]:
     for k, text in cfg["lines"].items():
-        path = f"tools/tts/out/{cfg.get('tag', '')}{v}_{k}.wav"
+        path = f"tools/tts/out/{run['tag']}{v}_{k}.wav"
         if os.path.exists(path):
             continue
-        body = json.dumps({"model": "gpt-4o-mini-tts", "voice": v, "input": text, "instructions": cfg["instructions"], "response_format": "wav"}).encode()
+        body = json.dumps({"model": "gpt-4o-mini-tts", "voice": v, "input": text, "instructions": run["instructions"], "response_format": "wav"}).encode()
         req = urllib.request.Request("https://api.openai.com/v1/audio/speech", data=body, headers={"Authorization": "Bearer " + key, "Content-Type": "application/json"})
         try:
             with urllib.request.urlopen(req, timeout=120) as r:

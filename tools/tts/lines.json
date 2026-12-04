@@ -9,8 +9,28 @@
   "c1": "Okay, this is one puzzle game... but every world feels like a whole new game!",
   "c2": "Every world has its own jars, its own cute little helpers, and its own cozy scene.",
   "c3": "No timers, no stress. Just sort, chill, and relax.",
-  "c4": "So which world would you play first?",
   "end2": "Search Jar World on the App Store. It's free!"
  },
- "tag": "chill"
+ "tag": "chill",
+ "runs": [
+  {
+   "tag": "chill",
+   "voices": [
+    "nova",
+    "sage",
+    "ballad",
+    "alloy",
+    "fable",
+    "coral"
+   ],
+   "instructions": "Talk like a real, friendly person recommending a cozy game you genuinely love to a friend on TikTok. Warm and smiling, relaxed but lively and bright, natural conversational rhythm with a little playful energy, like you're grinning while you talk. Never sleepy, flat or bored, and never like a narrator or a TV advert."
+  },
+  {
+   "tag": "smile",
+   "voices": [
+    "nova"
+   ],
+   "instructions": "Bright, warm and smiling young woman casually telling her friends about her new favorite cozy game. Light, cheerful, a little giggly, natural pauses, upbeat pace like a real TikTok creator talking to camera. Sound genuinely happy and real, not polished, not an announcer, never sleepy."
+  }
+ ]
 }
