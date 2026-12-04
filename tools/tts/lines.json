@@ -1,0 +1,24 @@
+{
+ "instructions": "Speak like a warm, upbeat, friendly young game streamer showing a cozy puzzle game to a friend. Natural and excited but not shouting, clear American English, short lively pauses. Sound human and casual, not like an advert.",
+ "voices": ["coral", "ash"],
+ "lines": {
+  "end": "Jar World. Free on the App Store!",
+  "v1_a": "Wait for it... the last jar is the best part!",
+  "v1_b": "Every lid clicks shut... so satisfying.",
+  "v1_c": "Three stars!",
+  "v2_a": "Ten worlds in one puzzle game!",
+  "v2_w1": "Bubble Reef,", "v2_w2": "Pirate Cove,", "v2_w3": "Sandcastle Beach,", "v2_w4": "Sunpetal Meadow,", "v2_w5": "Barnyard Farm,",
+  "v2_w6": "Tea Garden,", "v2_w7": "Lantern Grove,", "v2_w8": "Clockwork Town,", "v2_w9": "Rainy Rooftops,", "v2_w10": "and Balloon Carnival!",
+  "v2_b": "Which one's your favorite?",
+  "v3_a": "Extreme level. Forty moves. Can you solve it?",
+  "v3_b": "Pause now and try... okay, here's the answer!",
+  "v3_c": "Did you get it? Tell me in the comments!",
+  "v4_a": "From the bottom of the sea...",
+  "v4_b": "all the way up to the sky!",
+  "v4_c": "A hundred levels, and more coming soon!",
+  "v5_a": "Oh no, a cracked jar!",
+  "v5_b": "Don't worry... tiny robots to the rescue!",
+  "v5_c": "Every world has its own little helper.",
+  "v5_d": "Two stars, nice!"
+ }
+}
