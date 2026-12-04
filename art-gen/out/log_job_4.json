@@ -1,7 +1,7 @@
 {
  "steps": [
   {
-   "id": "ch24_lid_r2",
+   "id": "ch24_lid_r6",
    "params": {
     "model": "gpt-image-2.5-sunburst",
     "n": 1,
@@ -12,23 +12,23 @@
    },
    "status": "ok",
    "usage": {
-    "input_tokens": 1752,
+    "input_tokens": 1765,
     "input_tokens_details": {
      "image_tokens": 1536,
-     "text_tokens": 216
+     "text_tokens": 229
     },
     "output_tokens": 1372,
     "output_tokens_details": {
      "image_tokens": 1372,
      "text_tokens": 0
     },
-    "total_tokens": 3124
+    "total_tokens": 3137
    },
-   "cost_usd_est": 0.0713,
-   "seconds": 29.0
+   "cost_usd_est": 0.0714,
+   "seconds": 23.2
   },
   {
-   "id": "ch24_lid_r3",
+   "id": "ch24_lid_r7",
    "params": {
     "model": "gpt-image-2.5-sunburst",
     "n": 1,
@@ -39,23 +39,23 @@
    },
    "status": "ok",
    "usage": {
-    "input_tokens": 1752,
+    "input_tokens": 1765,
     "input_tokens_details": {
      "image_tokens": 1536,
-     "text_tokens": 216
+     "text_tokens": 229
     },
     "output_tokens": 1372,
     "output_tokens_details": {
      "image_tokens": 1372,
      "text_tokens": 0
     },
-    "total_tokens": 3124
+    "total_tokens": 3137
    },
-   "cost_usd_est": 0.0713,
-   "seconds": 28.0
+   "cost_usd_est": 0.0714,
+   "seconds": 22.9
   }
  ],
- "spent_usd_est": 0.14264,
+ "spent_usd_est": 0.14277,
  "image_models": [
   "gpt-image-2",
   "gpt-image-2-2026-04-21",
@@ -67,5 +67,5 @@
   "gpt-image-2.6-sunburst"
  ],
  "model": "gpt-image-2.5-sunburst",
- "all_runs_usd_est": 2.8071
+ "all_runs_usd_est": 2.9499
 }
