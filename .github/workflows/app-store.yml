@@ -1,0 +1,29 @@
+# Gets the App Store version ready (version, build, What's New, screenshots) and sends it
+# for review, using tools/asc_release.py. The step to run is in app-store/release-step.txt
+# (status, prepare or submit); changing that file on the branch below runs it.
+# Hatem can also open Actions > "App Store release" > Run workflow.
+name: App Store release
+on:
+  push:
+    branches: ["claude/project-thread-jari3t"]
+    paths: ["app-store/release-step.txt", "app-store/release-build.txt"]
+  workflow_dispatch:
+    inputs:
+      step:
+        description: "status, prepare or submit"
+        default: "status"
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+          STEP: ${{ github.event.inputs.step }}
+        run: |
+          export ASC_KEY_FILE="$RUNNER_TEMP/k.p8"; printf '%s\n' "$KEY_P8" > "$ASC_KEY_FILE"
+          export ASC_BUILD="$(tr -d '[:space:]' < app-store/release-build.txt)"
+          S="${STEP:-$(tr -d '[:space:]' < app-store/release-step.txt)}"
+          python3 tools/asc_release.py "$S"; rc=$?; rm -f "$ASC_KEY_FILE"; exit $rc

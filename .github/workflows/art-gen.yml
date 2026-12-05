@@ -1,0 +1,31 @@
+name: Painted art generator
+on:
+  push:
+    branches: ["claude/project-thread-jari3t"]
+    paths: ["art-gen/job*.json"]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  gen:
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    strategy:
+      fail-fast: false
+      matrix:
+        job: ["job", "job_1", "job_2", "job_3", "job_4", "job_5", "job_6", "job_7", "job_8"]
+    concurrency: art-gen-${{ matrix.job }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install requests
+      - env:
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          JOB: art-gen/${{ matrix.job }}.json
+        run: python3 tools/art_gen.py
+      - if: always()
+        run: |
+          git config user.name "art-bot"; git config user.email "art-bot@users.noreply.github.com"
+          git add art-gen/out
+          git diff --cached --quiet && exit 0
+          git commit -m "Art generator output (${{ matrix.job }})"
+          for i in 1 2 3 4 5 6 7 8; do git pull --rebase -q origin "$GITHUB_REF_NAME" && git push origin "HEAD:$GITHUB_REF_NAME" && break; sleep $((5 + RANDOM % 10)); done

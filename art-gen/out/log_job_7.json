@@ -1,0 +1,71 @@
+{
+ "steps": [
+  {
+   "id": "ch23_lid_r12",
+   "params": {
+    "model": "gpt-image-2.5-sunburst",
+    "n": 1,
+    "size": "1024x1536",
+    "quality": "high",
+    "background": "transparent",
+    "output_format": "png"
+   },
+   "status": "ok",
+   "usage": {
+    "input_tokens": 1763,
+    "input_tokens_details": {
+     "image_tokens": 1536,
+     "text_tokens": 227
+    },
+    "output_tokens": 1372,
+    "output_tokens_details": {
+     "image_tokens": 1372,
+     "text_tokens": 0
+    },
+    "total_tokens": 3135
+   },
+   "cost_usd_est": 0.0714,
+   "seconds": 28.1
+  },
+  {
+   "id": "ch23_lid_r13",
+   "params": {
+    "model": "gpt-image-2.5-sunburst",
+    "n": 1,
+    "size": "1024x1536",
+    "quality": "high",
+    "background": "transparent",
+    "output_format": "png"
+   },
+   "status": "ok",
+   "usage": {
+    "input_tokens": 1763,
+    "input_tokens_details": {
+     "image_tokens": 1536,
+     "text_tokens": 227
+    },
+    "output_tokens": 1372,
+    "output_tokens_details": {
+     "image_tokens": 1372,
+     "text_tokens": 0
+    },
+    "total_tokens": 3135
+   },
+   "cost_usd_est": 0.0714,
+   "seconds": 26.4
+  }
+ ],
+ "spent_usd_est": 0.14275,
+ "image_models": [
+  "gpt-image-2",
+  "gpt-image-2-2026-04-21",
+  "gpt-image-2.5-flare",
+  "gpt-image-2.5-flare-2026-09-08",
+  "gpt-image-2.5-sunburst",
+  "gpt-image-2.5-sunburst-2026-09-08",
+  "gpt-image-2.6-flare",
+  "gpt-image-2.6-sunburst"
+ ],
+ "model": "gpt-image-2.5-sunburst",
+ "all_runs_usd_est": 2.7363
+}

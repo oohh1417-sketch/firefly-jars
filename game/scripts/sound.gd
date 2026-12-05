@@ -43,9 +43,13 @@ func _process(_delta: float) -> void:
 	if name != _region:
 		set_region(name)
 
+## Painted worlds that reuse an older world's music (2026-12-04: Firefly Night keeps the original tune).
+const SOUND_OF := {"ember": "volcano", "sweets": "candy", "stars": "space", "night": "base"}
+
 ## Swaps to a world's music and sounds. Worlds without their own folder use the originals.
 func set_region(name: String) -> void:
 	_region = name
+	name = SOUND_OF.get(name, name)
 	var set: Dictionary = _base
 	if ResourceLoader.exists("res://audio/%s/music.wav" % name):
 		if not _region_cache.has(name):

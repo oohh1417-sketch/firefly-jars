@@ -35,9 +35,56 @@ const PAINT := {
 		"ribbon": Rect2(0, 0, 320, 612), "fly": [1]},   # the wind-up robot flies in on its propeller (pose 1)
 	"rainy": {"top": 0.24, "bot": 0.13, "rim": false, "lid_w": 0.7309, "seat": -0.0373, "closed": 150, "flag": false, "floor": 0.25, "ceil": 0.4, "deco": false, "glass": 1.6,
 		"ribbon": Rect2(0, 0, 320, 740), "fly": [1]},   # the frog leaps in (pose 1)
+	# chapters 11-14 (2026-12-04, made with the image robot): "pad" lets the jar's painted decorations reach
+	# past the jar's sides (left, right, per jar width), so the glass itself fills the jar's place
+	"treetop": {"top": 0.199, "bot": 0.353, "rim": false, "lid_w": 1.1981, "seat": 0.0769, "closed": 150, "flag": false, "floor": 0.983, "ceil": 0.535, "deco": false, "glass": 1.6, "fly": [1], "pad": [0.31, 0.2392],
+		"ribbon": Rect2(0, 0, 320, 596.4)},
+	"jungle": {"top": 0.185, "bot": 0.263, "rim": false, "lid_w": 0.9759, "seat": 0.0906, "closed": 150, "flag": false, "floor": 0.694, "ceil": 0.308, "deco": false, "glass": 1.6, "fly": [1], "pad": [0.1398, 0.31],
+		"ribbon": Rect2(0, 0, 320, 605.7)},
+	"dino": {"top": 0.199, "bot": 0.323, "rim": false, "lid_w": 0.9367, "seat": 0.1071, "closed": 150, "flag": false, "floor": 0.749, "ceil": 0.378, "deco": false, "glass": 1.6, "fly": [1], "pad": [0.2594, 0.0869],
+		"ribbon": Rect2(0, 0, 320, 562.1)},
+	"pumpkin": {"top": 0.189, "bot": 0.277, "rim": false, "lid_w": 1.0028, "seat": 0.0126, "closed": 150, "flag": false, "floor": 0.754, "ceil": 0.233, "deco": false, "glass": 1.6, "fly": [1], "pad": [0.31, 0.1725],
+		"ribbon": Rect2(0, 0, 320, 610.7)},
+	"toy": {"top": 0.197, "bot": 0.327, "rim": false, "lid_w": 0.9108, "seat": 0.1822, "closed": 150, "flag": false, "floor": 0.802, "ceil": 0.386, "deco": false, "glass": 1.6, "fly": [1], "pad": [0.31, 0.0883],
+		"ribbon": Rect2(0, 0, 320, 575.0)},
+	"music": {"top": 0.233, "bot": 0.307, "rim": false, "lid_w": 0.805, "seat": 0.0712, "closed": 150, "flag": false, "floor": 0.595, "ceil": 0.277, "deco": false, "glass": 1.6, "fly": [1], "pad": [0.01, 0.31],
+		"ribbon": Rect2(0, 0, 320, 477.1)},
+	"knight": {"top": 0.191, "bot": 0.371, "rim": false, "lid_w": 1.0643, "seat": 0.0658, "closed": 150, "flag": false, "floor": 0.948, "ceil": 0.29, "deco": false, "glass": 1.6, "fly": [1], "pad": [0.31, 0.126],
+		"ribbon": Rect2(0, 0, 320, 588.6)},
+	"wizard": {"top": 0.179, "bot": 0.333, "rim": false, "lid_w": 1.4281, "seat": 0.0198, "closed": 150, "flag": false, "floor": 0.901, "ceil": 0.248, "deco": false, "glass": 1.6, "fly": [1], "pad": [0.2166, 0.2068],
+		"ribbon": Rect2(0, 0, 320, 630.7)},
+	"alpine": {"top": 0.221, "bot": 0.324, "rim": false, "lid_w": 1.1372, "seat": 0.1042, "closed": 150, "flag": false, "floor": 0.685, "ceil": 0.338, "deco": false, "glass": 1.6, "fly": [1], "pad": [0.0588, 0.31],
+		"ribbon": Rect2(0, 0, 320, 502.9)},
+	"ember": {"top": 0.2, "bot": 0.231, "rim": false, "lid_w": 1.0483, "seat": 0.0917, "closed": 150, "flag": false, "floor": 0.643, "ceil": 0.316, "deco": false, "glass": 1.6, "fly": [1], "pad": [0.2412, 0.1346],
+		"ribbon": Rect2(0, 0, 320, 680.0)},
+	"kite": {"top": 0.18, "bot": 0.294, "rim": false, "lid_w": 1.0359, "seat": 0.3787, "closed": 150, "flag": false, "floor": 0.815, "ceil": 0.612, "deco": false, "glass": 1.6, "fly": [1], "pad": [0.0126, 0.31],
+		"ribbon": Rect2(0, 0, 320, 688.6)},
+	"sweets": {"top": 0.246, "bot": 0.269, "rim": false, "lid_w": 1.0009, "seat": 0.2713, "closed": 150, "flag": false, "floor": 0.711, "ceil": 0.491, "deco": false, "glass": 1.6, "fly": [1], "pad": [0.2585, 0.2563],
+		"ribbon": Rect2(0, 0, 320, 579.3)},
+	"thunder": {"top": 0.17, "bot": 0.235, "rim": false, "lid_w": 1.0719, "seat": 0.1311, "closed": 150, "flag": false, "floor": 0.622, "ceil": 0.361, "deco": false, "glass": 1.6, "fly": [1], "pad": [0.1367, 0.1346],
+		"ribbon": Rect2(0, 0, 320, 692.9)},
+	"whale": {"top": 0.217, "bot": 0.188, "rim": false, "lid_w": 0.9287, "seat": 0.0646, "closed": 150, "flag": false, "floor": 0.415, "ceil": 0.28, "deco": false, "glass": 1.6, "fly": [1], "pad": [0.1206, 0.31],
+		"ribbon": Rect2(0, 0, 320, 513.6)},
+	"night": {"top": 0.187, "bot": 0.261, "rim": false, "lid_w": 0.9741, "seat": 0.244, "closed": 150, "flag": false, "floor": 0.72, "ceil": 0.458, "deco": false, "glass": 1.6, "fly": [1], "pad": [0.2579, 0.2709],
+		"ribbon": Rect2(0, 0, 320, 597.9)},
+	"stars": {"top": 0.21, "bot": 0.316, "rim": false, "lid_w": 1.0759, "seat": 0.0585, "closed": 150, "flag": false, "floor": 0.749, "ceil": 0.283, "deco": false, "glass": 1.6, "fly": [1], "pad": [0.1489, 0.31],
+		"ribbon": Rect2(0, 0, 320, 530.7)},
+	"blackhole": {"top": 0.199, "bot": 0.227, "rim": false, "lid_w": 0.9707, "seat": 0.1949, "closed": 150, "flag": false, "floor": 0.577, "ceil": 0.409, "deco": false, "glass": 1.6, "fly": [1], "pad": [0.0827, 0.0808],
+		"ribbon": Rect2(0, 0, 320, 718.6)},
+	"paper": {"top": 0.166, "bot": 0.198, "rim": false, "lid_w": 1.0602, "seat": 0.0544, "closed": 150, "flag": false, "floor": 0.528, "ceil": 0.365, "deco": false, "glass": 1.6, "fly": [1], "pad": [0.1869, 0.1409],
+		"ribbon": Rect2(0, 0, 320, 675.7)},
+	"rocket": {"top": 0.209, "bot": 0.299, "rim": false, "lid_w": 0.8106, "seat": 0.1501, "closed": 150, "flag": false, "floor": 0.77, "ceil": 0.342, "deco": false, "glass": 1.6, "fly": [1], "pad": [0.31, 0.2847],
+		"ribbon": Rect2(0, 0, 320, 533.6)},
+	"crater": {"top": 0.219, "bot": 0.253, "rim": false, "lid_w": 0.8976, "seat": 0.1598, "closed": 150, "flag": false, "floor": 0.564, "ceil": 0.363, "deco": false, "glass": 1.6, "fly": [1], "pad": [0.1335, 0.31],
+		"ribbon": Rect2(0, 0, 320, 508.6)},
 }
 static func paint() -> Dictionary:
 	return PAINT.get(Regions.cur().name, PAINT.carnival)
+
+## The rectangle the jar picture fills: the jar's place, widened where the painted decorations reach past the glass.
+static func wide(r: Rect2) -> Rect2:
+	var pd: Array = paint().get("pad", [0.0, 0.0])
+	return Rect2(r.position.x - r.size.x * pd[0], r.position.y, r.size.x * (1.0 + pd[0] + pd[1]), r.size.y)
 
 ## How high the bottom item sits above the jar's foot, per jar width.
 static func slot_floor() -> float:
@@ -86,6 +133,7 @@ static func img_closed(ci: CanvasItem, r: Rect2, a := 1.0) -> bool:
 	var t: Texture2D = _tex[path]
 	if t == null:
 		return false
+	r = wide(r)
 	var s := r.size.x / t.get_size().x
 	var above: float = t.get_size().y - paint().get("closed", 150)
 	ci.draw_texture_rect(t, Rect2(r.position.x, r.position.y - above * s, r.size.x, t.get_size().y * s), false, Color(1, 1, 1, a))
@@ -139,6 +187,7 @@ static func img_deco(ci: CanvasItem, r: Rect2, closed: bool) -> void:
 	var t: Texture2D = _tex[path]
 	if t == null:
 		return
+	r = wide(r)
 	var from_row := 0.0
 	var cpath := base + "jar_closed_deco.png"
 	if closed:
@@ -165,6 +214,7 @@ static func img_deco(ci: CanvasItem, r: Rect2, closed: bool) -> void:
 
 ## Draws the world's painted jar into r. The rim and the bottom keep their shape; the middle stretches.
 static func img_jar(ci: CanvasItem, r: Rect2, layer: String, mod: Color) -> void:
+	r = wide(r)
 	var t := tex(Regions.cur().img + layer + ".png")
 	var ts := t.get_size()
 	var s := r.size.x / ts.x
@@ -268,6 +318,8 @@ static func img_live(ci: CanvasItem, base: String, W: float, H: float, t: float)
 	if base.ends_with("/rainy/"):
 		_live_rain(ci, base, W, H, t)
 		return
+	if RegionsPaint.live(ci, base, W, H, t):
+		return
 	var c := _cover(W, H)
 	var s: float = c[0]
 	var o: Vector2 = c[1]
@@ -362,7 +414,10 @@ static func item(ci: CanvasItem, kind: String, p: Vector2, r: float, col: Color,
 		"umbrella": _umbrella(ci, p, r, col, flap, A, ph)
 		"gear": _gear_item(ci, p, r, col, A, ph, now, awake)
 		"egg": _egg(ci, p, r, col, A, ph, now, awake)
-		_: return RegionsJourney.item(ci, kind, p, r, col, flap, A, ph)
+		_:
+			if RegionsPaint.ITEMS.has(kind):
+				return RegionsPaint.item(ci, kind, p, r, col, flap, A, ph)
+			return RegionsJourney.item(ci, kind, p, r, col, flap, A, ph)
 	return true
 
 static func _balloon(ci: CanvasItem, p: Vector2, r: float, col: Color, flap: float, A: float, ph: float) -> void:
@@ -453,6 +508,7 @@ static func _img_bunny(ci: CanvasItem, p: Vector2, r: float, flap: float, left: 
 ## In the 1254 px source picture the jar spans x 274..979 from y 10, and the ribbon's box starts at
 ## (375, 123); the game's jar art is that jar scaled to 320 wide.
 static func img_ribbon(ci: CanvasItem, r: Rect2, c: Color, _back := false) -> void:
+	r = wide(r)
 	var k := r.size.x / 320.0
 	var at: Rect2 = paint().ribbon
 	ci.draw_texture_rect(tex(Regions.cur().img + "ribbon_front.png"), Rect2(r.position + at.position * k, at.size * k), false, c)
@@ -659,6 +715,9 @@ static func img_shelf(ci: CanvasItem, x: float, y: float, w: float, h: float) ->
 	if Regions.cur().name == "tea":
 		_shelf_tea(ci, base, x, y, w, h)
 		return
+	if RegionsPaint.NAMES.has(Regions.cur().name):
+		RegionsPaint.shelf(ci, Regions.cur().name, x, y, w, h)
+		return
 	var k := h * 1.8 / 158.0
 	var top := y - 14.0 * k   # the plank's top face is where the jars stand
 	var sd := tex(base + "shadow.png")
@@ -752,7 +811,7 @@ static func cap_shape(ci: CanvasItem, kind: String, cx: float, yb: float, w: flo
 		return
 	var ol: float = max(1.0, w * 0.022)
 	var t := _t()
-	if kind in ["tent", "clock", "roof"] and Regions.cur().has("img"):
+	if (kind in ["tent", "clock", "roof"] or RegionsPaint.CAPS.has(kind)) and Regions.cur().has("img"):
 		img_lid(ci, cx, yb, w, A)
 		if kind == "clock":
 			_lid_bell(ci, cx, yb, w, A)
@@ -839,6 +898,9 @@ static func cap_shape(ci: CanvasItem, kind: String, cx: float, yb: float, w: flo
 
 # ---------- sparks ----------
 static func particle(ci: CanvasItem, kind: String, p: Vector2, col: Color, s: float, a: float, rot: float) -> void:
+	if RegionsPaint.CAPS.has(kind):
+		RegionsPaint.particle(ci, kind, p, col, s, a, rot)
+		return
 	if RegionsJourney.CAPS.has(kind):
 		RegionsJourney.particle(ci, kind, p, col, s, a, rot)
 		return
@@ -1086,7 +1148,7 @@ static func helper(ci: CanvasItem, n: String, p: Vector2, r: float, flap: float,
 	var wy := 0.35 + 0.65 * absf(sin(flap))
 	var x := p.x
 	var y := p.y
-	if n in ["clockwork", "rainy"] and Regions.cur().has("img"):   # Hatem's painted wind-up robot / raincoat frog, in four poses
+	if (n in ["clockwork", "rainy"] or RegionsPaint.NAMES.has(n)) and Regions.cur().has("img"):   # Hatem's painted wind-up robot / raincoat frog, in four poses
 		img_crab(ci, p, r, flap, left)
 		return
 	match n:

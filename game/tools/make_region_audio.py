@@ -636,9 +636,265 @@ def tea():
     return buf, _sfx_set(lambda f, d: bell(f, max(d, 0.5), 5.0), [72, 76, 79, 84, 88])
 
 
+def treetop():
+    """a sunny wooden folk tune: marimba and plucked strings, with a soft knock like a wooden ladder"""
+    buf, B = music(100, 8)
+    chords = [[60, 64, 67], [55, 59, 62], [57, 60, 64], [53, 57, 60]]
+    for c, ch in enumerate(chords):
+        add(buf, pad([hz(m - 12) for m in ch], 8 * B + 1.0, bright=0.1), c * 8 * B, 0.22)
+        for bar in range(2):
+            b0 = (c * 8 + bar * 4) * B
+            add(buf, pluck(hz(ch[0] - 24), 1.2, 0.2, 2.5), b0, 0.35)
+            add(buf, pluck(hz(ch[0] - 17), 1.0, 0.2, 2.5), b0 + 2 * B, 0.25)
+            for k in range(8):
+                add(buf, marimba(hz(ch[k % 3] + 12), 0.35), b0 + k * B / 2, 0.08)
+    mel = [72, 74, 76, None, 79, 76, 74, None, 72, 71, 72, 74, 76, None, 74, None,
+           72, 74, 76, 79, 81, None, 79, 76, 77, 76, 74, 72, 74, None, 72, None]
+    for k, m in enumerate(mel):
+        if m:
+            add(buf, pluck(hz(m), 0.9, 0.45, 3.0), k * B, 0.16)
+    for k in range(16):
+        add(buf, tick(k % 2 == 0) * 0.5, k * 2 * B + B, 0.25)
+    buf = echo(buf, B * 0.75, 0.22, 0.2)
+    return buf, _sfx_set(lambda f, d: marimba(f, max(d, 0.3)), [60, 64, 67, 72, 76])
+
+
+def jungle():
+    """a warm jungle groove: marimba melody over a plucked bass and a soft shaker"""
+    buf, B = music(108, 8)
+    chords = [[62, 65, 69], [60, 64, 67], [58, 62, 65], [60, 64, 67]]
+    for c, ch in enumerate(chords):
+        for bar in range(2):
+            b0 = (c * 8 + bar * 4) * B
+            for k, off in enumerate([0, 1.5, 2.5]):
+                add(buf, pluck(hz(ch[0] - 24), 0.8, 0.25, 3.0), b0 + off * B, 0.32 if k == 0 else 0.22)
+            for k in range(4):
+                add(buf, marimba(hz(ch[(k + 1) % 3]), 0.3), b0 + k * B + B / 2, 0.07)
+    mel = [74, None, 77, 76, 74, None, 72, 74, 69, None, 72, None, 74, 77, 79, None,
+           81, None, 79, 77, 76, None, 74, 72, 74, None, 76, 77, 74, None, None, None]
+    for k, m in enumerate(mel):
+        if m:
+            add(buf, marimba(hz(m), 0.5), k * B, 0.17)
+    shaker = lambda: fft_filter(noise(0.06), 4000, 9000) * np.exp(-T(0.06) * 60)
+    for k in range(64):
+        add(buf, shaker(), k * B / 2, 0.12 if k % 2 else 0.07)
+    buf = echo(buf, B / 2, 0.2, 0.18)
+    return buf, _sfx_set(lambda f, d: marimba(f, max(d, 0.3)), [62, 65, 69, 74, 77])
+
+
+def dino():
+    """a gentle giant's stroll: slow soft drum steps, a warm pad and a bell tune"""
+    buf, B = music(84, 8)
+    chords = [[55, 59, 62], [52, 55, 59], [48, 52, 55], [50, 54, 57]]
+    for c, ch in enumerate(chords):
+        add(buf, pad([hz(m - 12) for m in ch], 8 * B + 1.0, bright=0.12), c * 8 * B, 0.3)
+        for bar in range(2):
+            b0 = (c * 8 + bar * 4) * B
+            add(buf, drum(70, 0.5), b0, 0.4)
+            add(buf, drum(62, 0.5), b0 + 2 * B, 0.3)
+            add(buf, pluck(hz(ch[0] - 24), 1.5, 0.15, 2.0), b0, 0.3)
+    mel = [67, None, 69, 71, None, 74, 71, None, 69, None, 67, 64, 67, None, None, None,
+           71, None, 74, 76, None, 74, 71, None, 69, 71, 69, 67, 66, None, 67, None]
+    for k, m in enumerate(mel):
+        if m:
+            add(buf, bell(hz(m + 12), 1.4, 3.0), k * B, 0.13)
+    buf = echo(buf, B, 0.25, 0.22)
+    return buf, _sfx_set(lambda f, d: bell(f, max(d, 0.5), 4.0), [67, 71, 74, 79, 83])
+
+
+def pumpkin():
+    """a cozy autumn waltz: piano with a soft music-box bell on top"""
+    buf, B = music(96, 8)
+    chords = [[57, 60, 64], [53, 57, 60], [48, 52, 55], [55, 59, 62]]
+    for c, ch in enumerate(chords):
+        for bar in range(2):
+            b0 = (c * 8 + bar * 4) * B
+            add(buf, piano(hz(ch[0] - 12), 2.0), b0, 0.25)
+            for k in range(1, 4):
+                add(buf, piano(hz(ch[k % 3] + (12 if k == 3 else 0)), 0.9), b0 + k * B, 0.09)
+    mel = [76, None, 72, 74, 76, 77, 76, None, 72, None, 69, 72, 71, None, None, None,
+           74, None, 76, 77, 79, 77, 76, None, 74, 72, 71, 72, 69, None, None, None]
+    for k, m in enumerate(mel):
+        if m:
+            add(buf, bell(hz(m + 12), 1.2, 4.0), k * B, 0.12)
+            add(buf, piano(hz(m), 1.0), k * B, 0.08)
+    buf = echo(buf, B * 0.75, 0.28, 0.25)
+    return buf, _sfx_set(lambda f, d: bell(f, max(d, 0.5), 5.0), [69, 72, 76, 81, 84])
+
+
+def _song(bpm, chords, mel, lead, lead_gain, comp, bass=True, oct=0, pad_gain=0.0, echo_d=0.5):
+    """chapters 15-30: one shared shape (8 bars, 4 chords) with each world's own key, tempo, melody and instruments"""
+    buf, B = music(bpm, 8)
+    for c, ch in enumerate(chords):
+        if pad_gain:
+            add(buf, pad([hz(m - 12) for m in ch], 8 * B + 1.0, bright=0.12), c * 8 * B, pad_gain)
+        for bar in range(2):
+            b0 = (c * 8 + bar * 4) * B
+            if bass:
+                add(buf, pluck(hz(ch[0] - 24), 1.2, 0.2, 2.5), b0, 0.32)
+                add(buf, pluck(hz(ch[2] - 24), 1.0, 0.2, 2.5), b0 + 2 * B, 0.22)
+            comp(buf, b0, B, ch)
+    for k, m in enumerate(mel):
+        if m:
+            add(buf, lead(hz(m + oct), B * 0.9), k * B, lead_gain)
+    return echo(buf, B * echo_d, 0.22, 0.2), B
+
+
+def toyshop():
+    """a wind-up toy box tune: toy piano over a ticking little march"""
+    def comp(buf, b0, B, ch):
+        for k in range(4):
+            add(buf, toy(hz(ch[(k + 1) % 3] + 12), 0.3), b0 + k * B + B / 2, 0.08)
+            add(buf, tick(k % 2 == 0) * 0.4, b0 + k * B, 0.2)
+    mel = [72, 76, 79, 76, 77, 74, 71, None, 72, 74, 76, 77, 79, None, 76, None,
+           81, 79, 77, 76, 74, 77, 76, 74, 72, 76, 74, 71, 72, None, None, None]
+    buf, B = _song(126, [[60, 64, 67], [53, 57, 60], [55, 59, 62], [60, 64, 67]], mel, lambda f, d: toy(f, max(d, 0.3)), 0.2, comp)
+    return buf, _sfx_set(lambda f, d: toy(f, max(d, 0.3)), [72, 76, 79, 84, 88])
+
+
+def musichall():
+    """a grand little concert: piano chords and an organ melody"""
+    def comp(buf, b0, B, ch):
+        for k in range(1, 4):
+            for m in ch:
+                add(buf, piano(hz(m), 0.8), b0 + k * B, 0.05)
+    mel = [67, 72, 76, 79, 77, 76, 74, 72, 71, 74, 77, 76, 74, None, 72, None,
+           79, 77, 76, 74, 76, 77, 79, 81, 79, 76, 72, 74, 72, None, None, None]
+    buf, B = _song(92, [[60, 64, 67], [57, 60, 64], [53, 57, 60], [55, 59, 62]], mel, lambda f, d: organ(f, d), 0.11, comp, pad_gain=0.12)
+    return buf, _sfx_set(lambda f, d: piano(f, max(d, 0.6)), [60, 64, 67, 72, 76])
+
+
+def knight():
+    """a brave little fanfare: drum steps and a horn-like synth tune"""
+    def comp(buf, b0, B, ch):
+        add(buf, drum(80, 0.4), b0, 0.35)
+        add(buf, drum(80, 0.3), b0 + 1.5 * B, 0.2)
+        add(buf, drum(70, 0.4), b0 + 2 * B, 0.3)
+        add(buf, synth(hz(ch[1]), 1.6, 3.0) + synth(hz(ch[2]), 1.6, 3.0), b0, 0.04)
+    mel = [62, None, 62, 67, 71, None, 69, 67, 69, None, 71, 72, 74, None, None, None,
+           74, None, 72, 71, 69, None, 67, 69, 71, 67, 66, 64, 67, None, None, None]
+    buf, B = _song(104, [[55, 59, 62], [60, 64, 67], [52, 55, 59], [50, 54, 57]], mel, lambda f, d: flute(f, d), 0.12, comp, oct=12)
+    return buf, _sfx_set(lambda f, d: synth(f, max(d, 0.4), 6.0), [67, 71, 74, 79, 83])
+
+
+def wizard():
+    """a mysterious spell: soft bells in a minor key over a shimmering pad"""
+    def comp(buf, b0, B, ch):
+        for k in range(8):
+            add(buf, bell(hz(ch[k % 3] + 24), 0.6, 6.0), b0 + k * B / 2, 0.03)
+    mel = [69, None, 72, 76, 75, None, 72, None, 74, 72, 71, 69, 71, None, None, None,
+           76, None, 77, 79, 77, 76, 74, None, 72, 71, 69, 68, 69, None, None, None]
+    buf, B = _song(80, [[57, 60, 64], [53, 57, 60], [50, 53, 57], [52, 56, 59]], mel, lambda f, d: bell(f, 1.6, 3.0), 0.14, comp, bass=False, oct=12, pad_gain=0.28, echo_d=1.0)
+    return buf, _sfx_set(lambda f, d: bell(f, max(d, 0.5), 4.0), [69, 72, 76, 81, 84])
+
+
+def alpine():
+    """a mountain yodel waltz: oom-pah plucks and bells"""
+    def comp(buf, b0, B, ch):
+        for k in range(1, 4):
+            add(buf, pluck(hz(ch[1 + k % 2]), 0.5, 0.4, 6.0), b0 + k * B, 0.1)
+        add(buf, bell(hz(ch[0] + 24), 1.5, 3.0), b0, 0.04)
+    mel = [67, 72, 76, 79, 76, 72, 74, 77, 81, 77, 74, 71, 72, None, 67, None,
+           67, 72, 76, 79, 84, 79, 77, 74, 76, 72, 74, 71, 72, None, None, None]
+    buf, B = _song(112, [[60, 64, 67], [55, 59, 62], [55, 59, 62], [60, 64, 67]], mel, lambda f, d: flute(f, d), 0.12, comp, oct=0)
+    return buf, _sfx_set(lambda f, d: bell(f, max(d, 0.5), 5.0), [72, 76, 79, 84, 88])
+
+
+def kite():
+    """a breezy spring tune: plucked strings and a whistle, with soft wind"""
+    def comp(buf, b0, B, ch):
+        for k in range(8):
+            add(buf, pluck(hz(ch[[0, 1, 2, 1][k % 4]] + 12), 0.5, 0.4, 5.0), b0 + k * B / 2, 0.07)
+    mel = [74, 76, 79, None, 81, 79, 76, None, 74, 72, 74, 76, 79, None, None, None,
+           83, 81, 79, 76, 79, 81, 79, 76, 74, 76, 74, 71, 72, None, None, None]
+    buf, B = _song(116, [[62, 66, 69], [59, 62, 66], [55, 59, 62], [57, 61, 64]], mel, lambda f, d: flute(f, d), 0.1, comp, oct=12)
+    wind = fft_filter(noise(len(buf) / SR), 300, 1500)
+    t = np.arange(len(buf)) / SR
+    buf += wind * (0.3 + 0.7 * np.sin(np.pi * t / 5.0) ** 2) * 0.03
+    return buf, _sfx_set(lambda f, d: pluck(f, d, 0.45, 6.0), [74, 78, 81, 86, 90])
+
+
+def paper():
+    """a light floating tune: marimba and soft pad, high in the sky"""
+    def comp(buf, b0, B, ch):
+        for k in range(4):
+            add(buf, marimba(hz(ch[k % 3] + 12), 0.4), b0 + k * B, 0.07)
+    mel = [76, None, 79, 81, 84, None, 81, 79, 76, None, 74, 76, 79, None, None, None,
+           81, None, 84, 86, 88, 86, 84, 81, 79, 81, 79, 76, 77, None, None, None]
+    buf, B = _song(100, [[65, 69, 72], [62, 65, 69], [58, 62, 65], [60, 64, 67]], mel, lambda f, d: marimba(f, max(d, 0.4)), 0.15, comp, pad_gain=0.15)
+    return buf, _sfx_set(lambda f, d: marimba(f, max(d, 0.3)), [65, 69, 72, 77, 81])
+
+
+def thunder():
+    """a bold stormy tune: low drums like far thunder and a synth melody"""
+    def comp(buf, b0, B, ch):
+        add(buf, drum(58, 0.8), b0, 0.4)
+        add(buf, drum(52, 0.7), b0 + 2.5 * B, 0.3)
+        for k in range(8):
+            add(buf, synth(hz(ch[k % 3]), 0.25, 9.0), b0 + k * B / 2, 0.04)
+    mel = [64, None, 67, 69, 71, None, 72, 71, 69, None, 67, 64, 66, None, None, None,
+           71, None, 72, 74, 76, 74, 72, 71, 69, 67, 66, 64, 64, None, None, None]
+    buf, B = _song(110, [[52, 55, 59], [48, 52, 55], [50, 54, 57], [47, 50, 54]], mel, lambda f, d: synth(f, d, 3.0), 0.1, comp, oct=12, pad_gain=0.15)
+    rain = fft_filter(noise(len(buf) / SR), 2000, 8000)
+    buf += rain * 0.02
+    return buf, _sfx_set(lambda f, d: synth(f, max(d, 0.3), 6.0), [64, 67, 71, 76, 79])
+
+
+def skywhale():
+    """a slow dreamy song: deep pad like whale song and soft wind chimes"""
+    def comp(buf, b0, B, ch):
+        for k in range(3):
+            add(buf, bell(hz(ch[(k * 2) % 3] + 24 + (0 if k < 2 else 12)), 1.2, 3.0), b0 + k * 1.3 * B, 0.035)
+    mel = [72, None, None, 76, 74, None, 72, None, 69, None, None, 72, 71, None, None, None,
+           72, None, None, 76, 79, None, 77, 76, 74, None, 72, 71, 72, None, None, None]
+    buf, B = _song(72, [[60, 64, 67], [57, 60, 64], [53, 57, 60], [55, 59, 62]], mel, lambda f, d: flute(f, d * 1.6), 0.1, comp, bass=False, pad_gain=0.32, echo_d=1.0)
+    for k in range(4):   # a soft whale call sweep
+        add(buf, sweep(180, 320, 1.6, 1.0) * np.hanning(int(1.6 * SR)), k * 8 * B + 3 * B, 0.05)
+    return buf, _sfx_set(lambda f, d: bell(f, max(d, 0.5), 3.5), [72, 76, 79, 84, 88])
+
+
+def rocket():
+    """a bouncy countdown tune: bloops and a synth bass"""
+    def comp(buf, b0, B, ch):
+        for k in range(8):
+            add(buf, synth(hz(ch[0] - 12 + (12 if k % 2 else 0)), 0.25, 10.0), b0 + k * B / 2, 0.09)
+        add(buf, tick(True) * 0.5, b0 + B, 0.2)
+        add(buf, tick(True) * 0.5, b0 + 3 * B, 0.2)
+    mel = [72, 72, 79, 79, 81, 81, 79, None, 77, 77, 76, 76, 74, 74, 72, None,
+           79, 79, 77, 77, 76, 76, 74, None, 72, 76, 79, 84, 83, None, 84, None]
+    buf, B = _song(120, [[60, 64, 67], [65, 69, 72], [60, 64, 67], [55, 59, 62]], mel, lambda f, d: synth(f, max(d, 0.25), 8.0), 0.12, comp, bass=False)
+    return buf, _sfx_set(lambda f, d: bloop(f, f * 1.5, max(d, 0.15)), [72, 76, 79, 84, 88])
+
+
+def crater():
+    """a quiet moon-base hum: soft pad, slow bells and little beeps"""
+    def comp(buf, b0, B, ch):
+        add(buf, sine(hz(ch[2] + 36), 0.08) * 0.6, b0 + 3.5 * B, 0.05)
+        add(buf, marimba(hz(ch[0] + 12), 0.6), b0, 0.06)
+    mel = [67, None, 70, None, 72, None, 74, 72, 70, None, 67, None, 65, None, None, None,
+           67, None, 70, 72, 74, None, 77, 75, 74, None, 72, 70, 67, None, None, None]
+    buf, B = _song(86, [[55, 58, 62], [51, 55, 58], [53, 57, 60], [50, 53, 57]], mel, lambda f, d: bell(f, 1.4, 3.0), 0.13, comp, bass=False, oct=12, pad_gain=0.3, echo_d=1.0)
+    return buf, _sfx_set(lambda f, d: bloop(f, f * 0.75, max(d, 0.12)), [67, 70, 74, 79, 82])
+
+
+def blackhole():
+    """the end of the universe: a huge slow pad, deep pulses and twinkles"""
+    def comp(buf, b0, B, ch):
+        add(buf, drum(45, 1.2), b0, 0.3)
+        for k in range(4):
+            add(buf, bell(hz(ch[k % 3] + 36), 0.5, 7.0), b0 + k * B + B * 0.5, 0.02)
+    mel = [69, None, None, 72, 76, None, None, 74, 72, None, None, 69, 71, None, None, None,
+           72, None, None, 76, 79, None, 77, None, 76, None, 74, None, 76, None, None, None]
+    buf, B = _song(76, [[57, 60, 64], [53, 57, 60], [55, 59, 62], [52, 56, 59]], mel, lambda f, d: flute(f, d * 1.5), 0.08, comp, bass=False, pad_gain=0.38, echo_d=1.0)
+    return buf, _sfx_set(lambda f, d: bell(f, max(d, 0.5), 3.0), [69, 72, 76, 81, 84])
+
+
 REGIONS = {"reef": reef, "sunpetal": sunpetal, "grove": grove, "candy": candy, "space": space,
            "carnival": carnival, "rainy": rainy, "clockwork": clockwork, "volcano": volcano,
-           "pirate": pirate, "beach": beach, "farm": farm, "tea": tea}
+           "pirate": pirate, "beach": beach, "farm": farm, "tea": tea,
+           "treetop": treetop, "jungle": jungle, "dino": dino, "pumpkin": pumpkin,
+           "toy": toyshop, "music": musichall, "knight": knight, "wizard": wizard, "alpine": alpine, "kite": kite,
+           "paper": paper, "thunder": thunder, "whale": skywhale, "rocket": rocket, "crater": crater, "blackhole": blackhole}
 
 if __name__ == "__main__":
     web = sys.argv[sys.argv.index("--web") + 1] if "--web" in sys.argv else None
