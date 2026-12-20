@@ -38,7 +38,20 @@
   "n5_a": "Oh no, a cracked jar!",
   "n5_b": "Don't worry... the little helpers fly in to fix it!",
   "n5_c": "Every new world has its own cute helper.",
-  "n5_d": "Nice!"
+  "n5_d": "Nice!",
+  "k_a": "Thirty worlds, thirty jars... watch every lid close!",
+  "k_b": "Ahh, so satisfying!",
+  "g_a": "Can you guess the world just from the jar?",
+  "g_1": "Pirate Cove!",
+  "g_2": "Wizard Tower!",
+  "g_3": "Candy Clouds!",
+  "g_4": "Black Hole Edge!",
+  "g_e": "How many did you get? Tell me in the comments!",
+  "l_a": "Level one... versus level three hundred!",
+  "l_b": "Which one are you?",
+  "o_a": "Oops... no moves left!",
+  "o_b": "Don't worry! The little bats bring an empty jar!",
+  "o_c": "Phew... saved it!"
  },
  "tag": "chill",
  "runs": [
